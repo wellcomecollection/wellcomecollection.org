@@ -203,29 +203,32 @@ export const LoadingWrapper = styled.div`
   height: 350px;
 `;
 
+export const THUMBNAIL_MAX_HEIGHT_VH = 70;
+export const THUMBNAIL_ASPECT_RATIO_PROPERTY = '--thumbnail-aspect-ratio';
+
 export const ThumbnailPanel = styled(Space).attrs({
   $v: { size: 'md', properties: ['margin-bottom'] },
 })`
   display: flex;
-  align-items: center;
   justify-content: center;
-  height: 350px;
+  padding: 10px;
   background-color: ${props => props.theme.color(mediaBackgroundColor)};
 `;
 
-export const ThumbnailLink = styled(NextLink)`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 10px;
+export const ThumbnailLink = styled(NextLink)<{ $background?: string }>`
+  display: block;
+  width: min(
+    100%,
+    ${THUMBNAIL_MAX_HEIGHT_VH}vh * var(${THUMBNAIL_ASPECT_RATIO_PROPERTY})
+  );
+  aspect-ratio: var(${THUMBNAIL_ASPECT_RATIO_PROPERTY});
+  background-color: ${props => props.$background || 'transparent'};
 
   img {
-    width: auto;
-    max-width: calc(100% - 20px);
-    max-height: 100%;
+    display: block;
+    width: 100%;
+    height: 100%;
 
-    /* Safari doesn't respond to max-height/width like the other browsers, we need this to ensure it's not warped. */
     object-fit: contain;
   }
 `;
