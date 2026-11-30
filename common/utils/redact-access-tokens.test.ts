@@ -56,6 +56,7 @@ describe('redactAccessTokensFromPayload', () => {
 describe('redactAccessTokensFromConsole', () => {
   const originalError = console.error;
   const originalLog = console.log;
+  const originalDir = console.dir;
   let printed: string[];
 
   beforeEach(() => {
@@ -68,10 +69,18 @@ describe('redactAccessTokensFromConsole', () => {
   afterEach(() => {
     console.error = originalError;
     console.log = originalLog;
+    console.dir = originalDir;
   });
 
   it('redacts the token from a printed Prismic error', () => {
     console.error(new prismic.PrismicError('Server error', prismicUrl, ''));
+
+    expect(printed[0]).toContain('access_token=[redacted]');
+    expect(printed[0]).not.toContain('not-a-real-token');
+  });
+
+  it('redacts the token from console.dir', () => {
+    console.dir(new prismic.PrismicError('Server error', prismicUrl, ''));
 
     expect(printed[0]).toContain('access_token=[redacted]');
     expect(printed[0]).not.toContain('not-a-real-token');

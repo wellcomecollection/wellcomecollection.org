@@ -1,4 +1,4 @@
-import { format } from 'util';
+import { format, inspect, InspectOptions } from 'util';
 
 const ACCESS_TOKEN = /access_token=[^&'"\s]+/g;
 
@@ -23,9 +23,19 @@ export const redactAccessTokensFromPayload = <Payload>(
  * the token would end up in our logs. Call it once when the server starts.
  */
 export function redactAccessTokensFromConsole(): void {
+  const log = console.log;
+
   for (const method of ['debug', 'info', 'log', 'warn', 'error'] as const) {
     const print = console[method];
     console[method] = (...args: unknown[]) =>
       print(redactAccessTokens(format(...args)));
   }
+
+  // Node's console.dir writes inspect()'s output straight to stdout rather than
+  // through console.log, so it needs its own wrapper. customInspect: false is
+  // what console.dir uses by default.
+  console.dir = (item?: unknown, options?: InspectOptions) =>
+    log(
+      redactAccessTokens(inspect(item, { customInspect: false, ...options }))
+    );
 }
