@@ -9,8 +9,12 @@ import {
 } from '@weco/common/views/pages/_app';
 import { getArchiveCategories } from '@weco/content/server-data/archiveCategories';
 import { looksLikeCanonicalId } from '@weco/content/services/wellcome/catalogue';
-import { getWork } from '@weco/content/services/wellcome/catalogue/works';
+import {
+  getArchiveCollectionAccessCounts,
+  getWork,
+} from '@weco/content/services/wellcome/catalogue/works';
 import { setCacheControl } from '@weco/content/utils/setCacheControl';
+import { isArchiveCollectionRoot } from '@weco/content/utils/works';
 import WorkPage, {
   Props as WorkPageProps,
 } from '@weco/content/views/pages/works/work';
@@ -65,17 +69,27 @@ export const getServerSideProps: ServerSidePropsOrAppError<
     serverData.toggles.phasedFlags.archiveBrowsingPhases,
     'mvp'
   );
-  const archiveCategorySlug =
+  const [archiveCategorySlug, archiveAccessCounts] = await Promise.all([
     archiveCategoryId && showArchiveBrowsing
-      ? (await getArchiveCategories()).find(
-          category => category.id === archiveCategoryId
-        )?.slug
-      : undefined;
+      ? getArchiveCategories().then(
+          categories =>
+            categories.find(category => category.id === archiveCategoryId)?.slug
+        )
+      : undefined,
+    isArchiveCollectionRoot(work)
+      ? getArchiveCollectionAccessCounts(
+          work.id,
+          serverData.toggles.featureFlags.stagingApi,
+          serverData.toggles.modes.cataloguePipeline
+        )
+      : undefined,
+  ]);
 
   return {
     props: serialiseProps<Props>({
       work,
       archiveCategorySlug,
+      archiveAccessCounts,
       apiUrl: url,
       serverData,
     }),

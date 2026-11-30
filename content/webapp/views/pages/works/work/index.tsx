@@ -16,6 +16,7 @@ import {
   toWorkBasic,
   Work as WorkType,
 } from '@weco/content/services/wellcome/catalogue/types';
+import { ArchiveCollectionAccessCounts } from '@weco/content/services/wellcome/catalogue/works';
 import { workLd } from '@weco/content/utils/json-ld';
 import { removeDisplayMarkupTags } from '@weco/content/utils/string';
 import {
@@ -57,12 +58,15 @@ export type Props = {
   apiUrl: string;
   // Only set when the work's archive category has a page to link to
   archiveCategorySlug?: string;
+  // Only set on an archive collection root
+  archiveAccessCounts?: ArchiveCollectionAccessCounts;
 };
 
 export const WorkPage: NextPage<Props> = ({
   work,
   apiUrl,
   archiveCategorySlug,
+  archiveAccessCounts,
 }) => {
   const { isKiosk, isLibraryEntranceKiosk } = useKiosk();
   const { userIsStaffWithRestricted } = useUserContext();
@@ -166,6 +170,7 @@ export const WorkPage: NextPage<Props> = ({
                   key={work.id}
                   work={work}
                   archiveCategorySlug={archiveCategorySlug}
+                  accessCounts={archiveAccessCounts}
                 />
               ) : (
                 <>
