@@ -63,7 +63,8 @@ export type SidebarStatus = 'closed' | 'opening' | 'open' | 'closing';
 
 const thumbnailSizes = (columns: number, aspectRatio: number): string => {
   const heightCapped = `${THUMBNAIL_MAX_HEIGHT_VH * aspectRatio}vh`;
-  const sidebar = `${(columns / GRID_COLUMNS) * 100}vw`;
+  const edge = `(max(0px, (100vw - ${sizes.lg}) / 2) + 5vw)`;
+  const sidebar = `calc(${edge} + ${columns} * (100vw - 2 * ${edge}) / ${GRID_COLUMNS})`;
 
   return [
     'auto',
