@@ -3,6 +3,9 @@
 
 export const HOMEPAGE_UID = 'homepage';
 
+// A guide, not a page, so fetch it with fetchGuide rather than fetchPage
+export const ARCHIVES_GUIDE_UID = 'archives-at-wellcome-collection';
+
 export const collectionVenueId = {
   galleries: {
     id: 'Wsttgx8AAJeSNmJ4',
