@@ -120,6 +120,12 @@ export async function getWork({
   pipelineCluster,
   include = workIncludes,
 }: GetWorkProps): Promise<WorkResponse> {
+  if (typeof window !== 'undefined') {
+    throw new Error(
+      'getWork only runs on the server; use getWorkClientSide in the browser'
+    );
+  }
+
   if (!looksLikeCanonicalId(id)) {
     return notFound();
   }
@@ -149,17 +155,9 @@ export async function getWork({
   // would then have duplicates emerging, which wouldn't be useful for search
   // engines so we respect the redirect inside the catalogue webapp.
 
-  // redirect: 'manual' returns the status code on the server only
   if (res.status === 301 || res.status === 302) {
     const location = res.headers.get('location');
     const id = location?.match(/works\/([^?].*)\?/)?.[1];
-    return id ? redirect(id, res.status) : notFound();
-  }
-
-  // redirect: 'manual' returns an opaque response on the client only
-  if (res.type === 'opaqueredirect') {
-    const redirectedRes = await fetch(url, { redirect: 'follow' });
-    const id = redirectedRes.url.match(/works\/([^?].*)\?/)?.[1];
     return id ? redirect(id, res.status) : notFound();
   }
 

@@ -1,3 +1,6 @@
+/**
+ * @jest-environment node
+ */
 import {
   wellcomeApiFetch,
   wellcomeApiQuery,
@@ -37,7 +40,6 @@ describe('getWork: API errors', () => {
     typeof wellcomeApiFetch
   >;
 
-  // jsdom has no Response, so this stands in for one
   const apiErrorResponse = (httpStatus: number) =>
     ({
       status: httpStatus,
