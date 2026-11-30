@@ -300,6 +300,25 @@ export const getSubjectTags = (work: Work): TagType[] =>
   }));
 
 /**
+ * Builds display tags for a work's genres. A compound genre has more than
+ * one concept; the first is the one that links to a concept page, and the
+ * rest describe the genre as it relates to this work. Genres without a
+ * concept to link to are left out.
+ */
+export const getGenreTags = (work: Work): TagType[] =>
+  work.genres.flatMap(genre => {
+    const conceptId = genre.concepts?.[0]?.id;
+    return conceptId
+      ? [
+          {
+            textParts: genre.concepts.map(c => c.label),
+            linkAttributes: toConceptLink({ conceptId }),
+          },
+        ]
+      : [];
+  });
+
+/**
  * Builds the label chips shown on a work's search result card (its work
  * type, plus "Online" if available online).
  */

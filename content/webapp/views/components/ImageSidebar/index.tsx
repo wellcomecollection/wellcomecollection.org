@@ -24,25 +24,16 @@ import useImageDetails from '@weco/content/hooks/useImageDetails';
 import { readUrlHash } from '@weco/content/hooks/useUrlHash';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
 import { removeDisplayMarkupTags } from '@weco/content/utils/string';
-import { conceptOrSearchLink } from '@weco/content/utils/works';
-import { toConceptLink } from '@weco/content/views/components/ConceptLink';
 import IIIFImage from '@weco/content/views/components/IIIFImage';
-import Tags, { TagType } from '@weco/content/views/components/Tags';
 import VisuallySimilarImagesFromApi from '@weco/content/views/components/VisuallySimilarImages';
-import { toWorkLink } from '@weco/content/views/components/WorkLink';
 import { phaseIsAtLeast } from '@weco/toggles';
 
+import ImageSidebarDetails from './ImageSidebar.Details';
 import ImageSidebarResizeHandle, {
   COLUMNS_PROPERTY,
 } from './ImageSidebar.ResizeHandle';
 import {
   CloseButton,
-  DetailsButtons,
-  DetailsGroup,
-  DetailsLabel,
-  DetailsList,
-  DetailsSection,
-  DetailsValue,
   LoadingWrapper,
   MetadataWrapper,
   SIDEBAR_COLUMNS,
@@ -175,35 +166,8 @@ const ImageSidebar: FunctionComponent<Props> = ({
     productionDates,
     displayContributor,
     displayTitle,
-    primaryContributor,
+    contributor,
   } = useImageDetails(images, shownImage);
-
-  const contributorTags: TagType[] = primaryContributor
-    ? [
-        {
-          textParts: [primaryContributor.agent.label],
-          linkAttributes: conceptOrSearchLink({
-            id: primaryContributor.agent.id,
-            filterKey: 'contributors.agent.label',
-            filterValue: primaryContributor.agent.label,
-          }),
-        },
-      ]
-    : [];
-
-  const techniqueTags: TagType[] = (detailedWork?.genres ?? []).flatMap(
-    genre => {
-      const conceptId = genre.concepts?.[0]?.id;
-      return conceptId
-        ? [
-            {
-              textParts: [genre.label],
-              linkAttributes: toConceptLink({ conceptId }),
-            },
-          ]
-        : [];
-    }
-  );
 
   useEffect(() => {
     if (expandedImage && scrollerRef.current) scrollerRef.current.scrollTop = 0;
@@ -466,97 +430,14 @@ const ImageSidebar: FunctionComponent<Props> = ({
                     )}
 
                     {showImageSidebarPhase4 ? (
-                      <Space $v={{ size: 'md', properties: ['margin-bottom'] }}>
-                        <DetailsSection>
-                          {displayTitle && (
-                            <Title
-                              dangerouslySetInnerHTML={{ __html: displayTitle }}
-                            />
-                          )}
-
-                          <DetailsButtons>
-                            {expandedImageLink && (
-                              <Button
-                                variant="ButtonSolidLink"
-                                hierarchy="primary"
-                                text="Open image"
-                                link={expandedImageLink}
-                              />
-                            )}
-                            <Button
-                              variant="ButtonSolidLink"
-                              hierarchy="secondary"
-                              text="Read full details"
-                              link={toWorkLink({ id: detailedWork.id })}
-                            />
-                          </DetailsButtons>
-
-                          {(productionDates.length > 0 ||
-                            detailedWork.physicalDescription ||
-                            contributorTags.length > 0 ||
-                            techniqueTags.length > 0 ||
-                            license) && (
-                            <DetailsList>
-                              {productionDates.length > 0 && (
-                                <DetailsGroup>
-                                  <DetailsLabel>Date:</DetailsLabel>
-                                  <DetailsValue>
-                                    {productionDates[0]}
-                                  </DetailsValue>
-                                </DetailsGroup>
-                              )}
-                              {detailedWork.physicalDescription && (
-                                <DetailsGroup>
-                                  <DetailsLabel>
-                                    Physical description:
-                                  </DetailsLabel>
-                                  <DetailsValue
-                                    dangerouslySetInnerHTML={{
-                                      __html: detailedWork.physicalDescription,
-                                    }}
-                                  />
-                                </DetailsGroup>
-                              )}
-                              {contributorTags.length > 0 && (
-                                <DetailsGroup>
-                                  <DetailsLabel>Contributor:</DetailsLabel>
-                                  <DetailsValue>
-                                    <Tags
-                                      tags={contributorTags}
-                                      isFirstPartBold={false}
-                                    />
-                                  </DetailsValue>
-                                </DetailsGroup>
-                              )}
-                              {techniqueTags.length > 0 && (
-                                <DetailsGroup>
-                                  <DetailsLabel>Technique:</DetailsLabel>
-                                  <DetailsValue>
-                                    <Tags
-                                      tags={techniqueTags}
-                                      isFirstPartBold={false}
-                                    />
-                                  </DetailsValue>
-                                </DetailsGroup>
-                              )}
-                              {license && (
-                                <DetailsGroup>
-                                  <DetailsLabel>Licence:</DetailsLabel>
-                                  <DetailsValue>
-                                    {license.url ? (
-                                      <a rel="license" href={license.url}>
-                                        {license.label}
-                                      </a>
-                                    ) : (
-                                      license.label
-                                    )}
-                                  </DetailsValue>
-                                </DetailsGroup>
-                              )}
-                            </DetailsList>
-                          )}
-                        </DetailsSection>
-                      </Space>
+                      <ImageSidebarDetails
+                        work={detailedWork}
+                        title={displayTitle}
+                        openImageLink={expandedImageLink || undefined}
+                        date={productionDates[0]}
+                        contributor={contributor}
+                        license={license}
+                      />
                     ) : (
                       <>
                         {(displayTitle || displayContributor || license) && (
