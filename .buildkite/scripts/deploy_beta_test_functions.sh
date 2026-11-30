@@ -96,7 +96,10 @@ test_function() {
     --query 'TestResult.[FunctionErrorMessage, ComputeUtilization, FunctionOutput]' --output text)"; then
     fail "$name" "$etag" "couldn't be tested with $(basename "$event")"
   fi
-  IFS=$'\t' read -r error compute output <<< "$result"
+  # read collapses tabs like spaces, so an empty error message would shift
+  # every field left. A non-whitespace separator keeps empty fields.
+  result="${result//$'\t'/$'\x1f'}"
+  IFS=$'\x1f' read -r error compute output <<< "$result"
   if [[ -n "$error" && "$error" != "None" ]]; then
     fail "$name" "$etag" "failed on $(basename "$event"): $error"
   fi
