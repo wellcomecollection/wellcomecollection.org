@@ -93,14 +93,15 @@ test_function() {
     --if-match "$etag" \
     --stage DEVELOPMENT \
     --event-object "fileb://$event" \
-    --query 'TestResult.[FunctionErrorMessage, ComputeUtilization, FunctionOutput]' --output text)"; then
+    --query 'TestResult.[FunctionErrorMessage, ComputeUtilization, FunctionOutput]' --output json)"; then
     fail "$name" "$etag" "couldn't be tested with $(basename "$event")"
   fi
-  # read collapses tabs like spaces, so an empty error message would shift
-  # every field left. A non-whitespace separator keeps empty fields.
-  result="${result//$'\t'/$'\x1f'}"
-  IFS=$'\x1f' read -r error compute output <<< "$result"
-  if [[ -n "$error" && "$error" != "None" ]]; then
+  # JSON rather than text, so an empty field or a newline in the output can't
+  # shift or cut short the others
+  error="$(jq -r '.[0] // empty' <<< "$result")"
+  compute="$(jq -r '.[1]' <<< "$result")"
+  output="$(jq -r '.[2] // empty' <<< "$result")"
+  if [[ -n "$error" ]]; then
     fail "$name" "$etag" "failed on $(basename "$event"): $error"
   fi
   # The functions catch their own errors, so an event's .expect file lists
