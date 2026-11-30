@@ -22,7 +22,7 @@ describe('redactAccessTokens', () => {
 });
 
 describe('redactAccessTokensFromPayload', () => {
-  it("redacts the token from an APM error's attributes", () => {
+  it('redacts strings anywhere in an APM payload', () => {
     const payload = {
       exception: { message: 'Server error', attributes: { url: prismicUrl } },
     };
@@ -30,6 +30,26 @@ describe('redactAccessTokensFromPayload', () => {
     expect(
       redactAccessTokensFromPayload(payload).exception.attributes.url
     ).toContain('access_token=[redacted]');
+  });
+
+  it('keeps a quote straight after the token', () => {
+    const payload = {
+      message: 'Request to "https://example.test/?access_token=secret" failed',
+    };
+
+    expect(redactAccessTokensFromPayload(payload).message).toBe(
+      'Request to "https://example.test/?access_token=[redacted]" failed'
+    );
+  });
+
+  it('keeps a newline straight after the token, and the text after it', () => {
+    const payload = {
+      message: 'url: https://example.test/?access_token=secret\nresponse: 500',
+    };
+
+    expect(redactAccessTokensFromPayload(payload).message).toBe(
+      'url: https://example.test/?access_token=[redacted]\nresponse: 500'
+    );
   });
 });
 
