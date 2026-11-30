@@ -4,6 +4,7 @@ import { useAppContext } from '@weco/common/contexts/AppContext';
 import { Container } from '@weco/common/views/components/styled/Container';
 import Space from '@weco/common/views/components/styled/Space';
 import { Work as WorkType } from '@weco/content/services/wellcome/catalogue/types';
+import { ArchiveCollectionAccessCounts } from '@weco/content/services/wellcome/catalogue/works';
 import Tabs from '@weco/content/views/components/Tabs';
 
 import ArchiveCollectionAbout from './ArchiveCollection.About';
@@ -13,9 +14,11 @@ import ArchiveCollectionHero from './ArchiveCollection.Hero';
 const ArchiveCollectionLayout = ({
   work,
   archiveCategorySlug,
+  accessCounts,
 }: {
   work: WorkType;
   archiveCategorySlug?: string;
+  accessCounts?: ArchiveCollectionAccessCounts;
 }) => {
   const { isEnhanced } = useAppContext();
   const [selectedTab, setSelectedTab] = useState('about');
@@ -48,7 +51,7 @@ const ArchiveCollectionLayout = ({
 
   return (
     <>
-      <ArchiveCollectionHero work={work} />
+      <ArchiveCollectionHero work={work} accessCounts={accessCounts} />
 
       <Container>
         <Space $v={{ size: 'xl', properties: ['margin-bottom'] }}>

@@ -10,6 +10,7 @@ import LabelsList from '@weco/common/views/components/LabelsList';
 import { Container } from '@weco/common/views/components/styled/Container';
 import Space from '@weco/common/views/components/styled/Space';
 import { Work as WorkType } from '@weco/content/services/wellcome/catalogue/types';
+import { ArchiveCollectionAccessCounts } from '@weco/content/services/wellcome/catalogue/works';
 import {
   conceptOrSearchLink,
   getCardLabels,
@@ -20,6 +21,8 @@ import {
 } from '@weco/content/utils/works';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 import WorkDetailsTags from '@weco/content/views/pages/works/work/WorkDetails/WorkDetails.Tags';
+
+import { getAccessSummary } from './ArchiveCollection.Hero.helpers';
 
 const MAX_VISIBLE_SUBJECTS = 10;
 
@@ -95,7 +98,13 @@ const HeroInfo = ({ label, value }: { label: string; value: ReactNode }) => {
   );
 };
 
-const ArchiveCollectionHero = ({ work }: { work: WorkType }) => {
+const ArchiveCollectionHero = ({
+  work,
+  accessCounts,
+}: {
+  work: WorkType;
+  accessCounts?: ArchiveCollectionAccessCounts;
+}) => {
   const languageId = getLanguageId(work);
 
   const primaryContributor = work.contributors.find(
@@ -156,7 +165,8 @@ const ArchiveCollectionHero = ({ work }: { work: WorkType }) => {
 
         {(primaryContributor ||
           productionDates.length > 0 ||
-          work.referenceNumber) && (
+          work.referenceNumber ||
+          accessCounts) && (
           <>
             <Divider lineColor="neutral.600" />
 
@@ -188,6 +198,13 @@ const ArchiveCollectionHero = ({ work }: { work: WorkType }) => {
 
               {work.referenceNumber && (
                 <HeroInfo label="Reference" value={work.referenceNumber} />
+              )}
+
+              {accessCounts && (
+                <HeroInfo
+                  label="Access"
+                  value={getAccessSummary(accessCounts)}
+                />
               )}
             </HeroInfoContainer>
           </>
