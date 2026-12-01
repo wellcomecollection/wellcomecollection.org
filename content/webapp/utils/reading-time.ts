@@ -44,10 +44,10 @@ export function showReadingTime(
   format: Format<string> | undefined,
   labels: Label[]
 ) {
-  // This is getting a little unwieldy, as i am learning there
-  // are a few formats we consider to be 'articles' even if their Prismic 'format'
-  // doesn't return them as 'Article' e.g. Book extracts
-  // TODO: get definitive list of what we consider to be article and refactor the below function to account for that
+  // Only text-led stories get a reading time. Several formats count as
+  // articles even though their Prismic format isn't 'Article' (e.g. Book
+  // extract), so a new text-led format has to be added to this list.
+  // Without a format, the first label decides
   return format
     ? Boolean(
         format?.title === 'Article' ||
