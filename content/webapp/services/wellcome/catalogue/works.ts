@@ -384,8 +384,11 @@ export type ArchiveCollectionAccessCounts = {
 };
 
 // Uses the availabilities "online" bucket rather than the view-online access
-// method, which also includes restricted and closed digital items. N.B.A work with
-// both online-request and manual-request items would be counted twice.
+// method, which also includes restricted and closed digital items.
+//
+// Summing the two request buckets could count a work with both kinds of item twice:
+// That only impacts 222 works catalogue-wide and no archives and manuscripts (December 2026).
+// An exact count would need a second API call filtered to both methods (since the filter would also skew the online count if added to this one).
 export async function getArchiveCollectionAccessCounts(
   collectionRootId: string,
   shouldUseStagingApi?: boolean,
