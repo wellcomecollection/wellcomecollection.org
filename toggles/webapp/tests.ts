@@ -38,7 +38,7 @@ export type BetaTestDefinition = {
 } & (Measurement | NoMeasurement);
 
 const tests = [
-  // These two change nothing visitors see, for checking beta tests end to end
+  // Change nothing, for checking beta tests end to end; start with --ramp on prod
   {
     id: 'betaCheck',
     title: 'Beta test check',
