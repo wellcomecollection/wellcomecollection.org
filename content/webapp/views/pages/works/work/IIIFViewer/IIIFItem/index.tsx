@@ -47,6 +47,7 @@ import AudioPlayer from '@weco/content/views/components/AudioPlayer';
 import BetaMessage from '@weco/content/views/components/BetaMessage';
 import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
 import VideoPlayer from '@weco/content/views/components/VideoPlayer';
+import { getVideoAspectRatio } from '@weco/content/views/components/VideoPlayer/VideoPlayer.helpers';
 import ImageViewer from '@weco/content/views/pages/works/work/IIIFViewer/ImageViewer';
 import { arrayIndexToQueryParam } from '@weco/content/views/pages/works/work/work.helpers';
 import RestrictedItemMessage from '@weco/content/views/pages/works/work/work.RestrictedItemMessage';
@@ -54,6 +55,7 @@ import RestrictedItemMessage from '@weco/content/views/pages/works/work/work.Res
 import IIIFItemDownload from './IIIFItem.Download';
 import IIIFItemPdf from './IIIFItem.Pdf';
 import Transcript from './IIIFItem.Transcript';
+import { getPdfTranscripts } from './IIIFItem.Transcript.helpers';
 
 const MessageContainer = styled.div`
   position: relative;
@@ -104,6 +106,32 @@ const ItemWrapper = styled(Space)<{ $isRestricted?: boolean }>`
     margin: 2em auto;
     max-height: calc(100% - 4em);
   }
+`;
+
+const VideoFrame = styled.div<{
+  $aspectRatio: string;
+  $transcriptCount: number;
+}>`
+  position: relative;
+  aspect-ratio: ${props => props.$aspectRatio};
+  max-width: 100%;
+  max-height: ${props =>
+    props.$transcriptCount > 0
+      ? `calc(100% - ${props.theme.spacingUnits['400']} - ${props.$transcriptCount * 1.5}rem)`
+      : '100%'};
+  margin: 0 auto;
+
+  video {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
+const BelowVideo = styled.div`
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
 `;
 
 const Choice: FunctionComponent<
@@ -449,12 +477,19 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
         isProbeOk={isProbeOk}
         externalAccessService={adjustedExternalAccessService}
       >
-        <VideoPlayer
-          placeholderId={placeholderId}
-          video={item}
-          showDownloadOptions
-        />
-        <Transcript supplementing={canvas.supplementing} />
+        <VideoFrame
+          $aspectRatio={getVideoAspectRatio(item)}
+          $transcriptCount={getPdfTranscripts(canvas.supplementing).length}
+        >
+          <VideoPlayer
+            placeholderId={placeholderId}
+            video={item}
+            showDownloadOptions
+          />
+          <BelowVideo>
+            <Transcript supplementing={canvas.supplementing} />
+          </BelowVideo>
+        </VideoFrame>
       </IIIFItemWrapper>
     );
   }
