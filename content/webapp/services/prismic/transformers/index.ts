@@ -243,8 +243,8 @@ export function transformGenericFields<
     promo,
     image,
     metadataDescription,
-    // we pass an empty array here to be overriden by each content type
-    // TODO: find a way to enforce this.
+    // Content types that have labels override this; the default means code
+    // reading labels (e.g. StoryCard) can rely on it always being an array
     labels: [],
   } as GenericContentFields<BodySliceOf<T>>;
 }
