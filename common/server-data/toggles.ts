@@ -407,9 +407,10 @@ export function getTogglesFromContext(
     };
   }, {} as Tests);
 
-  // A toggles.json from before the test commands has no state or paths
+  // Ready tests too, as a test started on stage stays ready in toggles.json.
+  // A toggles.json from before the test commands has no paths.
   const betaTestPaths = togglesResp.tests
-    .filter(test => test.state === 'running' && Array.isArray(test.paths))
+    .filter(test => Array.isArray(test.paths))
     .map(({ id, paths }) => ({ id, paths }));
 
   const modesList = togglesResp.modes ?? [];

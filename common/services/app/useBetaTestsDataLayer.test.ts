@@ -45,6 +45,16 @@ describe('useBetaTestsDataLayer', () => {
     ]);
   });
 
+  it('pushes only when the value changes', () => {
+    renderHook(() => useBetaTestsDataLayer());
+    // No test covers these, and the value was never set
+    navigate('/search/images?page=2');
+    navigate('/search/images?page=3');
+    navigate('/works/a');
+    navigate('/works/b');
+    expect(testWindow.dataLayer).toEqual([{ toggles: 'testOne.v1.variant' }]);
+  });
+
   it('does nothing if the inline script never ran', () => {
     delete testWindow[BETA_TESTS_VALUE_FUNCTION];
     renderHook(() => useBetaTestsDataLayer());

@@ -8,12 +8,19 @@ type WindowWithBetaTests = Window & {
   [BETA_TESTS_VALUE_FUNCTION]?: (pathname: string) => string;
 };
 
-/**
- * Sets the `toggles` dataLayer value again on each client-side navigation, as
- * the inline script only runs on a full page load and a test only covers some
- * pages. An empty string clears it on a page no test covers. It runs before
- * the history changes, so GTM's history change trigger sees the new value.
- */
+// The inline script only runs on a full page load. Runs before the history
+// changes, so GTM's history change trigger sees the new page's value.
+// The `toggles` value GTM holds now, '' if it was never set
+const currentValue = (dataLayer: unknown[]): unknown => {
+  const last = [...dataLayer]
+    .reverse()
+    .find(
+      (entry): entry is { toggles: unknown } =>
+        typeof entry === 'object' && entry !== null && 'toggles' in entry
+    );
+  return last ? last.toggles : '';
+};
+
 const useBetaTestsDataLayer = (): void => {
   const router = useRouter();
   useEffect(() => {
@@ -22,7 +29,11 @@ const useBetaTestsDataLayer = (): void => {
       const valueFor = win[BETA_TESTS_VALUE_FUNCTION];
       if (!valueFor || !win.dataLayer) return;
       const { pathname } = new URL(url, window.location.origin);
-      win.dataLayer.push({ toggles: valueFor(pathname) });
+      const value = valueFor(pathname);
+      // '' clears the value on a page no test covers
+      if (value !== currentValue(win.dataLayer)) {
+        win.dataLayer.push({ toggles: value });
+      }
     };
 
     router.events.on('beforeHistoryChange', handleBeforeHistoryChange);

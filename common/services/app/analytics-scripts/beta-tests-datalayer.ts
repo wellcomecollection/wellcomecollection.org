@@ -1,22 +1,10 @@
 import { BetaTestPaths } from '@weco/toggles';
 
-// The global the inline script defines, so a client-side navigation can work
-// out the value again for the new page (see useBetaTestsDataLayer)
+// Defined by the inline script, for useBetaTestsDataLayer to call on navigation
 export const BETA_TESTS_VALUE_FUNCTION = 'wcBetaTestsValue';
 
-/**
- * Inline script that sets the `toggles` dataLayer value GA reports tests by,
- * as `id.vVERSION.COHORT` for each test the visitor is in that covers the
- * page. It runs in the browser because the page is cached and shared by
- * visitors in different cohorts, so the value can't be rendered into it.
- *
- * It reads the `beta_tests` cookie the beta test functions set
- * (cache/edge_lambdas/cloudfront_functions) and matches paths the way they do.
- * A test the browser holds its own `toggle_ID` cookie for is a staff preview,
- * and is left out. GA limits a parameter value to 100 characters, and `yarn
- * startTest` keeps the tests on any one page within it. Plain ES5, as it
- * isn't compiled.
- */
+// Sets the `toggles` dataLayer value in the browser, as cached pages are shared
+// across cohorts. Plain ES5, as it isn't compiled; see the toggles README.
 export function betaTestsDataLayerScript(tests: BetaTestPaths): string {
   // Escaped so a path can't close the script element
   const testsJson = JSON.stringify(tests).replace(/</g, '\\u003c');
@@ -29,7 +17,8 @@ window.${BETA_TESTS_VALUE_FUNCTION} = function (pathname) {
       var at = part.indexOf('=');
       if (at > 0) cookies[part.slice(0, at).trim()] = part.slice(at + 1).trim();
     });
-    if (!cookies.beta_tests) return '';
+    // The request function leaves kiosks out of every test
+    if (!cookies.beta_tests || cookies.toggle_kioskMode) return '';
     var entries = decodeURIComponent(cookies.beta_tests).split('|');
     // A list that can't be parsed is ignored whole, as the functions do
     var valid = entries.every(function (entry) {
@@ -40,9 +29,12 @@ window.${BETA_TESTS_VALUE_FUNCTION} = function (pathname) {
       .map(function (entry) { return entry.split(':'); })
       .filter(function (fields) {
         var test = tests.filter(function (t) { return t.id === fields[0]; })[0];
+        // A staff preview, by the same rule as the request function
+        var personal = cookies['toggle_' + fields[0]];
         return (
           test &&
-          !(('toggle_' + fields[0]) in cookies) &&
+          personal !== 'true' &&
+          personal !== 'false' &&
           test.paths.some(function (path) {
             return pathname === path || pathname.indexOf(path + '/') === 0;
           })

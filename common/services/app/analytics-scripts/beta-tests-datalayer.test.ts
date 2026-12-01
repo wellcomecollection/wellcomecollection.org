@@ -71,8 +71,21 @@ describe('the beta tests dataLayer script', () => {
     expect(testWindow.dataLayer).toEqual([]);
   });
 
-  it('leaves out a test the browser has its own cookie for', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS, toggle_testOne: 'true' });
+  it.each(['true', 'false'])(
+    'leaves out a test the browser has its own %s cookie for',
+    value => {
+      setCookies({ beta_tests: IN_THREE_TESTS, toggle_testOne: value });
+      expect(runScript()('/works')).toBe('');
+    }
+  );
+
+  it('reports a test whose own cookie the request function ignores', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS, toggle_testOne: 'reset' });
+    expect(runScript()('/works')).toBe('testOne.v2.variant');
+  });
+
+  it('reports nothing on a kiosk', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS, toggle_kioskMode: 'devMode' });
     expect(runScript()('/works')).toBe('');
   });
 

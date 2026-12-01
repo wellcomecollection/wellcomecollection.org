@@ -261,7 +261,7 @@ describe('getTogglesFromContext', () => {
   });
 
   describe('betaTestPaths', () => {
-    it('lists the running tests and their paths, and no others', () => {
+    it('lists the unfinished tests and their paths', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
@@ -286,6 +286,7 @@ describe('getTogglesFromContext', () => {
 
       expect(result.betaTestPaths).toEqual([
         { id: 'runningTest', paths: ['/works'] },
+        { id: 'readyTest', paths: ['/events'] },
       ]);
     });
   });
