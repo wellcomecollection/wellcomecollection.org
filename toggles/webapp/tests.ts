@@ -38,8 +38,7 @@ export type BetaTestDefinition = {
 } & (Measurement | NoMeasurement);
 
 const tests = [
-  // These two change nothing visitors see, so the mechanism, its commands and
-  // its GA data can be checked end to end
+  // These two change nothing visitors see, for checking beta tests end to end
   {
     id: 'betaCheck',
     title: 'Beta test check',
