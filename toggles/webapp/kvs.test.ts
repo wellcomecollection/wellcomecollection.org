@@ -67,7 +67,7 @@ describe('a beta test store', () => {
     storeSend.mockImplementation(async () => ({}));
     const store = await openStore('stage', credentials);
     await store.write([entry], 'E1');
-    const [command] = storeSend.mock.calls[0] as [PutKeyCommand];
+    const [command] = storeSend.mock.calls[0] as unknown as [PutKeyCommand];
     expect(command).toBeInstanceOf(PutKeyCommand);
     expect(command.input).toEqual({
       KvsARN: ARN,

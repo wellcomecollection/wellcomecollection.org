@@ -101,7 +101,9 @@ describe('putTestsObject', () => {
 describe('invalidateTestsObject', () => {
   it('reports a failed invalidation rather than throwing', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    invalidations.mockRejectedValueOnce(new Error('Throttled'));
+    invalidations.mockImplementationOnce(async () => {
+      throw new Error('Throttled');
+    });
     await expect(invalidateTestsObject()).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('Throttled'));
     warn.mockRestore();
