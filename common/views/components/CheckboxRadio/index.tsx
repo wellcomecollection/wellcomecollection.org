@@ -4,9 +4,10 @@ import {
   ReactNode,
   SyntheticEvent,
 } from 'react';
-import styled, { css, useTheme } from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { check, IconSvg, indicator } from '@weco/common/icons';
+import { useFeatureFlags } from '@weco/common/server-data/Context';
 import Icon from '@weco/common/views/components/Icon';
 import Space from '@weco/common/views/components/styled/Space';
 import { focusStyle } from '@weco/common/views/themes/base/wellcome-normalize';
@@ -124,8 +125,8 @@ const CheckboxRadio: FunctionComponent<CheckboxRadioProps> = ({
   disabled,
   ...inputProps
 }: CheckboxRadioProps): ReactElement<CheckboxRadioProps> => {
-  const theme = useTheme();
-  const radioIcon = theme.brandUpdate ? RadioDot : indicator;
+  const { brandIcons: showBrandIcons } = useFeatureFlags();
+  const radioIcon = showBrandIcons ? RadioDot : indicator;
 
   return (
     <CheckboxRadioLabel

@@ -5,9 +5,10 @@ import {
   isValidElement,
   ReactElement,
 } from 'react';
-import styled, { css, useTheme } from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { IconSvg } from '@weco/common/icons';
+import { useFeatureFlags } from '@weco/common/server-data/Context';
 import { ThemeColor } from '@weco/common/views/themes/config';
 
 import { brandIcons, BrandIconSvg } from './Icon.brandIcons';
@@ -95,8 +96,8 @@ const Icon: FunctionComponent<Props> = ({
   title,
   attrs = {},
 }: Props) => {
-  const theme = useTheme();
-  const brandIconSvg = theme.brandUpdate ? brandIcons.get(icon) : undefined;
+  const { brandIcons: showBrandIcons } = useFeatureFlags();
+  const brandIconSvg = showBrandIcons ? brandIcons.get(icon) : undefined;
   const brandIcon = brandIconSvg && renderBrandIcon(brandIconSvg);
 
   return (

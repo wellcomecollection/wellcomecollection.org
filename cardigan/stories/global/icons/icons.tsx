@@ -1,11 +1,12 @@
 import { ReactNode } from 'react';
-import styled, { ThemeProvider } from 'styled-components';
+import styled from 'styled-components';
 
 import * as icons from '@weco/common/icons';
+import { ServerDataContext } from '@weco/common/server-data/Context';
+import { defaultServerData } from '@weco/common/server-data/types';
 import { typography } from '@weco/common/utils/classnames';
 import Icon from '@weco/common/views/components/Icon';
 import { brandIcons } from '@weco/common/views/components/Icon/Icon.brandIcons';
-import { createTheme } from '@weco/common/views/themes/config';
 
 const IconWrapper = styled.div`
   display: inline-block;
@@ -35,19 +36,28 @@ export const Icons = () => (
   </div>
 );
 
-const legacyTheme = createTheme(false);
-const brandTheme = createTheme(true);
+const withBrandIcons = (brandIcons: boolean) => ({
+  ...defaultServerData,
+  toggles: {
+    ...defaultServerData.toggles,
+    featureFlags: { ...defaultServerData.toggles.featureFlags, brandIcons },
+  },
+});
+const legacyServerData = withBrandIcons(false);
+const brandServerData = withBrandIcons(true);
 
-const WithTheme = ({
+const WithBrandIcons = ({
   brand,
   children,
 }: {
   brand: boolean;
   children: ReactNode;
 }) => (
-  <ThemeProvider theme={brand ? brandTheme : legacyTheme}>
+  <ServerDataContext.Provider
+    value={brand ? brandServerData : legacyServerData}
+  >
     {children}
-  </ThemeProvider>
+  </ServerDataContext.Provider>
 );
 
 const Table = styled.table.attrs({
@@ -120,15 +130,15 @@ export const BrandIconComparison = () => (
                 <code>{key}</code>
               </td>
               <td>
-                <WithTheme brand={false}>
+                <WithBrandIcons brand={false}>
                   <Icon icon={icon} />
-                </WithTheme>
+                </WithBrandIcons>
               </td>
               <td>
                 {hasBrandIcon ? (
-                  <WithTheme brand>
+                  <WithBrandIcons brand>
                     <Icon icon={icon} />
-                  </WithTheme>
+                  </WithBrandIcons>
                 ) : (
                   'No match yet'
                 )}
@@ -136,40 +146,40 @@ export const BrandIconComparison = () => (
               <td>
                 {hasBrandIcon && (
                   <Overlay>
-                    <WithTheme brand={false}>
+                    <WithBrandIcons brand={false}>
                       <Icon icon={icon} />
-                    </WithTheme>
-                    <WithTheme brand>
+                    </WithBrandIcons>
+                    <WithBrandIcons brand>
                       <Icon icon={icon} />
-                    </WithTheme>
+                    </WithBrandIcons>
                   </Overlay>
                 )}
               </td>
               <td>
                 <Large>
-                  <WithTheme brand={false}>
+                  <WithBrandIcons brand={false}>
                     <Icon icon={icon} />
-                  </WithTheme>
+                  </WithBrandIcons>
                 </Large>
               </td>
               <td>
                 {hasBrandIcon && (
                   <Large>
-                    <WithTheme brand>
+                    <WithBrandIcons brand>
                       <Icon icon={icon} />
-                    </WithTheme>
+                    </WithBrandIcons>
                   </Large>
                 )}
               </td>
               <td>
-                <WithTheme brand={false}>
+                <WithBrandIcons brand={false}>
                   <Icon icon={icon} matchText />
-                </WithTheme>{' '}
+                </WithBrandIcons>{' '}
                 Legacy /{' '}
                 {hasBrandIcon && (
-                  <WithTheme brand>
+                  <WithBrandIcons brand>
                     <Icon icon={icon} matchText />
-                  </WithTheme>
+                  </WithBrandIcons>
                 )}{' '}
                 Brand
               </td>
