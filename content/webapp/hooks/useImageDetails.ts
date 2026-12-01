@@ -134,7 +134,8 @@ const useImageDetails = (images: Image[], expandedImage?: Image) => {
         });
 
   const productionDates = detailedWork ? getProductionDates(detailedWork) : [];
-  const displayContributor = detailedWork?.contributors?.[0]?.agent?.label;
+  const contributor = detailedWork?.contributors?.[0];
+  const displayContributor = contributor?.agent?.label;
   const displayTitle = detailedWork?.title ?? '';
 
   return {
@@ -145,6 +146,7 @@ const useImageDetails = (images: Image[], expandedImage?: Image) => {
     productionDates,
     displayContributor,
     displayTitle,
+    contributor,
   };
 };
 

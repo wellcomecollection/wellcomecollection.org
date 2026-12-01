@@ -24,6 +24,15 @@ variable "lambda_arns" {
   })
 }
 
+variable "function_arns" {
+  type = object({
+    request  = string
+    response = string
+  })
+  default     = null
+  description = "Beta test CloudFront Functions (RFC 094); null leaves them off this distribution"
+}
+
 variable "certificate_arn" {
   type = string
 }
@@ -131,6 +140,30 @@ variable "enable_works_fabricated_ua_block" {
   type        = bool
   default     = false
   description = "Block fabricated-browser traffic on /works*, /images* and /concepts*: a browser-posing User-Agent with no Accept-Language and no self-identification. Exempts honest crawlers, link-preview fetchers and user-triggered AI agents. Prove on stage before enabling elsewhere."
+}
+
+variable "enable_works_www_rate_limit" {
+  type        = bool
+  default     = false
+  description = "Rate-limit, as one shared budget, requests to the works.www alias or with a works.www Referer, ahead of the shared US limit."
+}
+
+variable "works_www_rate_limit" {
+  type        = number
+  default     = 300
+  description = "Requests a minute allowed in total for works-www-rate-limit before it answers 429."
+}
+
+variable "enable_apac_crawler_budgets" {
+  type        = bool
+  default     = false
+  description = "Give two identified crawlers their own shared rate budgets ahead of geo-rate-limit-APAC, so they stop filling the regional budget readers rely on."
+}
+
+variable "apac_crawler_rate_limit" {
+  type        = number
+  default     = 30
+  description = "Requests a minute allowed to each APAC crawler budget before it answers 429. These requests also count towards geo-rate-limit-APAC, so keep it well under that limit."
 }
 
 variable "bot_control_inspection_level" {

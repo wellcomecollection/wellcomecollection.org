@@ -276,7 +276,7 @@ export const conceptOrSearchLink = ({
   filterValue,
 }: {
   id?: string;
-  filterKey: 'subjects.label' | 'contributors.agent.label';
+  filterKey: 'subjects.label' | 'contributors.agent.label' | 'genres.label';
   filterValue: string;
 }): LinkProps =>
   id
@@ -298,6 +298,27 @@ export const getSubjectTags = (work: Work): TagType[] =>
       filterValue: s.label,
     }),
   }));
+
+/**
+ * Builds display tags for a work's genres. A compound genre has more than
+ * one concept; the first is the one that links to a concept page, and the
+ * rest describe the genre as it relates to this work. Like subjects, a genre
+ * without a concept to link to goes to a pre-filtered search instead.
+ */
+export const getGenreTags = (work: Work): TagType[] =>
+  work.genres.map(genre => {
+    const concepts = genre.concepts ?? [];
+
+    return {
+      textParts:
+        concepts.length > 0 ? concepts.map(c => c.label) : [genre.label],
+      linkAttributes: conceptOrSearchLink({
+        id: concepts[0]?.id,
+        filterKey: 'genres.label',
+        filterValue: genre.label,
+      }),
+    };
+  });
 
 /**
  * Builds the label chips shown on a work's search result card (its work

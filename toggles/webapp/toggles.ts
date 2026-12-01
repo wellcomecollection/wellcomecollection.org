@@ -95,6 +95,14 @@ const toggleConfig = {
       type: 'permanent',
     },
     {
+      id: 'betaTestsExempt',
+      title: 'Leave beta tests',
+      initialValue: false,
+      description:
+        "Keeps you out of every beta test, so you aren't assigned or counted in results. You can still preview a test's versions from its own switch.",
+      type: 'permanent',
+    },
+    {
       id: 'conceptsSearch',
       title: 'Concepts search',
       initialValue: false,
@@ -158,23 +166,6 @@ const toggleConfig = {
       description:
         'Show all experimental fields on theme pages, including alternative labels, broader topics, etc.',
       type: 'permanent',
-    },
-    // Not read by the code any more. Kept so a toggles deploy before the code
-    // reaches prod can't switch the brand off; remove it in #13923
-    {
-      id: 'brandUpdate',
-      title: 'Brand update',
-      initialValue: false,
-      description: 'Shows the new brand values.',
-      type: 'experimental',
-    },
-    {
-      id: 'largeArchiveContentsTree',
-      title: 'Large archive contents tree',
-      initialValue: false,
-      description:
-        'On archive collection pages with 300 or more rows, the collection contents tree opens with only the first level shown and loads each folder when it is opened, instead of paging through 50 rows at a time.',
-      type: 'experimental',
     },
     {
       id: 'masonryImages',
@@ -246,6 +237,12 @@ const toggleConfig = {
           label: 'Phase 3',
           description:
             'Previous and next buttons (and arrow keys) in the sidebar, to move through the results without going back to the grid.',
+        },
+        {
+          id: 'phase4',
+          label: 'Phase 4',
+          description:
+            'Labelled metadata (date, physical description, contributor, technique, licence) in the sidebar, with Open image and Read full details buttons.',
         },
       ],
     },

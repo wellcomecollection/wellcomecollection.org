@@ -44,16 +44,6 @@ class AsyncSearchResults extends Component<Props, State> {
           </Space>
         )}
 
-        {!(this.state.items && this.state.items.length > 0) && (
-          // TODO: this should be display: none until enhanced
-          <div
-            className="component-list-placeholder"
-            data-endpoint={`/async/search?query=${encodeURIComponent(this.props.query)}`}
-            data-prefix-endpoint={false}
-            data-modifiers={[]}
-          />
-        )}
-
         {this.state.items && this.state.items.length > 0 && (
           <SearchResults variant="default" items={this.state.items} />
         )}
