@@ -4,6 +4,7 @@ import {
   applyStageCommand,
   checkGaLength,
   checkStoreValue,
+  checkVariantAhead,
   CommandInput,
   DAY_MS,
   dueDate,
@@ -39,12 +40,14 @@ const same = (a: unknown, b: unknown) =>
  */
 async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   const { file, etag } = await deps.getTests();
+  const { toggles, etag: togglesEtag } = await deps.getToggles();
   const updated = applyCommand(file, input, now);
   const entries = prodStoreValue(updated);
 
   if (input.command === 'start' && updated !== file) {
     const started = entries.find(e => e.id === input.id) as StoreEntry;
     checkGaLength(started, prodStoreValue(file));
+    checkVariantAhead(started, toggles);
   }
   checkStoreValue(entries);
 
@@ -55,7 +58,6 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
     deps.log('tests.json already has this change');
   }
 
-  const { toggles, etag: togglesEtag } = await deps.getToggles();
   const listed = listedTests(updated);
   if (!same(toggles.tests, listed)) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
@@ -86,6 +88,9 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
 
   const store = await deps.openStore('stage');
   const { entries: current, etag } = await store.read();
+  if (input.command === 'start' && !current.some(e => e.id === test.id)) {
+    checkVariantAhead(test, (await deps.getToggles()).toggles);
+  }
   const entries = withStageCanary(applyStageCommand(current, test, input));
   checkStoreValue(entries);
 
@@ -114,7 +119,6 @@ const describeEntry = (entry: StoreEntry | undefined) =>
     ? `v${entry.version}, ${entry.enrolment}% enrolled, ${entry.split}% of them in the variant`
     : 'off';
 
-/** One line per test, from tests.json and both stores. */
 // For a running test with a planned duration, how far through it is
 function describeDuration(test: PublishedBetaTest, now: Date): string | null {
   if (test.state !== 'running' || test.plannedDurationDays === undefined) {
@@ -132,13 +136,18 @@ function describeDuration(test: PublishedBetaTest, now: Date): string | null {
     : `  day ${day} of ${test.plannedDurationDays}, due to be read ${dueOn}`;
 }
 
+/** One line per test, from tests.json and both stores. Finished tests are left out unless `all`. */
 export function describeTests(
   file: TestsFile,
   prod: StoreEntry[],
   stage: StoreEntry[],
-  now: Date
+  now: Date,
+  all = false
 ): string[] {
-  const lines = file.tests.map(test => {
+  const shown = all
+    ? file.tests
+    : file.tests.filter(test => test.state !== 'finished');
+  const lines = shown.map(test => {
     const planned = `planned ${test.enrolment}% / ${test.split}%`;
     const state =
       test.state === 'finished'
@@ -161,6 +170,10 @@ export function describeTests(
     lines.push(
       `In a store but not in tests.json: ${unknown.map(e => e.id).join(', ')}`
     );
+  }
+  const hidden = file.tests.length - shown.length;
+  if (hidden > 0) {
+    lines.push(`${hidden} finished, not shown. --all shows them.`);
   }
   return lines.length > 0 ? lines : ['No tests in tests.json'];
 }

@@ -30,6 +30,7 @@ async function run() {
     .option('split', { type: 'number' })
     .option('reason', { type: 'string' })
     .option('decision', { choices: DECISIONS })
+    .option('all', { type: 'boolean', default: false })
     .strict()
     .parseSync();
 
@@ -46,7 +47,9 @@ async function run() {
         .then(store => store.read())
         .then(value => value.entries),
     ]);
-    console.info(describeTests(file, prod, stage, new Date()).join('\n'));
+    console.info(
+      describeTests(file, prod, stage, new Date(), argv.all).join('\n')
+    );
     return;
   }
 

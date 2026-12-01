@@ -77,7 +77,7 @@ To add a new mode:
 
 A beta test shows a feature to a fixed share of visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Visitors are assigned before the cache by the CloudFront Functions in [`cache/`](../cache#beta-test-functions), which read the running tests from a KeyValueStore. The webapp reads the visitor's cohort from the test's `toggle_{id}` cookie, as `true` for the variant and `false` for the control.
 
-To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is enrolled, but you can preview either version with its cookie. Its `enrolment` is the percentage of consenting visitors in the test and its `split` the percentage of those who get the variant. Both are fixed while it runs. If its variant is a value of a feature flag or a phase of a phased flag, set `flag` and `value`, and visitors in the variant get that value.
+To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is enrolled, but you can preview either version with its cookie. Its `enrolment` is the percentage of consenting visitors in the test and its `split` the percentage of those who get the variant. Both are fixed while it runs. If its variant is a value of a feature flag or a phase of a phased flag, set `flag` and `value`, and visitors in the variant get that value. `startTest` refuses if that value is already public, and `setDefaultValueFor` refuses to make a phase beyond a running test's variant public, so finish the test first.
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 
@@ -88,13 +88,13 @@ yarn startTest --id=newTags --env=prod [--ramp=5]
 yarn rampTest --id=newTags --env=prod
 yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Variant slows the works page"
 yarn finishTest --id=newTags --env=prod --decision=ship|drop|revise
-yarn showTests
+yarn showTests [--all]
 ```
 
 - `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
 - `changeTest` is for exceptions, and needs a reason.
 - `finishTest` stops assigning visitors, so everyone gets the control. Finishing with `drop` is also how to roll a broken variant back in a hurry.
-- `showTests` lists every test with its state and what each store holds.
+- `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests.
 
 On prod, each command records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test, then updates the list of unfinished tests in `toggles.json`, then writes the store. If a write fails, run the same command again. Stage keeps no record. Its store holds only a canary test, which changes no page, until a test is started there with `--env=stage`, and `finishTest --env=stage` clears it again.
 

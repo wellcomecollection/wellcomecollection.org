@@ -2,13 +2,15 @@ import { S3Client } from '@aws-sdk/client-s3';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
+import { checkPublicValue } from './beta-tests';
 import { dateActivatedFor } from './lifecycleDates';
-import { getTogglesObject, putTogglesObject } from './s3-utils';
+import { getTestsObject, getTogglesObject, putTogglesObject } from './s3-utils';
 
 const argv = yargs(hideBin(process.argv)).parseSync();
 
 export async function setDefaultValueFor(client: S3Client): Promise<void> {
   const remoteToggles = await getTogglesObject(client);
+  const { file: betaTests } = await getTestsObject(client);
 
   // A/B tests are randomly assigned to users, so they have no default to set -
   // only feature flags and phased flags (below) have one that's settable here.
@@ -17,6 +19,9 @@ export async function setDefaultValueFor(client: S3Client): Promise<void> {
     if (arg && (arg === 'true' || arg === 'false')) {
       const defaultValue = arg === 'true';
       const isExperimental = toggle.type === 'experimental';
+      checkPublicValue(betaTests, toggle.id, arg).forEach(note =>
+        console.info(note)
+      );
       return {
         ...toggle,
         defaultValue,
@@ -47,6 +52,10 @@ export async function setDefaultValueFor(client: S3Client): Promise<void> {
     }
 
     const isExperimental = flag.type === 'experimental';
+    // Throws, so nothing is written, if a running test's variant would fall behind
+    checkPublicValue(betaTests, flag.id, defaultPhase, flag.phases).forEach(
+      note => console.info(note)
+    );
     return {
       ...flag,
       defaultPhase,

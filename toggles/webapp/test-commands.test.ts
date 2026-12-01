@@ -174,6 +174,48 @@ describe('describeTests', () => {
   });
 });
 
+describe('runCommand checks the variant', () => {
+  it('refuses to start a test whose phase is already public', async () => {
+    const file = readyFile();
+    Object.assign(file.tests[0], { flag: 'somePhases', value: 'phase1' });
+    const { state, deps } = fakeDeps(file);
+    state.toggles.phasedFlags = [
+      {
+        id: 'somePhases',
+        title: 'Some phases',
+        description: '',
+        type: 'experimental',
+        phases: [{ id: 'phase1', label: 'Phase 1', description: '' }],
+        defaultPhase: 'phase1',
+      },
+    ];
+    for (const env of ['prod', 'stage'] as const) {
+      await expect(
+        runCommand(deps, env, { command: 'start', id: 'testOne' }, NOW)
+      ).rejects.toThrow(/no newer/);
+    }
+    expect(state.writes).toEqual([]);
+  });
+});
+
+describe('describeTests with finished tests', () => {
+  it('leaves them out unless asked for all', () => {
+    const file = readyFile();
+    file.tests.push({
+      ...file.tests[0],
+      id: 'oldTest',
+      state: 'finished',
+      decision: 'ship',
+    });
+    const hidden = describeTests(file, [], [], new Date(NOW));
+    expect(hidden).toHaveLength(2);
+    expect(hidden[1]).toBe('1 finished, not shown. --all shows them.');
+    expect(describeTests(file, [], [], new Date(NOW), true)[1]).toContain(
+      'oldTest: finished, ship'
+    );
+  });
+});
+
 describe('describeTests with a planned duration', () => {
   const runningFor28Days = (): TestsFile => {
     const [test] = readyFile().tests;
