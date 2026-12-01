@@ -2,6 +2,26 @@
 // published as ready by `yarn deploy`, and started and finished with the test
 // commands. See the toggles README.
 
+import type toggleConfig from './toggles';
+
+type PhasedFlag = (typeof toggleConfig.phasedFlags)[number];
+
+// A variant is a feature flag turned on, or a phase of a phased flag, so a
+// misspelt flag or phase fails tsc
+type FlagVariant =
+  | {
+      flag: (typeof toggleConfig.featureFlags)[number]['id'];
+      value: 'true';
+    }
+  | {
+      [Id in PhasedFlag['id']]: {
+        flag: Id;
+        value: Extract<PhasedFlag, { id: Id }>['phases'][number]['id'];
+      };
+    }[PhasedFlag['id']];
+
+type NoFlag = { flag?: never; value?: never };
+
 // Set together or not at all, for a test that measures an effect
 type Measurement = {
   hypothesis: string;
@@ -26,16 +46,14 @@ export type BetaTestDefinition = {
   split: number;
   // Path prefixes the test applies to, e.g. '/works'
   paths: readonly string[];
-  // A feature flag or phased flag, and the value the variant turns on
-  flag?: string;
-  value?: string;
   // Days from reaching the planned enrolment until the result is read
   plannedDurationDays?: number;
   // Visitors needed in each of the variant and the control
   plannedSamplePerVersion?: number;
   documentationLink?: string;
   dashboardLink?: string;
-} & (Measurement | NoMeasurement);
+} & (FlagVariant | NoFlag) &
+  (Measurement | NoMeasurement);
 
 const tests = [
   // Change nothing, for checking beta tests end to end; start with --ramp on prod
