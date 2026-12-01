@@ -239,6 +239,17 @@ const toggleConfig = {
         },
       ],
     },
+    {
+      id: 'betaCheckPhases',
+      title: 'Beta test check phases',
+      description:
+        'A phased flag nothing on the site reads, varied by the betaPhaseCheck beta test so the test mechanism can be checked without changing anything visitors see.',
+      type: 'permanent',
+      phases: [
+        { id: 'phase1', label: 'Phase 1', description: 'Changes nothing.' },
+        { id: 'phase2', label: 'Phase 2', description: 'Changes nothing.' },
+      ],
+    },
   ] as const,
   // Modes are toggles whose value is a selected option string rather than a boolean.
   // They are activated via a cookie containing the option value.

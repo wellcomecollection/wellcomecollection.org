@@ -81,6 +81,8 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 
+`betaCheck` and `betaPhaseCheck` change nothing visitors see, so use them to check the mechanism, the commands and the GA data. `betaPhaseCheck` varies `betaCheckPhases`, a phased flag nothing reads.
+
 Start and finish a test from `toggles/webapp`. Each command takes `--env=stage` or `--env=prod` and takes effect in about a minute, with no deploy.
 
 ```

@@ -37,6 +37,28 @@ export type BetaTestDefinition = {
   dashboardLink?: string;
 } & (Measurement | NoMeasurement);
 
-const tests = [] as const satisfies readonly BetaTestDefinition[];
+const tests = [
+  // These two change nothing visitors see, so the mechanism, its commands and
+  // its GA data can be checked end to end
+  {
+    id: 'betaCheck',
+    title: 'Beta test check',
+    description: 'Changes nothing. Checks assignment and reporting.',
+    enrolment: 100,
+    split: 50,
+    paths: ['/visit-us'],
+  },
+  {
+    id: 'betaPhaseCheck',
+    title: 'Beta test check with a phased flag',
+    description:
+      'Changes nothing. Checks a test whose variant is a phase of betaCheckPhases.',
+    enrolment: 100,
+    split: 50,
+    paths: ['/visit-us'],
+    flag: 'betaCheckPhases',
+    value: 'phase1',
+  },
+] as const satisfies readonly BetaTestDefinition[];
 
 export default tests;
