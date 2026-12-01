@@ -14,6 +14,7 @@ import {
 } from 'react';
 import styled from 'styled-components';
 
+import { useKiosk } from '@weco/common/contexts/KioskContext';
 import { useUserContext } from '@weco/common/contexts/UserContext';
 import {
   restrictedItemMessage,
@@ -404,8 +405,10 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
   shouldScrollToUpdateUrl,
 }) => {
   const { userIsStaffWithRestricted } = useUserContext();
+  const { isKiosk } = useKiosk();
   const isRestricted = hasRestrictedItem(canvas);
   const isProbeOk = useIIIFProbeService(canvas);
+  const transcripts = isKiosk ? [] : getPdfTranscripts(canvas.supplementing);
 
   // Replace "image" with "item" in description if the item is not an image
   // or if it's an image but has originals, which means the image is just a placeholder for the original item
@@ -463,7 +466,7 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
           audioFile={item.id}
           title={getFileLabel(canvas.label, titleOverride ?? '')}
         />
-        <Transcript supplementing={canvas.supplementing} hasDivider />
+        <Transcript transcripts={transcripts} hasDivider />
       </IIIFItemWrapper>
     );
   }
@@ -479,7 +482,7 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
       >
         <VideoFrame
           $aspectRatio={getVideoAspectRatio(item)}
-          $transcriptCount={getPdfTranscripts(canvas.supplementing).length}
+          $transcriptCount={transcripts.length}
         >
           <VideoPlayer
             placeholderId={placeholderId}
@@ -487,7 +490,7 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
             showDownloadOptions
           />
           <BelowVideo>
-            <Transcript supplementing={canvas.supplementing} />
+            <Transcript transcripts={transcripts} />
           </BelowVideo>
         </VideoFrame>
       </IIIFItemWrapper>

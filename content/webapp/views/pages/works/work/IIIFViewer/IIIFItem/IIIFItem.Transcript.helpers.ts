@@ -5,7 +5,9 @@ import {
   ExternalWebResource,
 } from '@iiif/presentation-3';
 
-type TranscriptResource = (EmbeddedResource | ExternalWebResource) & {
+import { isChoiceBody } from '@weco/content/utils/iiif/v3';
+
+export type TranscriptResource = (EmbeddedResource | ExternalWebResource) & {
   id: string;
 };
 
@@ -13,14 +15,11 @@ export function getPdfTranscripts(
   supplementing: (ContentResource | ChoiceBody)[]
 ): TranscriptResource[] {
   return supplementing
-    .map(
-      item =>
-        (item.type === 'Choice' ? item.items[0] : item) as
-          EmbeddedResource | ExternalWebResource
-    )
+    .flatMap(item => (isChoiceBody(item) ? item.items : [item]))
     .filter(
       (item): item is TranscriptResource =>
         typeof item !== 'string' &&
+        'format' in item &&
         !!item.id &&
         item.format === 'application/pdf'
     );

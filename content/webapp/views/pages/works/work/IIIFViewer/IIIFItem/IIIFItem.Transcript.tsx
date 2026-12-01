@@ -1,10 +1,9 @@
-import { ChoiceBody, ContentResource } from '@iiif/presentation-3';
 import { FunctionComponent } from 'react';
 import styled, { css } from 'styled-components';
 
 import DownloadLink from '@weco/common/views/components/DownloadLink';
 
-import { getPdfTranscripts } from './IIIFItem.Transcript.helpers';
+import { TranscriptResource } from './IIIFItem.Transcript.helpers';
 
 const TranscriptWrapper = styled.div<{ $hasDivider: boolean }>`
   margin-top: ${props =>
@@ -23,16 +22,14 @@ const TranscriptWrapper = styled.div<{ $hasDivider: boolean }>`
 `;
 
 type Props = {
-  supplementing: (ContentResource | ChoiceBody)[];
+  transcripts: TranscriptResource[];
   hasDivider?: boolean;
 };
 
 const Transcript: FunctionComponent<Props> = ({
-  supplementing,
+  transcripts,
   hasDivider = false,
 }) => {
-  const transcripts = getPdfTranscripts(supplementing);
-
   if (transcripts.length === 0) return null;
 
   return (

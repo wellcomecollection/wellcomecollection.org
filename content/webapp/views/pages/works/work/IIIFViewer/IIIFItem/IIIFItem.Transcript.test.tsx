@@ -1,9 +1,10 @@
-import { ContentResource } from '@iiif/presentation-3';
+import { ChoiceBody, ContentResource } from '@iiif/presentation-3';
 import { screen } from '@testing-library/react';
 
 import { renderWithContext } from '@weco/content/test/fixtures/iiif/render';
 
 import Transcript from './IIIFItem.Transcript';
+import { getPdfTranscripts } from './IIIFItem.Transcript.helpers';
 
 const pdfTranscript = {
   id: 'https://iiif.wellcomecollection.org/file/b31529239_0001.pdf',
@@ -17,15 +18,26 @@ const captions = {
   format: 'text/vtt',
 } as ContentResource;
 
-describe('Transcript', () => {
-  it('renders nothing when there are no PDFs', () => {
-    renderWithContext(<Transcript supplementing={[captions]} />);
+const choice = (items: ContentResource[]) =>
+  ({ type: 'Choice', items }) as ChoiceBody;
 
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+describe('getPdfTranscripts', () => {
+  it('ignores non-PDFs and empty choices', () => {
+    expect(getPdfTranscripts([captions, choice([])])).toEqual([]);
   });
 
+  it('finds a PDF in any alternative of a choice', () => {
+    expect(getPdfTranscripts([choice([captions, pdfTranscript])])).toEqual([
+      pdfTranscript,
+    ]);
+  });
+});
+
+describe('Transcript', () => {
   it('links to a PDF transcript', () => {
-    renderWithContext(<Transcript supplementing={[pdfTranscript, captions]} />);
+    renderWithContext(
+      <Transcript transcripts={getPdfTranscripts([pdfTranscript, captions])} />
+    );
 
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(1);
