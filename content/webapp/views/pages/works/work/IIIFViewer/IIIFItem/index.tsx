@@ -53,7 +53,7 @@ import RestrictedItemMessage from '@weco/content/views/pages/works/work/work.Res
 
 import IIIFItemDownload from './IIIFItem.Download';
 import IIIFItemPdf from './IIIFItem.Pdf';
-import VideoTranscript from './IIIFItem.VideoTranscript';
+import Transcript from './IIIFItem.Transcript';
 
 const MessageContainer = styled.div`
   position: relative;
@@ -120,7 +120,6 @@ const Choice: FunctionComponent<
   isDark,
   externalAccessService,
   shouldScrollToUpdateUrl,
-  showVideoTranscript,
 }) => {
   // We may have multiple items, such as videos of different formats
   // but we only show the first of these currently
@@ -140,7 +139,6 @@ const Choice: FunctionComponent<
           isDark={isDark}
           externalAccessService={externalAccessService}
           shouldScrollToUpdateUrl={shouldScrollToUpdateUrl}
-          showVideoTranscript={showVideoTranscript}
         />
       );
     }
@@ -220,7 +218,6 @@ type ItemProps = {
   isDark?: boolean;
   externalAccessService?: TransformedAuthService;
   shouldScrollToUpdateUrl?: boolean;
-  showVideoTranscript?: boolean;
 };
 
 const PublicRestrictedMessage: FunctionComponent<{
@@ -377,7 +374,6 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
   isDark,
   externalAccessService,
   shouldScrollToUpdateUrl,
-  showVideoTranscript = true,
 }) => {
   const { userIsStaffWithRestricted } = useUserContext();
   const isRestricted = hasRestrictedItem(canvas);
@@ -417,7 +413,6 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
         isDark={isDark}
         externalAccessService={adjustedExternalAccessService}
         shouldScrollToUpdateUrl={shouldScrollToUpdateUrl}
-        showVideoTranscript={showVideoTranscript}
       />
     );
   }
@@ -440,6 +435,7 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
           audioFile={item.id}
           title={getFileLabel(canvas.label, titleOverride ?? '')}
         />
+        <Transcript supplementing={canvas.supplementing} hasDivider />
       </IIIFItemWrapper>
     );
   }
@@ -458,12 +454,7 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
           video={item}
           showDownloadOptions
         />
-        {showVideoTranscript && (
-          <VideoTranscript
-            supplementing={canvas.supplementing}
-            isDark={isDark}
-          />
-        )}
+        <Transcript supplementing={canvas.supplementing} />
       </IIIFItemWrapper>
     );
   }
