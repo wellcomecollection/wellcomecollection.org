@@ -138,9 +138,6 @@ const IIIFCanvasThumbnail: FunctionComponent<IIIFCanvasThumbnailProps> = ({
               ) : (
                 <IconWrapper>
                   <Icon
-                    // Only image canvases get thumbnails (the viewer hides
-                    // them when there's any other media), so this is always
-                    // an image without a thumbnail
                     icon={file}
                     iconColor="white"
                     sizeOverride="width: 53px; height: 53px;"
