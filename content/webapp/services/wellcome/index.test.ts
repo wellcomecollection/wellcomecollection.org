@@ -129,6 +129,7 @@ describe('wellcomeApiQuery', () => {
     });
     expect(console.warn).toHaveBeenCalledWith(
       expect.stringContaining('HTTP 502'),
+      expect.any(String),
       expect.any(SyntaxError)
     );
   });
@@ -150,6 +151,7 @@ describe('wellcomeApiQuery', () => {
     expect(result).toMatchObject({ type: 'Error', httpStatus: 500 });
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining('HTTP 200'),
+      expect.any(String),
       expect.any(SyntaxError)
     );
   });
