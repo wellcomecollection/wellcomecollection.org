@@ -10,7 +10,7 @@ import {
   putTestsObject,
   putTogglesObject,
 } from './s3-utils';
-import localTests from './tests';
+import tests, { BetaTestDefinition } from './tests';
 import localToggles, {
   FeatureFlagDefinition,
   PhasedFlagDefinition,
@@ -137,6 +137,8 @@ export const withDefaultPhaseUnmodified = (
 };
 
 export async function deploy(client: S3Client): Promise<void> {
+  // Widened, as an empty `as const` list has items of type never
+  const localTests: readonly BetaTestDefinition[] = tests;
   // Check for duplicate IDs across feature flags, phased flags, tests, and modes
   const allIds = [
     ...localToggles.featureFlags.map(f => f.id),
@@ -164,9 +166,9 @@ export async function deploy(client: S3Client): Promise<void> {
   ]);
 
   validateDefinitions(localTests, localToggles);
-  const tests = await getTestsObject(client);
+  const published = await getTestsObject(client);
   const testsToDeploy = withDefinitions(
-    tests.file,
+    published.file,
     localTests,
     new Date().toISOString()
   );
@@ -181,8 +183,8 @@ export async function deploy(client: S3Client): Promise<void> {
   };
 
   // tests.json first, so toggles.json never lists a test it doesn't record
-  if (JSON.stringify(testsToDeploy) !== JSON.stringify(tests.file)) {
-    await putTestsObject(client, { file: testsToDeploy, etag: tests.etag });
+  if (JSON.stringify(testsToDeploy) !== JSON.stringify(published.file)) {
+    await putTestsObject(client, { file: testsToDeploy, etag: published.etag });
   }
 
   const { $metadata: putObjectResponseMetadata } = await putTogglesObject(
