@@ -1,5 +1,6 @@
+import type { ListedBetaTest } from './betaTests';
+import type betaTests from './tests';
 import toggleConfig, {
-  ABTest,
   ModeDefinition,
   ModeOption,
   PhaseDefinition,
@@ -9,7 +10,7 @@ import toggleConfig, {
 } from './toggles';
 
 export type {
-  ABTest,
+  ListedBetaTest,
   ModeDefinition,
   ModeOption,
   PhaseDefinition,
@@ -37,7 +38,7 @@ export const TOGGLE_OFF_VALUE = 'off';
 export type FeatureFlagId = (typeof toggleConfig.featureFlags)[number]['id'];
 export type PhasedFlagId = (typeof toggleConfig.phasedFlags)[number]['id'];
 
-export type TestId = (typeof toggleConfig.tests)[number]['id'];
+export type TestId = (typeof betaTests)[number]['id'];
 export type ModeId = (typeof toggleConfig.modes)[number]['id'];
 
 // The full option IDs for the kioskMode toggle, e.g. 'devMode' | 'RR-iPad1' | 'TR-iPad1'.
@@ -86,7 +87,8 @@ export type TogglesResp = {
   // fallbackTogglesForApiRoutes) won't have it - always fall back to
   // `?? []` when reading it.
   phasedFlags?: PublishedPhasedFlag[];
-  tests: ABTest[];
+  // Beta tests that haven't finished. Their full record is in tests.json.
+  tests: ListedBetaTest[];
   modes: ModeDefinition[];
 };
 

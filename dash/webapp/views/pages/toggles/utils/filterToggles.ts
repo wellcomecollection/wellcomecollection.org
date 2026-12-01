@@ -75,7 +75,6 @@ export const filterToggles = (
     ? abTests.filter(
         t =>
           t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          t.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
           t.id.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : abTests;

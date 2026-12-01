@@ -6,7 +6,12 @@
   "scripts": {
     "test": "jest",
     "deploy": "tsx ./scripts/deploy",
-    "setDefaultValueFor": "tsx ./scripts/setDefaultValueFor"
+    "setDefaultValueFor": "tsx ./scripts/setDefaultValueFor",
+    "startTest": "tsx ./scripts/betaTests start",
+    "rampTest": "tsx ./scripts/betaTests ramp",
+    "changeTest": "tsx ./scripts/betaTests change",
+    "finishTest": "tsx ./scripts/betaTests finish",
+    "showTests": "tsx ./scripts/betaTests show"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1159.0",
@@ -20,6 +25,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-cloudfront": "^3.1159.0",
+    "@aws-sdk/client-cloudfront-keyvaluestore": "3.1159.0",
+    "@aws-sdk/signature-v4a": "^3.1138.0",
     "yargs": "^18.2.0"
   }
 }

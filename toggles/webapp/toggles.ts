@@ -24,13 +24,6 @@ export type PublishedFeatureFlag = ToggleBase &
     defaultValue: boolean;
   };
 
-export type ABTest = {
-  id: string;
-  title: string;
-  type: 'test';
-  range: [number, number];
-};
-
 export type ModeOption = {
   id: string;
   label: string;
@@ -247,9 +240,6 @@ const toggleConfig = {
       ],
     },
   ] as const,
-  // We have to include a reference to any test toggles here as well as in the cache dir
-  // because they are deployed separately and consequently can't share a source of truth
-  tests: [] as ABTest[],
   // Modes are toggles whose value is a selected option string rather than a boolean.
   // They are activated via a cookie containing the option value.
   modes: [

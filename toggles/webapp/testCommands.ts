@@ -1,0 +1,140 @@
+import type { TogglesResp } from '.';
+import {
+  applyCommand,
+  applyStageCommand,
+  checkGaLength,
+  checkStoreValue,
+  CommandInput,
+  listedTests,
+  prodStoreValue,
+  StoreEntry,
+  TestsFile,
+  withStageCanary,
+} from './betaTests';
+import type { Environment, Store } from './kvs';
+import type { TestsObject } from './s3-utils';
+
+export type CommandDeps = {
+  getTests: () => Promise<TestsObject>;
+  putTests: (tests: TestsObject) => Promise<void>;
+  getToggles: () => Promise<TogglesResp>;
+  putToggles: (toggles: TogglesResp) => Promise<void>;
+  openStore: (env: Environment) => Promise<Store>;
+  log: (message: string) => void;
+};
+
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * On prod: records the change in tests.json, then lists the unfinished tests
+ * in toggles.json, then writes the running tests to the store. Each write is
+ * skipped if it has already been made, so running the command again after a
+ * failure repairs the writes that didn't happen.
+ */
+async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
+  const { file, etag } = await deps.getTests();
+  const updated = applyCommand(file, input, now);
+  const entries = prodStoreValue(updated);
+
+  if (input.command === 'start' && updated !== file) {
+    const started = entries.find(e => e.id === input.id) as StoreEntry;
+    checkGaLength(started, prodStoreValue(file));
+  }
+  checkStoreValue(entries);
+
+  if (updated !== file) {
+    await deps.putTests({ file: updated, etag });
+    deps.log('Recorded in tests.json');
+  } else {
+    deps.log('tests.json already has this change');
+  }
+
+  const toggles = await deps.getToggles();
+  const listed = listedTests(updated);
+  if (!same(toggles.tests, listed)) {
+    await deps.putToggles({ ...toggles, tests: listed });
+    deps.log('Updated the tests in toggles.json');
+  }
+
+  const store = await deps.openStore('prod');
+  if (!same(await store.read(), entries)) {
+    await store.write(entries);
+    deps.log(
+      'Updated the prod store. Visitors see the change in about a minute.'
+    );
+  } else {
+    deps.log('The prod store already has this change');
+  }
+}
+
+/** Stage keeps no record: only its store changes, and it keeps the canary. */
+async function runOnStage(deps: CommandDeps, input: CommandInput) {
+  const { file } = await deps.getTests();
+  const test = file.tests.find(t => t.id === input.id);
+  if (!test) {
+    throw new Error(
+      `${input.id} isn't in tests.json. Define it in tests.ts and run yarn deploy first.`
+    );
+  }
+
+  const store = await deps.openStore('stage');
+  const current = await store.read();
+  const entries = withStageCanary(applyStageCommand(current, test, input));
+  checkStoreValue(entries);
+
+  if (!same(current, entries)) {
+    await store.write(entries);
+    deps.log(
+      'Updated the stage store. Visitors see the change in about a minute.'
+    );
+  } else {
+    deps.log('The stage store already has this change');
+  }
+}
+
+export async function runCommand(
+  deps: CommandDeps,
+  env: Environment,
+  input: CommandInput,
+  now: string
+): Promise<void> {
+  if (env === 'prod') await runOnProd(deps, input, now);
+  else await runOnStage(deps, input);
+}
+
+const describeEntry = (entry: StoreEntry | undefined) =>
+  entry
+    ? `v${entry.version}, ${entry.enrolment}% enrolled, ${entry.split}% of them in the variant`
+    : 'off';
+
+/** One line per test, from tests.json and both stores. */
+export function describeTests(
+  file: TestsFile,
+  prod: StoreEntry[],
+  stage: StoreEntry[]
+): string[] {
+  const lines = file.tests.map(test => {
+    const planned = `planned ${test.enrolment}% / ${test.split}%`;
+    const state =
+      test.state === 'finished'
+        ? `finished, ${test.decision}`
+        : `${test.state} (${planned})`;
+    return [
+      `${test.id}: ${state}`,
+      `  prod:  ${describeEntry(prod.find(e => e.id === test.id))}`,
+      `  stage: ${describeEntry(stage.find(e => e.id === test.id))}`,
+    ].join('\n');
+  });
+
+  // An entry tests.json doesn't know about, other than the canary, means a
+  // store has drifted from the record
+  const known = new Set(['betaTestsCanary', ...file.tests.map(t => t.id)]);
+  const unknown = [...prod, ...stage].filter(e => !known.has(e.id));
+  if (unknown.length > 0) {
+    lines.push(
+      `In a store but not in tests.json: ${unknown.map(e => e.id).join(', ')}`
+    );
+  }
+  return lines.length > 0 ? lines : ['No tests in tests.json'];
+}
