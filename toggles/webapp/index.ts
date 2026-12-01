@@ -256,9 +256,17 @@ export function phaseLadder(
   });
 }
 
+/**
+ * The running beta tests and the pages they cover, which the page passes to
+ * the browser to report the visitor's cohorts to GA. The same for every
+ * visitor, so it can go into cached HTML.
+ */
+export type BetaTestPaths = { id: string; paths: string[] }[];
+
 export type Toggles = {
   featureFlags: FeatureFlags;
   phasedFlags: PhasedFlags;
   tests: Tests;
+  betaTestPaths: BetaTestPaths;
   modes: Modes;
 };

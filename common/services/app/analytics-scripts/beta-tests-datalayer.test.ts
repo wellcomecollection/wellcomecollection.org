@@ -1,0 +1,110 @@
+import {
+  BETA_TESTS_VALUE_FUNCTION,
+  betaTestsDataLayerScript,
+} from './beta-tests-datalayer';
+
+type TestWindow = Window & {
+  dataLayer: unknown[];
+  [BETA_TESTS_VALUE_FUNCTION]?: (pathname: string) => string;
+};
+const testWindow = window as unknown as TestWindow;
+
+const tests = [
+  { id: 'testOne', paths: ['/works'] },
+  { id: 'testTwo', paths: ['/search/images'] },
+  { id: 'homeTest', paths: ['/'] },
+];
+
+const setCookies = (cookies: Record<string, string>) => {
+  document.cookie
+    .split(';')
+    .map(part => part.split('=')[0].trim())
+    .filter(Boolean)
+    .forEach(name => {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+    });
+  Object.entries(cookies).forEach(([name, value]) => {
+    document.cookie = `${name}=${value}`;
+  });
+};
+
+// Runs the script as the page would, and returns the function it defines
+const runScript = () => {
+  testWindow.dataLayer = [];
+
+  new Function(betaTestsDataLayerScript(tests))();
+  return testWindow[BETA_TESTS_VALUE_FUNCTION] as (pathname: string) => string;
+};
+
+const IN_THREE_TESTS =
+  'testOne:2:variant|testTwo:1:outside|homeTest:1:control|finishedTest:1:variant';
+
+describe('the beta tests dataLayer script', () => {
+  it('reports the tests that cover the page, as id.vVERSION.COHORT', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS });
+    const valueFor = runScript();
+    expect(valueFor('/works')).toBe('testOne.v2.variant');
+    expect(valueFor('/works/abc123')).toBe('testOne.v2.variant');
+    expect(valueFor('/search/images')).toBe('testTwo.v1.outside');
+    expect(valueFor('/')).toBe('homeTest.v1.control');
+  });
+
+  it('reports nothing on a page no test covers', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS });
+    const valueFor = runScript();
+    // '/' covers only the home page, and /worksabc isn't under /works
+    expect(valueFor('/events')).toBe('');
+    expect(valueFor('/worksabc')).toBe('');
+  });
+
+  it('pushes the value for the current page when it loads', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS });
+    window.history.replaceState({}, '', '/works/abc123');
+    runScript();
+    expect(testWindow.dataLayer).toEqual([{ toggles: 'testOne.v2.variant' }]);
+  });
+
+  it('pushes nothing when it loads on a page no test covers', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS });
+    window.history.replaceState({}, '', '/events');
+    runScript();
+    expect(testWindow.dataLayer).toEqual([]);
+  });
+
+  it('leaves out a test the browser has its own cookie for', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS, toggle_testOne: 'true' });
+    expect(runScript()('/works')).toBe('');
+  });
+
+  it('reports every test on a page several cover', () => {
+    setCookies({ beta_tests: 'testOne:1:variant|nested:3:control' });
+    testWindow.dataLayer = [];
+
+    new Function(
+      betaTestsDataLayerScript([
+        { id: 'testOne', paths: ['/works'] },
+        { id: 'nested', paths: ['/works/abc'] },
+      ])
+    )();
+    expect(testWindow[BETA_TESTS_VALUE_FUNCTION]?.('/works/abc')).toBe(
+      'testOne.v1.variant,nested.v3.control'
+    );
+  });
+
+  it.each([
+    ['no beta_tests cookie', {}],
+    [
+      'a list that can’t be parsed',
+      { beta_tests: 'testOne:2:variant|nonsense' },
+    ],
+  ])('reports nothing with %s', (_, cookies) => {
+    setCookies(cookies);
+    expect(runScript()('/works')).toBe('');
+  });
+
+  it('keeps a path from closing the script element', () => {
+    expect(
+      betaTestsDataLayerScript([{ id: 'x', paths: ['/</script>'] }])
+    ).not.toContain('</script>');
+  });
+});
