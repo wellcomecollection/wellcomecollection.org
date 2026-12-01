@@ -13,7 +13,10 @@ import { Transition } from 'react-transition-group';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import { arrow, cross, eye } from '@weco/common/icons';
-import { usePhasedFlags } from '@weco/common/server-data/Context';
+import {
+  useFeatureFlags,
+  usePhasedFlags,
+} from '@weco/common/server-data/Context';
 import { convertIiifImageUri } from '@weco/common/utils/convert-image-uri';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Button from '@weco/common/views/components/Buttons';
@@ -27,6 +30,7 @@ import { readUrlHash } from '@weco/content/hooks/useUrlHash';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
 import { hexToRgb } from '@weco/content/utils/convert-colors';
 import { removeDisplayMarkupTags } from '@weco/content/utils/string';
+import IIIFImage from '@weco/content/views/components/IIIFImage';
 import VisuallySimilarImagesFromApi from '@weco/content/views/components/VisuallySimilarImages';
 import { phaseIsAtLeast } from '@weco/toggles';
 
@@ -36,6 +40,8 @@ import ImageSidebarResizeHandle, {
 import {
   CloseButton,
   GRID_COLUMNS,
+  LargeThumbnailLink,
+  LargeThumbnailPanel,
   LoadingWrapper,
   MetadataWrapper,
   SIDEBAR_COLUMNS,
@@ -138,6 +144,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
   const isFullScreen = useIsSidebarFullScreen();
   const isOpen = expandedImage !== undefined;
   const { imageSidebarPhases } = usePhasedFlags();
+  const { masonryImages: showMasonryImages = false } = useFeatureFlags();
   const showImageSidebarPhase2 = phaseIsAtLeast(imageSidebarPhases, 'phase2');
   const showImageSidebarPhase3 = phaseIsAtLeast(imageSidebarPhases, 'phase3');
   const hasResizeHandle = showImageSidebarPhase2 && !isFullScreen;
@@ -427,44 +434,68 @@ const ImageSidebar: FunctionComponent<Props> = ({
                   </LoadingWrapper>
                 ) : (
                   <>
-                    {iiifImageLocation && expandedImageLink && (
-                      <ThumbnailPanel>
-                        <ThumbnailLink
-                          {...expandedImageLink}
-                          style={
-                            {
-                              [THUMBNAIL_ASPECT_RATIO_PROPERTY]: aspectRatio,
-                            } as CSSProperties
-                          }
-                          aria-label={
-                            displayTitle
-                              ? `View image: ${removeDisplayMarkupTags(displayTitle)}`
-                              : 'View image'
-                          }
-                          $background={thumbnailBackground}
-                        >
-                          <img
-                            key={iiifImageLocation.url}
-                            src={convertIiifImageUri(
-                              iiifImageLocation.url,
-                              THUMBNAIL_WIDTHS[0]
-                            )}
-                            srcSet={THUMBNAIL_WIDTHS.map(
-                              width =>
-                                `${convertIiifImageUri(iiifImageLocation.url, width)} ${width}w`
-                            ).join(', ')}
-                            sizes={thumbnailSizes(columns, aspectRatio)}
-                            width={THUMBNAIL_WIDTHS[0]}
-                            height={Math.round(
-                              THUMBNAIL_WIDTHS[0] / aspectRatio
-                            )}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </ThumbnailLink>
-                      </ThumbnailPanel>
-                    )}
+                    {iiifImageLocation &&
+                      expandedImageLink &&
+                      (showMasonryImages ? (
+                        <LargeThumbnailPanel>
+                          <LargeThumbnailLink
+                            {...expandedImageLink}
+                            style={
+                              {
+                                [THUMBNAIL_ASPECT_RATIO_PROPERTY]: aspectRatio,
+                              } as CSSProperties
+                            }
+                            aria-label={
+                              displayTitle
+                                ? `View image: ${removeDisplayMarkupTags(displayTitle)}`
+                                : 'View image'
+                            }
+                            $background={thumbnailBackground}
+                          >
+                            <img
+                              key={iiifImageLocation.url}
+                              src={convertIiifImageUri(
+                                iiifImageLocation.url,
+                                THUMBNAIL_WIDTHS[0]
+                              )}
+                              srcSet={THUMBNAIL_WIDTHS.map(
+                                width =>
+                                  `${convertIiifImageUri(iiifImageLocation.url, width)} ${width}w`
+                              ).join(', ')}
+                              sizes={thumbnailSizes(columns, aspectRatio)}
+                              width={THUMBNAIL_WIDTHS[0]}
+                              height={Math.round(
+                                THUMBNAIL_WIDTHS[0] / aspectRatio
+                              )}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </LargeThumbnailLink>
+                        </LargeThumbnailPanel>
+                      ) : (
+                        <ThumbnailPanel>
+                          <ThumbnailLink
+                            {...expandedImageLink}
+                            aria-label={
+                              displayTitle
+                                ? `View image: ${removeDisplayMarkupTags(displayTitle)}`
+                                : 'View image'
+                            }
+                          >
+                            <IIIFImage
+                              layout="raw"
+                              image={{
+                                contentUrl: iiifImageLocation.url,
+                                width: 400,
+                                height: 400,
+                                alt: '',
+                              }}
+                              width={400}
+                            />
+                          </ThumbnailLink>
+                        </ThumbnailPanel>
+                      ))}
 
                     {(displayTitle || displayContributor || license) && (
                       <Space $v={{ size: 'md', properties: ['margin-bottom'] }}>

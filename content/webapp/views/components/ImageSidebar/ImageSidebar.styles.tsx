@@ -210,12 +210,39 @@ export const ThumbnailPanel = styled(Space).attrs({
   $v: { size: 'md', properties: ['margin-bottom'] },
 })`
   display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 350px;
+  background-color: ${props => props.theme.color(mediaBackgroundColor)};
+`;
+
+export const ThumbnailLink = styled(NextLink)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 10px;
+
+  img {
+    width: auto;
+    max-width: calc(100% - 20px);
+    max-height: 100%;
+
+    /* Safari doesn't respond to max-height/width like the other browsers, we need this to ensure it's not warped. */
+    object-fit: contain;
+  }
+`;
+
+export const LargeThumbnailPanel = styled(Space).attrs({
+  $v: { size: 'md', properties: ['margin-bottom'] },
+})`
+  display: flex;
   justify-content: center;
   padding: 10px;
   background-color: ${props => props.theme.color(mediaBackgroundColor)};
 `;
 
-export const ThumbnailLink = styled(NextLink)<{ $background?: string }>`
+export const LargeThumbnailLink = styled(NextLink)<{ $background?: string }>`
   display: block;
   width: min(
     100%,
