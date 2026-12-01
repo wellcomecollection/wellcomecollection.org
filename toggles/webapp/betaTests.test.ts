@@ -89,6 +89,11 @@ describe('validateDefinitions', () => {
     ['an unknown flag', { flag: 'noFlag', value: 'true' }],
     ['a phase the flag lacks', { flag: 'somePhases', value: 'phase9' }],
     ['a flag without a value', { flag: 'someFlag' }],
+    [
+      'a duration that isn’t a whole number of days',
+      { plannedDurationDays: 1.5 },
+    ],
+    ['a sample of 0', { plannedSamplePerVersion: 0 }],
   ])('refuses %s', (_, overrides) => {
     expect(() => validateDefinitions([definition(overrides)], flags)).toThrow();
   });

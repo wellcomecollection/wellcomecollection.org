@@ -5,8 +5,12 @@ import {
   checkGaLength,
   checkStoreValue,
   CommandInput,
+  DAY_MS,
+  dueDate,
   listedTests,
   prodStoreValue,
+  PublishedBetaTest,
+  reachedPlanAt,
   StoreEntry,
   TestsFile,
   withStageCanary,
@@ -109,10 +113,28 @@ const describeEntry = (entry: StoreEntry | undefined) =>
     : 'off';
 
 /** One line per test, from tests.json and both stores. */
+// For a running test with a planned duration, how far through it is
+function describeDuration(test: PublishedBetaTest, now: Date): string | null {
+  if (test.state !== 'running' || test.plannedDurationDays === undefined) {
+    return null;
+  }
+  const from = reachedPlanAt(test);
+  const due = dueDate(test);
+  if (!from || !due) {
+    return `  ${test.plannedDurationDays} days once ramped to the planned enrolment`;
+  }
+  const day = Math.floor((now.getTime() - Date.parse(from)) / DAY_MS) + 1;
+  const dueOn = due.toISOString().slice(0, 10);
+  return day > test.plannedDurationDays
+    ? `  overdue: planned for ${test.plannedDurationDays} days, due to be read ${dueOn}`
+    : `  day ${day} of ${test.plannedDurationDays}, due to be read ${dueOn}`;
+}
+
 export function describeTests(
   file: TestsFile,
   prod: StoreEntry[],
-  stage: StoreEntry[]
+  stage: StoreEntry[],
+  now: Date
 ): string[] {
   const lines = file.tests.map(test => {
     const planned = `planned ${test.enrolment}% / ${test.split}%`;
@@ -120,8 +142,10 @@ export function describeTests(
       test.state === 'finished'
         ? `finished, ${test.decision}`
         : `${test.state} (${planned})`;
+    const duration = describeDuration(test, now);
     return [
       `${test.id}: ${state}`,
+      ...(duration ? [duration] : []),
       `  prod:  ${describeEntry(prod.find(e => e.id === test.id))}`,
       `  stage: ${describeEntry(stage.find(e => e.id === test.id))}`,
     ].join('\n');

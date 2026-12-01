@@ -42,7 +42,7 @@ async function run() {
       openStore('prod', credentials).then(store => store.read()),
       openStore('stage', credentials).then(store => store.read()),
     ]);
-    console.info(describeTests(file, prod, stage).join('\n'));
+    console.info(describeTests(file, prod, stage, new Date()).join('\n'));
     return;
   }
 

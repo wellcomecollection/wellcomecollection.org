@@ -7,14 +7,12 @@ type Measurement = {
   hypothesis: string;
   primaryMetric: string;
   successCriteria: string;
-} & ({ plannedSample: string } | { plannedDuration: string });
+};
 
 type NoMeasurement = {
   hypothesis?: never;
   primaryMetric?: never;
   successCriteria?: never;
-  plannedSample?: never;
-  plannedDuration?: never;
 };
 
 export type BetaTestDefinition = {
@@ -31,6 +29,10 @@ export type BetaTestDefinition = {
   // A feature flag or phased flag, and the value the variant turns on
   flag?: string;
   value?: string;
+  // Days from reaching the planned enrolment until the result is read
+  plannedDurationDays?: number;
+  // Visitors needed in each of the variant and the control
+  plannedSamplePerVersion?: number;
   documentationLink?: string;
   dashboardLink?: string;
 } & (Measurement | NoMeasurement);

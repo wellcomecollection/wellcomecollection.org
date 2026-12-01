@@ -110,6 +110,18 @@ export function validateDefinitions(
         `${test.id}: paths must be one or more paths from /, with no / at the end`
       );
     }
+    for (const field of [
+      'plannedDurationDays',
+      'plannedSamplePerVersion',
+    ] as const) {
+      const planned = test[field];
+      if (
+        planned !== undefined &&
+        !(Number.isInteger(planned) && planned >= 1)
+      ) {
+        problems.push(`${test.id}: ${field} must be a whole number, 1 or more`);
+      }
+    }
     if ((test.flag === undefined) !== (test.value === undefined)) {
       problems.push(`${test.id}: flag and value are set together`);
     } else if (test.flag !== undefined) {
@@ -198,6 +210,28 @@ export function withDefinitions(
     }));
 
   return { tests: [...updated, ...added] };
+}
+
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * When a running test reached its planned enrolment, which starts its
+ * planned duration, or null if it hasn't yet. A safety ramp doesn't count.
+ */
+export function reachedPlanAt(test: PublishedBetaTest): string | null {
+  const reached = test.history.find(
+    entry =>
+      (entry.change === 'started' || entry.change === 'ramped') &&
+      entry.enrolment === test.enrolment
+  );
+  return reached ? reached.at : null;
+}
+
+/** The date a test's result is due to be read, if it has a planned duration. */
+export function dueDate(test: PublishedBetaTest): Date | null {
+  const from = reachedPlanAt(test);
+  if (!from || test.plannedDurationDays === undefined) return null;
+  return new Date(Date.parse(from) + test.plannedDurationDays * DAY_MS);
 }
 
 export const listedTests = (file: TestsFile): ListedBetaTest[] =>

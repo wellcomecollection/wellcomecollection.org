@@ -153,7 +153,8 @@ describe('describeTests', () => {
           paths: ['/works'],
         },
         { id: 'stray', version: 1, enrolment: 5, split: 50, paths: ['/'] },
-      ]
+      ],
+      new Date(NOW)
     );
     expect(lines).toEqual([
       'testOne: ready (planned 100% / 50%)\n' +
@@ -161,5 +162,66 @@ describe('describeTests', () => {
         '  stage: v1, 5% enrolled, 50% of them in the variant',
       'In a store but not in tests.json: stray',
     ]);
+  });
+});
+
+describe('describeTests with a planned duration', () => {
+  const runningFor28Days = (): TestsFile => {
+    const [test] = readyFile().tests;
+    return {
+      tests: [
+        {
+          ...test,
+          plannedDurationDays: 28,
+          state: 'running',
+          running: { version: 2, enrolment: 100, split: 50 },
+          history: [
+            ...test.history,
+            {
+              at: '2026-01-01T00:00:00.000Z',
+              change: 'started',
+              version: 1,
+              enrolment: 5,
+              split: 50,
+            },
+            {
+              at: '2026-01-03T00:00:00.000Z',
+              change: 'ramped',
+              version: 2,
+              enrolment: 100,
+              split: 50,
+            },
+          ],
+        },
+      ],
+    };
+  };
+
+  it('counts days from reaching the planned enrolment, not the ramp', () => {
+    const [line] = describeTests(
+      runningFor28Days(),
+      [],
+      [],
+      new Date('2026-01-12T09:00:00.000Z')
+    );
+    expect(line).toContain('day 10 of 28, due to be read 2026-01-31');
+  });
+
+  it('says when a test is overdue', () => {
+    const [line] = describeTests(
+      runningFor28Days(),
+      [],
+      [],
+      new Date('2026-02-01T09:00:00.000Z')
+    );
+    expect(line).toContain('overdue: planned for 28 days');
+  });
+
+  it('waits for the ramp before counting', () => {
+    const file = runningFor28Days();
+    file.tests[0].history = file.tests[0].history.slice(0, 2);
+    file.tests[0].running = { version: 1, enrolment: 5, split: 50 };
+    const [line] = describeTests(file, [], [], new Date(NOW));
+    expect(line).toContain('28 days once ramped to the planned enrolment');
   });
 });
