@@ -74,6 +74,8 @@ describe('getArchiveCollectionAccessCounts', () => {
     availabilities?: Record<string, number>;
     accessMethods?: Record<string, number>;
   }) =>
+    // wellcomeApiQuery is typed as returning only the envelope fields, so the
+    // aggregations need a cast to get past it
     mockWellcomeApiQuery.mockResolvedValue({
       type: 'ResultList',
       httpStatus: 200,
@@ -83,7 +85,7 @@ describe('getArchiveCollectionAccessCounts', () => {
         availabilities: buckets(availabilities),
         'items.locations.accessConditions.method': buckets(accessMethods),
       },
-    });
+    } as Awaited<ReturnType<typeof wellcomeApiQuery>>);
 
   beforeEach(() => {
     jest.clearAllMocks();
