@@ -6,16 +6,16 @@ import {
   BetaTestDecision,
   CommandInput,
   DECISIONS,
-} from '@weco/toggles/betaTests';
+} from '@weco/toggles/beta-tests';
 import { region } from '@weco/toggles/config';
 import { Environment, ENVIRONMENTS, openStore } from '@weco/toggles/kvs';
 import {
   getTestsObject,
-  getTogglesObject,
+  getTogglesObjectWithEtag,
   putTestsObject,
   putTogglesObject,
 } from '@weco/toggles/s3-utils';
-import { describeTests, runCommand } from '@weco/toggles/testCommands';
+import { describeTests, runCommand } from '@weco/toggles/test-commands';
 import { getCreds } from '@weco/toggles/utils/aws';
 
 // Run as `yarn startTest`, `yarn rampTest`, `yarn changeTest`, `yarn
@@ -39,8 +39,12 @@ async function run() {
   if (command === 'show') {
     const [{ file }, prod, stage] = await Promise.all([
       getTestsObject(s3),
-      openStore('prod', credentials).then(store => store.read()),
-      openStore('stage', credentials).then(store => store.read()),
+      openStore('prod', credentials)
+        .then(store => store.read())
+        .then(value => value.entries),
+      openStore('stage', credentials)
+        .then(store => store.read())
+        .then(value => value.entries),
     ]);
     console.info(describeTests(file, prod, stage, new Date()).join('\n'));
     return;
@@ -88,9 +92,9 @@ async function run() {
     {
       getTests: () => getTestsObject(s3),
       putTests: tests => putTestsObject(s3, tests),
-      getToggles: () => getTogglesObject(s3),
-      putToggles: async toggles => {
-        await putTogglesObject(s3, toggles);
+      getToggles: () => getTogglesObjectWithEtag(s3),
+      putToggles: async (toggles, etag) => {
+        await putTogglesObject(s3, toggles, etag);
       },
       openStore: storeEnv => openStore(storeEnv, credentials),
       log: message => console.info(message),

@@ -14,15 +14,16 @@ import {
   StoreEntry,
   TestsFile,
   withStageCanary,
-} from './betaTests';
+} from './beta-tests';
 import type { Environment, Store } from './kvs';
 import type { TestsObject } from './s3-utils';
 
 export type CommandDeps = {
   getTests: () => Promise<TestsObject>;
   putTests: (tests: TestsObject) => Promise<void>;
-  getToggles: () => Promise<TogglesResp>;
-  putToggles: (toggles: TogglesResp) => Promise<void>;
+  getToggles: () => Promise<{ toggles: TogglesResp; etag: string | undefined }>;
+  // Fails if toggles.json has changed since it was read
+  putToggles: (toggles: TogglesResp, etag: string | undefined) => Promise<void>;
   openStore: (env: Environment) => Promise<Store>;
   log: (message: string) => void;
 };
@@ -54,16 +55,17 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
     deps.log('tests.json already has this change');
   }
 
-  const toggles = await deps.getToggles();
+  const { toggles, etag: togglesEtag } = await deps.getToggles();
   const listed = listedTests(updated);
   if (!same(toggles.tests, listed)) {
-    await deps.putToggles({ ...toggles, tests: listed });
+    await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
   }
 
   const store = await deps.openStore('prod');
-  if (!same(await store.read(), entries)) {
-    await store.write(entries);
+  const stored = await store.read();
+  if (!same(stored.entries, entries)) {
+    await store.write(entries, stored.etag);
     deps.log(
       'Updated the prod store. Visitors see the change in about a minute.'
     );
@@ -83,12 +85,12 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
   }
 
   const store = await deps.openStore('stage');
-  const current = await store.read();
+  const { entries: current, etag } = await store.read();
   const entries = withStageCanary(applyStageCommand(current, test, input));
   checkStoreValue(entries);
 
   if (!same(current, entries)) {
-    await store.write(entries);
+    await store.write(entries, etag);
     deps.log(
       'Updated the stage store. Visitors see the change in about a minute.'
     );

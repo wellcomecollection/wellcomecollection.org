@@ -7,11 +7,11 @@
     "test": "jest",
     "deploy": "tsx ./scripts/deploy",
     "setDefaultValueFor": "tsx ./scripts/setDefaultValueFor",
-    "startTest": "tsx ./scripts/betaTests start",
-    "rampTest": "tsx ./scripts/betaTests ramp",
-    "changeTest": "tsx ./scripts/betaTests change",
-    "finishTest": "tsx ./scripts/betaTests finish",
-    "showTests": "tsx ./scripts/betaTests show"
+    "startTest": "tsx ./scripts/beta-tests start",
+    "rampTest": "tsx ./scripts/beta-tests ramp",
+    "changeTest": "tsx ./scripts/beta-tests change",
+    "finishTest": "tsx ./scripts/beta-tests finish",
+    "showTests": "tsx ./scripts/beta-tests show"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1159.0",

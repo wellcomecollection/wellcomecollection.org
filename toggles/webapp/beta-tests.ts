@@ -94,6 +94,9 @@ export function validateDefinitions(
       problems.push(`${test.id}: an id can only use letters, numbers, - and _`);
     }
     if (seen.has(test.id)) problems.push(`${test.id}: defined twice`);
+    if (test.id === STAGE_CANARY.id) {
+      problems.push(`${test.id}: kept for the stage canary`);
+    }
     seen.add(test.id);
     if (!isPercentage(test.enrolment, 1, 100)) {
       problems.push(`${test.id}: enrolment must be a whole number, 1 to 100`);
@@ -147,6 +150,28 @@ export function validateDefinitions(
 const sameValue = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 
+// Compares definitions whatever order their keys were written in
+const sameDefinition = (a: object, b: object) =>
+  sameValue(Object.entries(a).sort(), Object.entries(b).sort());
+
+/**
+ * Throws if a finished test's id is used by a flag or mode, which would share
+ * its toggle_ cookie.
+ */
+export function checkFinishedIdsFree(
+  file: TestsFile,
+  otherIds: readonly string[]
+): void {
+  const clashes = file.tests
+    .filter(t => t.state === 'finished' && otherIds.includes(t.id))
+    .map(t => t.id);
+  if (clashes.length > 0) {
+    throw new Error(
+      `${clashes.join(', ')} belonged to a finished beta test. Use another id.`
+    );
+  }
+}
+
 /**
  * The tests.json `yarn deploy` publishes: new definitions are added as ready,
  * and the others take their definition from tests.ts. Throws if a ready or
@@ -188,12 +213,18 @@ export function withDefinitions(
     return { ...definition, state, running, decision, history };
   });
 
+  // A finished test's definition can wait to be deleted, but not be edited,
+  // as that would read as a new test under the old id
   for (const definition of definitions) {
     const published = file.tests.find(t => t.id === definition.id);
     if (published?.state === 'finished') {
-      problems.push(
-        `${definition.id} has finished, and a finished test stays finished. Give the new test a new id.`
-      );
+      const { state, running, decision, history, ...publishedDefinition } =
+        published;
+      if (!sameDefinition(definition, publishedDefinition)) {
+        problems.push(
+          `${definition.id} has finished, so its definition can't change. Delete it from tests.ts, or give a revised test a new id.`
+        );
+      }
     }
   }
 
@@ -325,7 +356,14 @@ export function nextPercentages(
 ): Percentages | null {
   switch (input.command) {
     case 'start': {
-      if (current) return current;
+      if (current) {
+        if (input.ramp !== undefined && input.ramp !== current.enrolment) {
+          throw new Error(
+            `${test.id} is already running at ${current.enrolment}%. Use rampTest or changeTest to change it.`
+          );
+        }
+        return current;
+      }
       const enrolment = input.ramp ?? test.enrolment;
       if (
         input.ramp !== undefined &&

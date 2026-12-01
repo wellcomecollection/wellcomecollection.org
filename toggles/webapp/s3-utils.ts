@@ -14,8 +14,8 @@ import { Readable } from 'stream';
 import { getCreds } from '@weco/toggles/utils/aws';
 
 import { TogglesResp } from '.';
-import { TestsFile } from './betaTests';
-import { bucket, key, region, testsKey } from './config';
+import { TestsFile } from './beta-tests';
+import { bucket, key, region, TESTS_OBJECT_KEY } from './config';
 
 // see: https://github.com/aws/aws-sdk-js-v3/issues/1877
 async function streamToString(stream: Readable): Promise<string> {
@@ -42,13 +42,23 @@ export async function getTogglesObject(client: S3Client): Promise<TogglesResp> {
   return toggles;
 }
 
+/** toggles.json and its ETag, for a write that fails if anyone else has written since. */
+export async function getTogglesObjectWithEtag(
+  client: S3Client
+): Promise<{ toggles: TogglesResp; etag: string | undefined }> {
+  const { Body: body, ETag: etag } = await client.send(
+    new GetObjectCommand({ Bucket: bucket, Key: key })
+  );
+  return { toggles: JSON.parse(await streamToString(body as Readable)), etag };
+}
+
 export type TestsObject = { file: TestsFile; etag: string | undefined };
 
 /** tests.json and its ETag, or an empty file before the first deploy. */
 export async function getTestsObject(client: S3Client): Promise<TestsObject> {
   try {
     const { Body: body, ETag: etag } = await client.send(
-      new GetObjectCommand({ Bucket: bucket, Key: testsKey })
+      new GetObjectCommand({ Bucket: bucket, Key: TESTS_OBJECT_KEY })
     );
     return { file: JSON.parse(await streamToString(body as Readable)), etag };
   } catch (error) {
@@ -69,14 +79,14 @@ export async function putTestsObject(
   await client.send(
     new PutObjectCommand({
       Bucket: bucket,
-      Key: testsKey,
+      Key: TESTS_OBJECT_KEY,
       Body: JSON.stringify(file, null, 2),
       ACL: 'public-read',
       ContentType: 'application/json',
       ...(etag ? { IfMatch: etag } : { IfNoneMatch: '*' }),
     })
   );
-  await invalidate(testsKey);
+  await invalidate(TESTS_OBJECT_KEY);
 }
 
 async function invalidate(objectKey: string): Promise<void> {
@@ -93,9 +103,11 @@ async function invalidate(objectKey: string): Promise<void> {
   console.info(cloudFrontResponse);
 }
 
+// With an etag, the write fails if toggles.json has changed since it was read
 export async function putTogglesObject(
   s3Client: S3Client,
-  obj: TogglesResp
+  obj: TogglesResp,
+  etag?: string
 ): Promise<PutObjectCommandOutput> {
   const putObjectCommand = new PutObjectCommand({
     Bucket: bucket,
@@ -103,6 +115,7 @@ export async function putTogglesObject(
     Body: JSON.stringify(obj),
     ACL: 'public-read',
     ContentType: 'application/json',
+    ...(etag && { IfMatch: etag }),
   });
 
   const response = await s3Client.send(putObjectCommand);

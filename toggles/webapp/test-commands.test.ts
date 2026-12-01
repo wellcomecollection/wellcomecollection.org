@@ -1,7 +1,7 @@
 import type { TogglesResp } from '.';
-import { STAGE_CANARY, StoreEntry, TestsFile } from './betaTests';
+import { STAGE_CANARY, StoreEntry, TestsFile } from './beta-tests';
 import type { Environment } from './kvs';
-import { CommandDeps, describeTests, runCommand } from './testCommands';
+import { CommandDeps, describeTests, runCommand } from './test-commands';
 
 const NOW = '2026-01-02T00:00:00.000Z';
 
@@ -35,6 +35,7 @@ function fakeDeps(file: TestsFile) {
       StoreEntry[]
     >,
     writes: [] as string[],
+    etags: [] as string[],
     failStoreWrite: false,
   };
   const deps: CommandDeps = {
@@ -43,15 +44,17 @@ function fakeDeps(file: TestsFile) {
       state.tests = { ...tests, etag: '"2"' };
       state.writes.push('tests.json');
     },
-    getToggles: async () => state.toggles,
-    putToggles: async toggles => {
+    getToggles: async () => ({ toggles: state.toggles, etag: '"t"' }),
+    putToggles: async (toggles, etag) => {
+      state.etags.push(`toggles ${etag}`);
       state.toggles = toggles;
       state.writes.push('toggles.json');
     },
     openStore: async env => ({
-      read: async () => state.stores[env],
-      write: async entries => {
+      read: async () => ({ entries: state.stores[env], etag: '"s"' }),
+      write: async (entries, etag) => {
         if (state.failStoreWrite) throw new Error('store unavailable');
+        state.etags.push(`${env} store ${etag}`);
         state.stores[env] = entries;
         state.writes.push(`${env} store`);
       },
@@ -105,6 +108,12 @@ describe('runCommand on prod', () => {
     );
     expect(state.toggles.tests).toEqual([]);
     expect(state.stores.prod).toEqual([]);
+    // Each write names the ETag from its own read
+    expect(state.etags).toEqual([
+      'prod store "s"',
+      'toggles "t"',
+      'prod store "s"',
+    ]);
     expect(state.tests.file.tests[0].decision).toBe('drop');
   });
 });

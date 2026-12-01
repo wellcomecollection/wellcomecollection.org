@@ -12,7 +12,7 @@ import {
 // The store API is signed with SigV4A, which the client can't do on its own
 import '@aws-sdk/signature-v4a';
 
-import type { StoreEntry } from './betaTests';
+import type { StoreEntry } from './beta-tests';
 
 export type Environment = 'stage' | 'prod';
 export const ENVIRONMENTS: readonly Environment[] = ['stage', 'prod'];
@@ -26,9 +26,13 @@ type Credentials = {
 // The key the request function reads
 const TESTS_KEY = 'tests';
 
+// The ETag is the store's version when it was read. A write names it, so it
+// fails if anyone else has written since.
+export type StoreValue = { entries: StoreEntry[]; etag: string | undefined };
+
 export type Store = {
-  read: () => Promise<StoreEntry[]>;
-  write: (entries: StoreEntry[]) => Promise<void>;
+  read: () => Promise<StoreValue>;
+  write: (entries: StoreEntry[], etag: string | undefined) => Promise<void>;
 };
 
 /** The beta-tests-ENV store made by cache/beta_tests.tf. */
@@ -50,27 +54,29 @@ export async function openStore(
 
   return {
     read: async () => {
+      // GetKey doesn't return the ETag, so take it first
+      const { ETag: etag } = await client.send(
+        new DescribeKeyValueStoreCommand({ KvsARN: arn })
+      );
       try {
         const { Value } = await client.send(
           new GetKeyCommand({ KvsARN: arn, Key: TESTS_KEY })
         );
-        return Value ? JSON.parse(Value) : [];
+        return { entries: Value ? JSON.parse(Value) : [], etag };
       } catch (error) {
-        if (error instanceof ResourceNotFoundException) return [];
+        if (error instanceof ResourceNotFoundException) {
+          return { entries: [], etag };
+        }
         throw error;
       }
     },
-    write: async entries => {
-      // Every write must name the store's current ETag
-      const { ETag } = await client.send(
-        new DescribeKeyValueStoreCommand({ KvsARN: arn })
-      );
+    write: async (entries, etag) => {
       await client.send(
         new PutKeyCommand({
           KvsARN: arn,
           Key: TESTS_KEY,
           Value: JSON.stringify(entries),
-          IfMatch: ETag,
+          IfMatch: etag,
         })
       );
     },

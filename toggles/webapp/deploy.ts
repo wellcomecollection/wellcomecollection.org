@@ -2,11 +2,16 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { info } from 'console';
 
 import { TogglesResp } from '.';
-import { listedTests, validateDefinitions, withDefinitions } from './betaTests';
+import {
+  checkFinishedIdsFree,
+  listedTests,
+  validateDefinitions,
+  withDefinitions,
+} from './beta-tests';
 import { dateActivatedFor, dateCreatedFor } from './lifecycleDates';
 import {
   getTestsObject,
-  getTogglesObject,
+  getTogglesObjectWithEtag,
   putTestsObject,
   putTogglesObject,
 } from './s3-utils';
@@ -154,7 +159,8 @@ export async function deploy(client: S3Client): Promise<void> {
     );
   }
 
-  const remoteToggles = await getTogglesObject(client);
+  const { toggles: remoteToggles, etag: togglesEtag } =
+    await getTogglesObjectWithEtag(client);
   const remoteFeatureFlags = remoteToggles.featureFlags ?? [];
   const remotePhasedFlags = remoteToggles.phasedFlags ?? [];
 
@@ -167,6 +173,11 @@ export async function deploy(client: S3Client): Promise<void> {
 
   validateDefinitions(localTests, localToggles);
   const published = await getTestsObject(client);
+  checkFinishedIdsFree(published.file, [
+    ...localToggles.featureFlags.map(f => f.id),
+    ...localToggles.phasedFlags.map((f: PhasedFlagDefinition) => f.id),
+    ...localToggles.modes.map(m => m.id),
+  ]);
   const testsToDeploy = withDefinitions(
     published.file,
     localTests,
@@ -187,9 +198,11 @@ export async function deploy(client: S3Client): Promise<void> {
     await putTestsObject(client, { file: testsToDeploy, etag: published.etag });
   }
 
+  // Fails if a test command has changed toggles.json since it was read
   const { $metadata: putObjectResponseMetadata } = await putTogglesObject(
     client,
-    toggles
+    toggles,
+    togglesEtag
   );
 
   if (putObjectResponseMetadata.httpStatusCode === 200) {

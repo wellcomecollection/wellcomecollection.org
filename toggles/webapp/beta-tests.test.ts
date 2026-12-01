@@ -1,6 +1,7 @@
 import {
   applyCommand,
   applyStageCommand,
+  checkFinishedIdsFree,
   checkGaLength,
   checkStoreValue,
   listedTests,
@@ -12,7 +13,7 @@ import {
   validateDefinitions,
   withDefinitions,
   withStageCanary,
-} from './betaTests';
+} from './beta-tests';
 import { BetaTestDefinition } from './tests';
 
 const ADDED = '2026-01-01T00:00:00.000Z';
@@ -94,6 +95,7 @@ describe('validateDefinitions', () => {
       { plannedDurationDays: 1.5 },
     ],
     ['a sample of 0', { plannedSamplePerVersion: 0 }],
+    ['the canary’s id', { id: 'betaTestsCanary' }],
   ])('refuses %s', (_, overrides) => {
     expect(() => validateDefinitions([definition(overrides)], flags)).toThrow();
   });
@@ -159,15 +161,24 @@ describe('withDefinitions', () => {
     expect(withDefinitions(finished, [], NOW)).toEqual(finished);
   });
 
-  it('refuses to reuse a finished test’s id', () => {
+  it('lets a finished test’s unchanged definition stay', () => {
     const finished = applyCommand(
       { tests: [ready()] },
       { command: 'finish', id: 'testOne', decision: 'drop' },
       NOW
     );
-    expect(() => withDefinitions(finished, [definition()], NOW)).toThrow(
-      /new id/
+    expect(withDefinitions(finished, [definition()], NOW)).toEqual(finished);
+  });
+
+  it('refuses to edit a finished test’s definition', () => {
+    const finished = applyCommand(
+      { tests: [ready()] },
+      { command: 'finish', id: 'testOne', decision: 'drop' },
+      NOW
     );
+    expect(() =>
+      withDefinitions(finished, [definition({ title: 'Revised' })], NOW)
+    ).toThrow(/new id/);
   });
 });
 
@@ -205,6 +216,12 @@ describe('applyCommand', () => {
       enrolment: 100,
       split: 50,
     });
+  });
+
+  it('refuses to restart a running test at a different ramp', () => {
+    const started = start({ tests: [ready()] }, 5);
+    expect(start(started, 5)).toBe(started);
+    expect(() => start(started, 20)).toThrow(/rampTest or changeTest/);
   });
 
   it('refuses a ramp that isn’t below the plan', () => {
@@ -403,5 +420,21 @@ describe('checkGaLength', () => {
       entry(longId(2), ['/events']),
     ];
     expect(() => checkGaLength(entry(longId(3)), others)).not.toThrow();
+  });
+});
+
+describe('checkFinishedIdsFree', () => {
+  it('refuses a flag or mode that takes a finished test’s id', () => {
+    const finished = applyCommand(
+      { tests: [ready()] },
+      { command: 'finish', id: 'testOne', decision: 'drop' },
+      NOW
+    );
+    expect(() => checkFinishedIdsFree(finished, ['testOne'])).toThrow(
+      /finished beta test/
+    );
+    expect(() =>
+      checkFinishedIdsFree({ tests: [ready()] }, ['testOne'])
+    ).not.toThrow();
   });
 });
