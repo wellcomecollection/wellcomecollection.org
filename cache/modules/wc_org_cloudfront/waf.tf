@@ -1154,9 +1154,153 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
+  // Own budgets for two crawlers that fill geo-rate-limit-APAC's shared
+  // budget, so readers in those countries stop getting its 429s. Measured
+  // 2026-11-29 they were 128k of its 138k blocks, stable since 2026-11-16:
+  // a scripted client with a non-browser TLS fingerprint, and a headless
+  // Chrome fleet sending zh-CN on proxies in HK, SG and CN. Their requests
+  // under these limits still count towards the APAC budget, so keep the
+  // limits low. Fingerprints can change; if APAC blocks climb again, check
+  // the JA4s in the WAF logs first.
+  dynamic "rule" {
+    for_each = var.enable_apac_crawler_budgets ? [1] : []
+    content {
+      name     = "apac-script-rate-limit"
+      priority = 20
+
+      action {
+        block {
+          custom_response {
+            response_code = 429
+          }
+        }
+      }
+
+      statement {
+        rate_based_statement {
+          aggregate_key_type    = "CONSTANT"
+          evaluation_window_sec = 60
+          limit                 = var.apac_crawler_rate_limit
+
+          scope_down_statement {
+            and_statement {
+              statement {
+                geo_match_statement {
+                  country_codes = local.apac_rate_limit_countries
+                }
+              }
+
+              statement {
+                byte_match_statement {
+                  positional_constraint = "EXACTLY"
+                  search_string         = "t13d190900_9dc949149365_97f8aa674fd9"
+
+                  field_to_match {
+                    ja4_fingerprint {
+                      fallback_behavior = "NO_MATCH"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "NONE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        sampled_requests_enabled   = true
+        metric_name                = "apac-script-rate-limit-${var.namespace}"
+      }
+    }
+  }
+
+  dynamic "rule" {
+    for_each = var.enable_apac_crawler_budgets ? [1] : []
+    content {
+      name     = "apac-fleet-rate-limit"
+      priority = 21
+
+      action {
+        block {
+          custom_response {
+            response_code = 429
+          }
+        }
+      }
+
+      statement {
+        rate_based_statement {
+          aggregate_key_type    = "CONSTANT"
+          evaluation_window_sec = 60
+          limit                 = var.apac_crawler_rate_limit
+
+          scope_down_statement {
+            and_statement {
+              statement {
+                geo_match_statement {
+                  country_codes = local.apac_rate_limit_countries
+                }
+              }
+
+              statement {
+                byte_match_statement {
+                  positional_constraint = "EXACTLY"
+                  search_string         = "t13d1517h2_8daaf6152771_dcad5a053991"
+
+                  field_to_match {
+                    ja4_fingerprint {
+                      fallback_behavior = "NO_MATCH"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "NONE"
+                  }
+                }
+              }
+
+              # The JA4 is ordinary Chrome's, so the language narrows it to the
+              # fleet. Readers with this Chrome set to zh-CN share its budget.
+              statement {
+                byte_match_statement {
+                  positional_constraint = "EXACTLY"
+                  search_string         = "zh-cn,zh;q=0.9"
+
+                  field_to_match {
+                    single_header {
+                      name = "accept-language"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "LOWERCASE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        sampled_requests_enabled   = true
+        metric_name                = "apac-fleet-rate-limit-${var.namespace}"
+      }
+    }
+  }
+
   rule {
     name     = "geo-rate-limit-APAC"
-    priority = 20
+    priority = 22
 
     action {
       block {
@@ -1176,12 +1320,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
           geo_match_statement {
             // We have seen significant bot traffic from these regions,
             // so we rate limit to a lower threshold.
-            country_codes = [
-              "CN",
-              "SG",
-              "HK",
-              "VN",
-            ]
+            country_codes = local.apac_rate_limit_countries
           }
         }
       }
@@ -1196,7 +1335,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-LATAM"
-    priority = 21
+    priority = 23
 
     action {
       block {
@@ -1233,7 +1372,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "blanket-rate-limiting"
-    priority = 22
+    priority = 24
 
     action {
       block {}
@@ -1255,7 +1394,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "restrictive-rate-limiting"
-    priority = 23
+    priority = 25
 
     action {
       block {}
@@ -1293,7 +1432,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-crs
   rule {
     name     = "core-rule-group"
-    priority = 24
+    priority = 26
 
     override_action {
       none {}
@@ -1316,7 +1455,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html#aws-managed-rule-groups-use-case-sql-db
   rule {
     name     = "sqli-rule-group"
-    priority = 25
+    priority = 27
 
     override_action {
       none {}
@@ -1350,7 +1489,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-known-bad-inputs
   rule {
     name     = "known-bad-inputs-rule-group"
-    priority = 26
+    priority = 28
 
     override_action {
       none {}
@@ -1448,7 +1587,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // /search once the group is scoped down for targeted inspection.
   rule {
     name     = "seo-user-agent-block"
-    priority = 27
+    priority = 29
 
     action {
       block {}
@@ -1485,7 +1624,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.count_hosts) > 0 ? [1] : []
     content {
       name     = "host-count"
-      priority = 28
+      priority = 30
 
       action {
         count {}
@@ -1524,7 +1663,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {
       name     = "blocked-user-agent"
-      priority = 29
+      priority = 31
 
       action {
         block {}
@@ -1567,7 +1706,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_search_sqli_exemption ? [1] : []
     content {
       name     = "sqli-query-arguments-block"
-      priority = 30
+      priority = 32
 
       action {
         block {}
