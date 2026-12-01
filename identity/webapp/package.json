@@ -35,6 +35,6 @@
     "styled-components": "^6.4.2"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^8.0.0"
+    "@testing-library/jest-dom": "^7.0.1"
   }
 }
