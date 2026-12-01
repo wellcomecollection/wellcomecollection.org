@@ -23,7 +23,8 @@ module "google_bot_ip_updater" {
   forward_logs_to_elastic = false
 
   dead_letter_config = {
-    target_arn = aws_sqs_queue.google_bot_ip_updater_dlq.arn
+    # Read from the policy so the function waits for sqs:SendMessage on its new role
+    target_arn = jsondecode(aws_iam_role_policy.google_bot_ip_updater_dlq.policy).Statement[0].Resource
   }
 
   environment = {
