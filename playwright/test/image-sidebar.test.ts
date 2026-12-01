@@ -1013,6 +1013,10 @@ test.describe('Small screens', () => {
     context,
   }) => {
     await searchImages('cats', context, page, 'phase3');
+    // Read while the grid can be seen: once the sidebar covers it, it's hidden
+    const [second, third] = await Promise.all(
+      [2, 3].map(n => thumbnail(page, n).getAttribute('id'))
+    );
     await openSidebar(1, page);
 
     // The sidebar slides up into place, so this waits for it to settle. It
@@ -1028,16 +1032,23 @@ test.describe('Small screens', () => {
     expect(box.y).toBeGreaterThan(close.y + close.height);
     expect(screen.height - (box.y + box.height)).toBeLessThan(box.height);
 
-    await bar.click();
-    await bar.click();
-    const steppedTo = new URL(page.url()).hash.slice(1);
-    expect(steppedTo).not.toBe('');
+    // Waits for the image to render, not just for the URL, which changes
+    // first: clicking any sooner can undo the step (#13964)
+    const stepTo = async (id: string | null) => {
+      await bar.click();
+      await expect(page.locator(`#${id}`)).toHaveAttribute(
+        'aria-current',
+        'true'
+      );
+    };
+    await stepTo(second);
+    await stepTo(third);
 
     // The grid is behind the sidebar, but still scrolled, so closing leaves
     // the image stepped to in view
     await closeButton(page).click();
     await expect(sidebar(page)).toHaveCount(0);
-    await expect(page.locator(`#${steppedTo}`)).toBeInViewport();
+    await expect(thumbnail(page, 3)).toBeInViewport();
   });
 });
 

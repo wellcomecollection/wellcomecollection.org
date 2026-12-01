@@ -34,6 +34,7 @@ import IIIFImage from '@weco/content/views/components/IIIFImage';
 import VisuallySimilarImagesFromApi from '@weco/content/views/components/VisuallySimilarImages';
 import { phaseIsAtLeast } from '@weco/toggles';
 
+import ImageSidebarDetails from './ImageSidebar.Details';
 import ImageSidebarResizeHandle, {
   COLUMNS_PROPERTY,
 } from './ImageSidebar.ResizeHandle';
@@ -147,6 +148,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
   const { masonryImages: showMasonryImages = false } = useFeatureFlags();
   const showImageSidebarPhase2 = phaseIsAtLeast(imageSidebarPhases, 'phase2');
   const showImageSidebarPhase3 = phaseIsAtLeast(imageSidebarPhases, 'phase3');
+  const showImageSidebarPhase4 = phaseIsAtLeast(imageSidebarPhases, 'phase4');
   const hasResizeHandle = showImageSidebarPhase2 && !isFullScreen;
   const hasHeaderStepButtons = showImageSidebarPhase3 && !isFullScreen;
   const hasStepBar = showImageSidebarPhase3 && isFullScreen;
@@ -190,6 +192,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
     productionDates,
     displayContributor,
     displayTitle,
+    contributor,
   } = useImageDetails(images, shownImage);
 
   const aspectRatio = shownImage?.aspectRatio || 1;
@@ -497,54 +500,74 @@ const ImageSidebar: FunctionComponent<Props> = ({
                         </ThumbnailPanel>
                       ))}
 
-                    {(displayTitle || displayContributor || license) && (
-                      <Space $v={{ size: 'md', properties: ['margin-bottom'] }}>
-                        {displayTitle && (
-                          <Title
-                            dangerouslySetInnerHTML={{ __html: displayTitle }}
-                          />
+                    {showImageSidebarPhase4 ? (
+                      <ImageSidebarDetails
+                        work={detailedWork}
+                        title={displayTitle}
+                        openImageLink={expandedImageLink || undefined}
+                        date={productionDates[0]}
+                        contributor={contributor}
+                        license={license}
+                      />
+                    ) : (
+                      <>
+                        {(displayTitle || displayContributor || license) && (
+                          <Space
+                            $v={{ size: 'md', properties: ['margin-bottom'] }}
+                          >
+                            {displayTitle && (
+                              <Title
+                                dangerouslySetInnerHTML={{
+                                  __html: displayTitle,
+                                }}
+                              />
+                            )}
+
+                            {(displayContributor ||
+                              productionDates.length > 0) && (
+                              <MetadataWrapper>
+                                {displayContributor && (
+                                  <PipeSeparated>
+                                    {displayContributor}
+                                  </PipeSeparated>
+                                )}
+                                {productionDates.length > 0 && (
+                                  <PipeSeparated>
+                                    Date:&nbsp;{productionDates[0]}
+                                  </PipeSeparated>
+                                )}
+                              </MetadataWrapper>
+                            )}
+
+                            {license && (
+                              <MetadataWrapper>
+                                Licence:&nbsp;
+                                {license.url && (
+                                  <a rel="license" href={license.url}>
+                                    {license.label}
+                                  </a>
+                                )}
+                                {!license.url && license.label}
+                              </MetadataWrapper>
+                            )}
+                          </Space>
                         )}
 
-                        {(displayContributor || productionDates.length > 0) && (
-                          <MetadataWrapper>
-                            {displayContributor && (
-                              <PipeSeparated>
-                                {displayContributor}
-                              </PipeSeparated>
-                            )}
-                            {productionDates.length > 0 && (
-                              <PipeSeparated>
-                                Date:&nbsp;{productionDates[0]}
-                              </PipeSeparated>
-                            )}
-                          </MetadataWrapper>
+                        {expandedImageLink && (
+                          <Space
+                            $v={{ size: 'md', properties: ['margin-bottom'] }}
+                          >
+                            <Button
+                              variant="ButtonSolidLink"
+                              hierarchy="primary"
+                              text="View image"
+                              icon={eye}
+                              link={expandedImageLink}
+                              ariaLabel="View expanded image"
+                            />
+                          </Space>
                         )}
-
-                        {license && (
-                          <MetadataWrapper>
-                            Licence:&nbsp;
-                            {license.url && (
-                              <a rel="license" href={license.url}>
-                                {license.label}
-                              </a>
-                            )}
-                            {!license.url && license.label}
-                          </MetadataWrapper>
-                        )}
-                      </Space>
-                    )}
-
-                    {expandedImageLink && (
-                      <Space $v={{ size: 'md', properties: ['margin-bottom'] }}>
-                        <Button
-                          variant="ButtonSolidLink"
-                          hierarchy="primary"
-                          text="View image"
-                          icon={eye}
-                          link={expandedImageLink}
-                          ariaLabel="View expanded image"
-                        />
-                      </Space>
+                      </>
                     )}
 
                     {shownImage && (

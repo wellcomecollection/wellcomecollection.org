@@ -29,6 +29,10 @@ const respondWithoutJson = (status: number, statusText: string) =>
     },
   } as unknown as Response);
 
+// Node reads %o/%s in the first console argument, so a URL put in the
+// format string would swallow the error argument
+const URL_WITH_FORMAT_CODE = 'https://api.example/works?query=%o';
+
 const apiError = (httpStatus: number) => ({
   type: 'Error',
   errorType: 'http',
@@ -111,16 +115,20 @@ describe('wellcomeApiQuery', () => {
   it('returns and logs an error when the request fails', async () => {
     mockFetch.mockRejectedValue(new TypeError('fetch failed'));
 
-    const result = await wellcomeApiQuery('https://api.example/works');
+    const result = await wellcomeApiQuery(URL_WITH_FORMAT_CODE);
 
     expect(result).toMatchObject({ type: 'Error', httpStatus: 500 });
-    expect(console.error).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.any(String),
+      URL_WITH_FORMAT_CODE,
+      expect.any(TypeError)
+    );
   });
 
   it("keeps the status of a failed response that isn't JSON, and logs it", async () => {
     respondWithoutJson(502, 'Bad Gateway');
 
-    const result = await wellcomeApiQuery('https://api.example/works');
+    const result = await wellcomeApiQuery(URL_WITH_FORMAT_CODE);
 
     expect(result).toMatchObject({
       type: 'Error',
@@ -129,6 +137,7 @@ describe('wellcomeApiQuery', () => {
     });
     expect(console.warn).toHaveBeenCalledWith(
       expect.stringContaining('HTTP 502'),
+      URL_WITH_FORMAT_CODE,
       expect.any(SyntaxError)
     );
   });
@@ -145,11 +154,12 @@ describe('wellcomeApiQuery', () => {
   it("returns a 500, and logs it, for a successful response that isn't JSON", async () => {
     respondWithoutJson(200, 'OK');
 
-    const result = await wellcomeApiQuery('https://api.example/works');
+    const result = await wellcomeApiQuery(URL_WITH_FORMAT_CODE);
 
     expect(result).toMatchObject({ type: 'Error', httpStatus: 500 });
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining('HTTP 200'),
+      URL_WITH_FORMAT_CODE,
       expect.any(SyntaxError)
     );
   });
