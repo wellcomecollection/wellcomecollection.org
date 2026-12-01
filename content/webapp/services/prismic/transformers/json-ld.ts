@@ -232,7 +232,6 @@ export function articleLd(article: Article): JsonLdObj {
             )
           : undefined,
       image: article.promo?.image?.contentUrl,
-      // TODO: isPartOf
       publisher: orgLd(wellcomeCollectionGallery),
       url: `https://wellcomecollection.org/stories/${article.uid}`,
     },

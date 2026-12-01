@@ -28,7 +28,7 @@ const ZoomedImageContainer = styled.div`
 `;
 
 const Controls = styled.div`
-  /* TODO position controls at the bottom on small devices, having issues with iPhone so skipping for now */
+  /* Position controls at the bottom on small devices, having issues with iPhone so skipping for now */
   position: absolute;
   top: 0;
   right: 0;

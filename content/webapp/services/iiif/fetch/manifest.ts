@@ -47,8 +47,7 @@ export async function fetchIIIFPresentationManifest({
   location: string;
   workTypeId?: string;
 }): Promise<Manifest | undefined> {
-  // TODO once we're using v3 everywhere,
-  // we'll want the catalogue API to return v3, then we can stop doing the following
+  // The Catalogue API still returns v2 manifest URLs, but we use v3
   const v3Location = location.replace('/v2/', '/v3/');
 
   const iiifManifest = await getIIIFManifest(v3Location, workTypeId);
