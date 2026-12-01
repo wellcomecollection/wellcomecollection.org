@@ -31,7 +31,7 @@ locals {
   regional_rate_limits = {
     us    = { rule = "geo-rate-limit-USA-prod", region = "the US" }
     apac  = { rule = "geo-rate-limit-apac-prod", region = "CN, HK, SG and VN" }
-    latam = { rule = "geo-rate-limit-latam-prod", region = "Latin America" }
+    latam = { rule = "geo-rate-limit-latam-prod", region = "Brazil" }
   }
 }
 
