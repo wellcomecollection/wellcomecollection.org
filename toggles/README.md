@@ -94,7 +94,7 @@ yarn showTests [--all]
 - `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
 - `changeTest` is for exceptions, and needs a reason.
 - `finishTest` stops assigning visitors, so everyone gets the control. Finishing with `drop` is also how to roll a broken variant back in a hurry.
-- `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests.
+- `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
 
 On prod, each command records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test, then updates the list of unfinished tests in `toggles.json`, then writes the store. If a write fails, run the same command again. Stage keeps no record. Its store holds only a canary test, which changes no page, until a test is started there with `--env=stage`, and `finishTest --env=stage` clears it again.
 

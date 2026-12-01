@@ -169,6 +169,24 @@ export function describeTests(
   if (unknown.size > 0) {
     lines.push(`In a store but not in tests.json: ${[...unknown].join(', ')}`);
   }
+
+  // The prod store should hold what tests.json says is running. A difference
+  // means a write failed, or someone edited the store by hand.
+  const expected = prodStoreValue(file);
+  const drifted = file.tests
+    .map(t => t.id)
+    .filter(
+      id =>
+        !sameValue(
+          expected.find(e => e.id === id),
+          prod.find(e => e.id === id)
+        )
+    );
+  if (drifted.length > 0) {
+    lines.push(
+      `The prod store differs from tests.json for ${drifted.join(', ')}. Run the last prod command again to put it right.`
+    );
+  }
   const hidden = file.tests.length - shown.length;
   if (hidden > 0) {
     lines.push(`${hidden} finished, not shown. --all shows them.`);

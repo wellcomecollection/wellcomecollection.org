@@ -198,6 +198,50 @@ describe('runCommand checks the variant', () => {
   });
 });
 
+describe('describeTests checks the prod store against tests.json', () => {
+  const runningFile = (): TestsFile => {
+    const [test] = readyFile().tests;
+    return {
+      tests: [
+        {
+          ...test,
+          state: 'running',
+          running: { version: 2, enrolment: 100, split: 50 },
+        },
+      ],
+    };
+  };
+  const inStore = (version: number): StoreEntry => ({
+    id: 'testOne',
+    version,
+    enrolment: 100,
+    split: 50,
+    paths: ['/works'],
+  });
+
+  it('says nothing when the store matches', () => {
+    const lines = describeTests(runningFile(), [inStore(2)], [], new Date(NOW));
+    expect(lines.join('\n')).not.toContain('differs');
+  });
+
+  it.each([
+    ['an old version', [inStore(1)]],
+    ['a missing entry', []],
+  ])('names a test whose prod entry is %s', (_, prod) => {
+    const lines = describeTests(runningFile(), prod, [], new Date(NOW));
+    expect(lines.at(-1)).toBe(
+      'The prod store differs from tests.json for testOne. Run the last prod command again to put it right.'
+    );
+  });
+
+  it('names a finished test still in the prod store', () => {
+    const file = runningFile();
+    Object.assign(file.tests[0], { state: 'finished', running: null });
+    const lines = describeTests(file, [inStore(2)], [], new Date(NOW), true);
+    expect(lines.at(-1)).toContain('differs from tests.json for testOne');
+  });
+});
+
 describe('describeTests with finished tests', () => {
   it('leaves them out unless asked for all', () => {
     const file = readyFile();
