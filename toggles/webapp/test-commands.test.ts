@@ -268,6 +268,34 @@ describe('describeTests with a planned duration', () => {
     expect(line).toContain('overdue: planned for 28 days');
   });
 
+  it('counts from a change that reaches the planned enrolment', () => {
+    const file = runningFor28Days();
+    file.tests[0].history[2] = {
+      ...file.tests[0].history[2],
+      change: 'changed',
+      reason: 'Ramped with changeTest',
+    } as (typeof file.tests)[0]['history'][number];
+    const [line] = describeTests(
+      file,
+      [],
+      [],
+      new Date('2026-01-12T09:00:00.000Z')
+    );
+    expect(line).toContain('day 10 of 28');
+  });
+
+  it('names a stray entry once when both stores have it', () => {
+    const stray = {
+      id: 'stray',
+      version: 1,
+      enrolment: 5,
+      split: 50,
+      paths: ['/'],
+    };
+    const lines = describeTests(readyFile(), [stray], [stray], new Date(NOW));
+    expect(lines.at(-1)).toBe('In a store but not in tests.json: stray');
+  });
+
   it('waits for the ramp before counting', () => {
     const file = runningFor28Days();
     file.tests[0].history = file.tests[0].history.slice(0, 2);

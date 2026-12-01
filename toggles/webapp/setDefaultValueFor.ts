@@ -4,16 +4,21 @@ import { hideBin } from 'yargs/helpers';
 
 import { checkPublicValue } from './beta-tests';
 import { dateActivatedFor } from './lifecycleDates';
-import { getTestsObject, getTogglesObject, putTogglesObject } from './s3-utils';
+import {
+  getTestsObject,
+  getTogglesObjectWithEtag,
+  putTogglesObject,
+} from './s3-utils';
 
 const argv = yargs(hideBin(process.argv)).parseSync();
 
 export async function setDefaultValueFor(client: S3Client): Promise<void> {
-  const remoteToggles = await getTogglesObject(client);
+  const { toggles: remoteToggles, etag: togglesEtag } =
+    await getTogglesObjectWithEtag(client);
   const { file: betaTests } = await getTestsObject(client);
 
-  // A/B tests are randomly assigned to users, so they have no default to set -
-  // only feature flags and phased flags (below) have one that's settable here.
+  // Beta tests have no public value to set. Only feature flags and phased
+  // flags (below) have one, checked against the running tests that vary them.
   const featureFlags = remoteToggles.featureFlags.map(toggle => {
     const arg = argv[toggle.id];
     if (arg && (arg === 'true' || arg === 'false')) {
@@ -70,9 +75,11 @@ export async function setDefaultValueFor(client: S3Client): Promise<void> {
     modes: remoteToggles.modes ?? [],
   };
 
+  // Fails if a test command or deploy has changed toggles.json since it was read
   const { $metadata: putObjectResponseMetadata } = await putTogglesObject(
     client,
-    toggles
+    toggles,
+    togglesEtag
   );
 
   if (putObjectResponseMetadata.httpStatusCode === 200) {

@@ -374,6 +374,13 @@ describe('applyStageCommand', () => {
     ).toEqual([STAGE_CANARY]);
   });
 
+  it('leaves the store as it is when a command repeats', () => {
+    const entries = [STAGE_CANARY, entry('testOne'), entry('testTwo')];
+    expect(
+      applyStageCommand(entries, ready(), { command: 'start', id: 'testOne' })
+    ).toBe(entries);
+  });
+
   it('can still clear a test from stage after it finishes on prod', () => {
     const finished = applyCommand(
       { tests: [running(100)] },

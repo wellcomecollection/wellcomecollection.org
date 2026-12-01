@@ -147,7 +147,7 @@ export function validateDefinitions(
   }
 }
 
-const sameValue = (a: unknown, b: unknown) =>
+export const sameValue = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 // Compares definitions whatever order their keys were written in
@@ -252,7 +252,8 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 export function reachedPlanAt(test: PublishedBetaTest): string | null {
   const reached = test.history.find(
     entry =>
-      (entry.change === 'started' || entry.change === 'ramped') &&
+      entry.change !== 'added' &&
+      entry.change !== 'finished' &&
       entry.enrolment === test.enrolment
   );
   return reached ? reached.at : null;
@@ -565,6 +566,8 @@ export function applyStageCommand(
       }
     : null;
   const next = nextPercentages(test, current, input);
+  // Unchanged, so a repeat run doesn't reorder the store and rewrite it
+  if (next === current) return entries;
   const others = entries.filter(e => e.id !== test.id);
   return next ? [...others, storeEntry(test, next)] : others;
 }

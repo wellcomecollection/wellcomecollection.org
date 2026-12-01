@@ -12,6 +12,7 @@ import {
   prodStoreValue,
   PublishedBetaTest,
   reachedPlanAt,
+  sameValue,
   StoreEntry,
   TestsFile,
   withStageCanary,
@@ -28,9 +29,6 @@ export type CommandDeps = {
   openStore: (env: Environment) => Promise<Store>;
   log: (message: string) => void;
 };
-
-const same = (a: unknown, b: unknown) =>
-  JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * On prod: records the change in tests.json, then lists the unfinished tests
@@ -59,14 +57,14 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   }
 
   const listed = listedTests(updated);
-  if (!same(toggles.tests, listed)) {
+  if (!sameValue(toggles.tests, listed)) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
   }
 
   const store = await deps.openStore('prod');
   const stored = await store.read();
-  if (!same(stored.entries, entries)) {
+  if (!sameValue(stored.entries, entries)) {
     await store.write(entries, stored.etag);
     deps.log(
       'Updated the prod store. Visitors see the change in about a minute.'
@@ -94,7 +92,7 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
   const entries = withStageCanary(applyStageCommand(current, test, input));
   checkStoreValue(entries);
 
-  if (!same(current, entries)) {
+  if (!sameValue(current, entries)) {
     await store.write(entries, etag);
     deps.log(
       'Updated the stage store. Visitors see the change in about a minute.'
@@ -165,11 +163,11 @@ export function describeTests(
   // An entry tests.json doesn't know about, other than the canary, means a
   // store has drifted from the record
   const known = new Set(['betaTestsCanary', ...file.tests.map(t => t.id)]);
-  const unknown = [...prod, ...stage].filter(e => !known.has(e.id));
-  if (unknown.length > 0) {
-    lines.push(
-      `In a store but not in tests.json: ${unknown.map(e => e.id).join(', ')}`
-    );
+  const unknown = new Set(
+    [...prod, ...stage].map(e => e.id).filter(id => !known.has(id))
+  );
+  if (unknown.size > 0) {
+    lines.push(`In a store but not in tests.json: ${[...unknown].join(', ')}`);
   }
   const hidden = file.tests.length - shown.length;
   if (hidden > 0) {
