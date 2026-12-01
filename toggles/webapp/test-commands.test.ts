@@ -28,7 +28,9 @@ function fakeDeps(file: TestsFile) {
     toggles: {
       featureFlags: [],
       modes: [],
-      tests: [{ id: 'testOne', title: 'Test one', paths: ['/works'] }],
+      tests: [
+        { id: 'testOne', title: 'Test one', paths: ['/works'], state: 'ready' },
+      ],
     } as TogglesResp,
     stores: { prod: [], stage: [STAGE_CANARY] } as Record<
       Environment,
@@ -36,6 +38,7 @@ function fakeDeps(file: TestsFile) {
     >,
     writes: [] as string[],
     etags: [] as string[],
+    storeVersions: { prod: 0, stage: 0 } as Record<Environment, number>,
     failStoreWrite: false,
   };
   const deps: CommandDeps = {
@@ -51,9 +54,17 @@ function fakeDeps(file: TestsFile) {
       state.writes.push('toggles.json');
     },
     openStore: async env => ({
-      read: async () => ({ entries: state.stores[env], etag: '"s"' }),
+      read: async () => ({
+        entries: state.stores[env],
+        etag: `"${state.storeVersions[env]}"`,
+      }),
+      // Like the store, refuses a write that names an old ETag
       write: async (entries, etag) => {
         if (state.failStoreWrite) throw new Error('store unavailable');
+        if (etag !== `"${state.storeVersions[env]}"`) {
+          throw new Error('The store has changed since it was read');
+        }
+        state.storeVersions[env] += 1;
         state.etags.push(`${env} store ${etag}`);
         state.stores[env] = entries;
         state.writes.push(`${env} store`);
@@ -69,7 +80,7 @@ describe('runCommand on prod', () => {
     const { state, deps } = fakeDeps(readyFile());
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
 
-    expect(state.writes).toEqual(['tests.json', 'prod store']);
+    expect(state.writes).toEqual(['tests.json', 'toggles.json', 'prod store']);
     expect(state.tests.file.tests[0].state).toBe('running');
     expect(state.stores.prod).toEqual([
       {
@@ -93,7 +104,7 @@ describe('runCommand on prod', () => {
 
     state.failStoreWrite = false;
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
-    expect(state.writes).toEqual(['tests.json', 'prod store']);
+    expect(state.writes).toEqual(['tests.json', 'toggles.json', 'prod store']);
     expect(state.stores.prod).toHaveLength(1);
   });
 
@@ -110,11 +121,57 @@ describe('runCommand on prod', () => {
     expect(state.stores.prod).toEqual([]);
     // Each write names the ETag from its own read
     expect(state.etags).toEqual([
-      'prod store "s"',
       'toggles "t"',
-      'prod store "s"',
+      'prod store "0"',
+      'toggles "t"',
+      'prod store "1"',
     ]);
     expect(state.tests.file.tests[0].decision).toBe('drop');
+  });
+});
+
+describe('runCommand on prod with another command at the same time', () => {
+  it('fails rather than put back a store value from an older tests.json', async () => {
+    const { state, deps } = fakeDeps(readyFile());
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    // Another command writes the store after this one has read it
+    const putTests = deps.putTests;
+    deps.putTests = async tests => {
+      await putTests(tests);
+      state.storeVersions.prod += 1;
+    };
+    await expect(
+      runCommand(
+        deps,
+        'prod',
+        { command: 'change', id: 'testOne', enrolment: 50, reason: 'Slow' },
+        NOW
+      )
+    ).rejects.toThrow('changed since it was read');
+  });
+
+  it('checks the variant again when a start is repeated', async () => {
+    const file = readyFile();
+    Object.assign(file.tests[0], { flag: 'somePhases', value: 'phase2' });
+    const { state, deps } = fakeDeps(file);
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    // The public phase reached the variant before the start was repeated
+    state.toggles.phasedFlags = [
+      {
+        id: 'somePhases',
+        title: 'Some phases',
+        description: '',
+        type: 'experimental',
+        phases: [
+          { id: 'phase1', label: 'Phase 1', description: '' },
+          { id: 'phase2', label: 'Phase 2', description: '' },
+        ],
+        defaultPhase: 'phase2',
+      },
+    ];
+    await expect(
+      runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW)
+    ).rejects.toThrow(/no newer/);
   });
 });
 

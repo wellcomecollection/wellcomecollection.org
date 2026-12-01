@@ -39,12 +39,18 @@ export type CommandDeps = {
 async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   const { file, etag } = await deps.getTests();
   const { toggles, etag: togglesEtag } = await deps.getToggles();
+  // Read with tests.json, so if another command writes the store after this
+  // snapshot, the write below fails instead of putting back an older value
+  const store = await deps.openStore('prod');
+  const stored = await store.read();
   const updated = applyCommand(file, input, now);
   const entries = prodStoreValue(updated);
 
-  if (input.command === 'start' && updated !== file) {
+  if (input.command === 'start') {
     const started = entries.find(e => e.id === input.id) as StoreEntry;
-    checkGaLength(started, prodStoreValue(file));
+    if (updated !== file) checkGaLength(started, prodStoreValue(file));
+    // Also on a repeat run, in case the public value moved before the start
+    // reached the store
     checkVariantAhead(started, toggles);
   }
   checkStoreValue(entries);
@@ -56,14 +62,14 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
     deps.log('tests.json already has this change');
   }
 
+  // A start changes a test's state in this list, so a setDefaultValueFor
+  // that read toggles.json before it fails its write
   const listed = listedTests(updated);
   if (!sameValue(toggles.tests, listed)) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
   }
 
-  const store = await deps.openStore('prod');
-  const stored = await store.read();
   if (!sameValue(stored.entries, entries)) {
     await store.write(entries, stored.etag);
     deps.log(

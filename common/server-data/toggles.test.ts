@@ -266,7 +266,9 @@ describe('getTogglesFromContext', () => {
     it('returns true when cookie is "true"', () => {
       const togglesResp = {
         ...defaultTogglesResp,
-        tests: [{ id: 'sampleTest', title: 'Sample', paths: ['/'] }],
+        tests: [
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
+        ],
       } as unknown as TogglesResp;
 
       const result = getTogglesFromContext(
@@ -280,7 +282,9 @@ describe('getTogglesFromContext', () => {
     it('returns false when cookie is "false"', () => {
       const togglesResp = {
         ...defaultTogglesResp,
-        tests: [{ id: 'sampleTest', title: 'Sample', paths: ['/'] }],
+        tests: [
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
+        ],
       } as unknown as TogglesResp;
 
       const result = getTogglesFromContext(
@@ -294,7 +298,9 @@ describe('getTogglesFromContext', () => {
     it('returns undefined when no cookie is set', () => {
       const togglesResp = {
         ...defaultTogglesResp,
-        tests: [{ id: 'sampleTest', title: 'Sample', paths: ['/'] }],
+        tests: [
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
+        ],
       } as unknown as TogglesResp;
 
       const result = getTogglesFromContext(togglesResp, createContext());
@@ -307,7 +313,9 @@ describe('getTogglesFromContext', () => {
     it('returns undefined when cookie is any non-boolean string', () => {
       const togglesResp = {
         ...defaultTogglesResp,
-        tests: [{ id: 'sampleTest', title: 'Sample', paths: ['/'] }],
+        tests: [
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
+        ],
       } as unknown as TogglesResp;
 
       const result = getTogglesFromContext(
@@ -590,7 +598,9 @@ describe('getTogglesFromContext', () => {
     it('overrides an A/B test value', () => {
       const togglesResp = {
         ...defaultTogglesResp,
-        tests: [{ id: 'sampleTest', title: 'Sample', paths: ['/'] }],
+        tests: [
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
+        ],
       } as unknown as TogglesResp;
 
       const result = getTogglesFromContext(togglesResp, createContext(), {
@@ -795,7 +805,9 @@ describe('parseTogglePresets', () => {
 describe('validTogglePresets', () => {
   const togglesResp: TogglesResp = {
     featureFlags: [stagingApiFlag],
-    tests: [{ id: 'someTest', title: 'Some test', paths: ['/'] }],
+    tests: [
+      { id: 'someTest', title: 'Some test', paths: ['/'], state: 'ready' },
+    ],
     modes: [
       {
         id: 'kioskMode',

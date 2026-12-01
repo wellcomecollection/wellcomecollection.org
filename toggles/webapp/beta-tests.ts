@@ -44,8 +44,14 @@ export type StoreEntry = {
 };
 
 // What toggles.json lists for each test that hasn't finished, so the webapp
-// accepts its cookie
-export type ListedBetaTest = { id: string; title: string; paths: string[] };
+// accepts its cookie. A start changes the state, and so toggles.json's ETag,
+// which setDefaultValueFor's conditional write relies on.
+export type ListedBetaTest = {
+  id: string;
+  title: string;
+  paths: string[];
+  state: 'ready' | 'running';
+};
 
 // Kept on the stage store so the stage check after each deploy can see
 // assignment working. Matches cache/beta_tests.tf.
@@ -341,7 +347,12 @@ export function checkPublicValue(
 export const listedTests = (file: TestsFile): ListedBetaTest[] =>
   file.tests
     .filter(t => t.state !== 'finished')
-    .map(({ id, title, paths }) => ({ id, title, paths: [...paths] }));
+    .map(({ id, title, paths, state }) => ({
+      id,
+      title,
+      paths: [...paths],
+      state: state as ListedBetaTest['state'],
+    }));
 
 export const storeEntry = (
   test: BetaTestDefinition,
@@ -375,33 +386,36 @@ export function checkStoreValue(entries: StoreEntry[]): void {
   }
 }
 
-const overlaps = (a: readonly string[], b: readonly string[]) =>
-  a.some(x =>
-    b.some(y => x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`))
-  );
+const covers = (paths: readonly string[], page: string) =>
+  paths.some(path => page === path || page.startsWith(`${path}/`));
 
 /**
- * Throws if the tests that could be reported together on a page with `test`
- * would go over GA's limit on a parameter value.
+ * Throws if the tests that could be reported together on one page with `test`
+ * would go over GA's limit on a parameter value. A page's tests are the ones
+ * with a path at or above it, so the pages with the most tests are among the
+ * test paths themselves.
  */
 export function checkGaLength(test: StoreEntry, running: StoreEntry[]): void {
-  const together = [
-    test,
-    ...running.filter(r => r.id !== test.id && overlaps(r.paths, test.paths)),
-  ];
-  const length = together.reduce(
-    (sum, t) => sum + t.id.length + GA_ENTRY_OVERHEAD,
-    0
+  const others = running.filter(r => r.id !== test.id);
+  const pages = [...test.paths, ...others.flatMap(o => o.paths)].filter(page =>
+    covers(test.paths, page)
   );
-  if (length > GA_VALUE_LIMIT) {
-    throw new Error(
-      `${test.id} shares pages with ${together
-        .slice(1)
-        .map(t => t.id)
-        .join(
-          ', '
-        )}, and together they could send ${length} characters to GA, over its limit of ${GA_VALUE_LIMIT}. Finish one of them, or use a shorter id.`
+  for (const page of pages) {
+    const together = [test, ...others.filter(o => covers(o.paths, page))];
+    const length = together.reduce(
+      (sum, t) => sum + t.id.length + GA_ENTRY_OVERHEAD,
+      0
     );
+    if (length > GA_VALUE_LIMIT) {
+      throw new Error(
+        `On ${page}, ${test.id} would be reported with ${together
+          .slice(1)
+          .map(t => t.id)
+          .join(
+            ', '
+          )}, and together they could send ${length} characters to GA, over its limit of ${GA_VALUE_LIMIT}. Finish one of them, or use a shorter id.`
+      );
+    }
   }
 }
 

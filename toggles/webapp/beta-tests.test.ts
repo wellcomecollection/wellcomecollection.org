@@ -338,8 +338,8 @@ describe('what the stores and toggles.json hold', () => {
 
   it('lists tests that haven’t finished in toggles.json', () => {
     expect(listedTests(file)).toEqual([
-      { id: 'testOne', title: 'Test one', paths: ['/works'] },
-      { id: 'testTwo', title: 'Test one', paths: ['/works'] },
+      { id: 'testOne', title: 'Test one', paths: ['/works'], state: 'running' },
+      { id: 'testTwo', title: 'Test one', paths: ['/works'], state: 'ready' },
     ]);
   });
 });
@@ -421,6 +421,15 @@ describe('checkGaLength', () => {
   it('refuses tests on the same pages that would go over 100 characters', () => {
     const others = [entry(longId(1)), entry(longId(2), ['/works/abc'])];
     expect(() => checkGaLength(entry(longId(3)), others)).toThrow(/100/);
+  });
+
+  it('counts only the tests that share a page', () => {
+    // No page has both /works/a and /works/b, so a page has at most two tests
+    const others = [
+      entry(longId(1), ['/works/a']),
+      entry(longId(2), ['/works/b']),
+    ];
+    expect(() => checkGaLength(entry(longId(3)), others)).not.toThrow();
   });
 
   it('ignores tests on other pages', () => {
