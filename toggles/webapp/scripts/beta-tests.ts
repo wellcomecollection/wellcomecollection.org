@@ -2,6 +2,7 @@ import { S3Client } from '@aws-sdk/client-s3';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
+import { describeTests, runCommand } from '@weco/toggles/beta-test-commands';
 import {
   BetaTestDecision,
   CommandInput,
@@ -12,10 +13,10 @@ import { Environment, ENVIRONMENTS, openStore } from '@weco/toggles/kvs';
 import {
   getTestsObject,
   getTogglesObjectWithEtag,
+  invalidateTestsObject,
   putTestsObject,
   putTogglesObject,
 } from '@weco/toggles/s3-utils';
-import { describeTests, runCommand } from '@weco/toggles/test-commands';
 import { getCreds } from '@weco/toggles/utils/aws';
 
 // Run as `yarn startTest`, `yarn rampTest`, `yarn changeTest`, `yarn
@@ -95,6 +96,7 @@ async function run() {
     {
       getTests: () => getTestsObject(s3),
       putTests: tests => putTestsObject(s3, tests),
+      invalidateTests: invalidateTestsObject,
       getToggles: () => getTogglesObjectWithEtag(s3),
       putToggles: async (toggles, etag) => {
         await putTogglesObject(s3, toggles, etag);

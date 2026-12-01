@@ -2,12 +2,12 @@ import { useRouter } from 'next/router';
 import { Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 
 import {
+  ListedBetaTest,
   ModeDefinition,
   PublishedPhasedFlag,
   TOGGLE_OFF_VALUE,
 } from '@weco/toggles';
 
-import { AbTest } from '../toggles.ABTests';
 import {
   deleteCookieCustom,
   FeatureFlag,
@@ -19,7 +19,7 @@ import { ToggleMessage } from './useFloatingMessage';
 type ToggleActionsProps = {
   featureFlags: FeatureFlag[];
   phasedFlags: PublishedPhasedFlag[];
-  abTests: AbTest[];
+  abTests: ListedBetaTest[];
   modes: ModeDefinition[];
   setToggleStates: Dispatch<SetStateAction<ToggleStates>>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
@@ -143,7 +143,7 @@ export const useToggleActions = ({
   );
 
   const handleAbTest = useCallback(
-    (test: AbTest, action: 'enable' | 'disable') => {
+    (test: ListedBetaTest, action: 'enable' | 'disable') => {
       if (action === 'enable') {
         setCookieCustom(test.id, 'true');
         setToggleStates(prev => ({ ...prev, [test.id]: true }));

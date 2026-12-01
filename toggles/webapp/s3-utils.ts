@@ -86,7 +86,21 @@ export async function putTestsObject(
       ...(etag ? { IfMatch: etag } : { IfNoneMatch: '*' }),
     })
   );
-  await invalidate(TESTS_OBJECT_KEY);
+}
+
+/**
+ * Clears tests.json from the toggles CloudFront cache. A failure is reported
+ * rather than thrown, as the write has already happened and the next command
+ * invalidates again.
+ */
+export async function invalidateTestsObject(): Promise<void> {
+  try {
+    await invalidate(TESTS_OBJECT_KEY);
+  } catch (error) {
+    console.warn(
+      `tests.json is written, but its CloudFront invalidation failed, so the old copy may be served for a while: ${error}`
+    );
+  }
 }
 
 async function invalidate(objectKey: string): Promise<void> {
