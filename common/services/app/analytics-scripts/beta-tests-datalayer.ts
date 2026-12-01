@@ -9,9 +9,10 @@ export function betaTestsDataLayerScript(tests: BetaTestPaths): string {
   // Escaped so a path can't close the script element
   const testsJson = JSON.stringify(tests).replace(/</g, '\\u003c');
   return `
-window.${BETA_TESTS_VALUE_FUNCTION} = function (pathname) {
+// latestTests replaces the list from the first page, which may have had none
+window.${BETA_TESTS_VALUE_FUNCTION} = function (pathname, latestTests) {
   try {
-    var tests = ${testsJson};
+    var tests = latestTests || ${testsJson};
     var cookies = {};
     document.cookie.split(';').forEach(function (part) {
       var at = part.indexOf('=');

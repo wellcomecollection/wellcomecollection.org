@@ -5,7 +5,10 @@ import {
 
 type TestWindow = Window & {
   dataLayer: unknown[];
-  [BETA_TESTS_VALUE_FUNCTION]?: (pathname: string) => string;
+  [BETA_TESTS_VALUE_FUNCTION]?: (
+    pathname: string,
+    latestTests?: { id: string; paths: string[] }[]
+  ) => string;
 };
 const testWindow = window as unknown as TestWindow;
 
@@ -29,17 +32,26 @@ const setCookies = (cookies: Record<string, string>) => {
 };
 
 // Runs the script as the page would, and returns the function it defines
-const runScript = () => {
+const runScript = (embedded = tests) => {
   testWindow.dataLayer = [];
 
-  new Function(betaTestsDataLayerScript(tests))();
-  return testWindow[BETA_TESTS_VALUE_FUNCTION] as (pathname: string) => string;
+  new Function(betaTestsDataLayerScript(embedded))();
+  return testWindow[BETA_TESTS_VALUE_FUNCTION] as NonNullable<
+    TestWindow[typeof BETA_TESTS_VALUE_FUNCTION]
+  >;
 };
 
 const IN_THREE_TESTS =
   'testOne:2:variant|testTwo:1:outside|homeTest:1:control|finishedTest:1:variant';
 
 describe('the beta tests dataLayer script', () => {
+  it('uses the latest test list when given one, as an error page embeds none', () => {
+    setCookies({ beta_tests: IN_THREE_TESTS });
+    const valueFor = runScript([]);
+    expect(valueFor('/works/abc123')).toBe('');
+    expect(valueFor('/works/abc123', tests)).toBe('testOne.v2.variant');
+  });
+
   it('reports the tests that cover the page, as id.vVERSION.COHORT', () => {
     setCookies({ beta_tests: IN_THREE_TESTS });
     const valueFor = runScript();

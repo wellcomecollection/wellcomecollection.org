@@ -97,7 +97,7 @@ const WecoApp: NextPage<WecoAppProps> = ({ pageProps, router, Component }) => {
   const isServerDataSet = isServerData(pageProps.serverData);
 
   useScrollTracking();
-  useBetaTestsDataLayer();
+  useBetaTestsDataLayer(pageProps.serverData?.toggles?.betaTestPaths);
 
   // We allow error pages through as they don't need, and can't set
   // serverData as they don't have data fetching methods.exi
