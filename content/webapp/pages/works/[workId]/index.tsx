@@ -8,6 +8,7 @@ import {
   ServerSidePropsOrAppError,
 } from '@weco/common/views/pages/_app';
 import { getArchiveCategories } from '@weco/content/server-data/archiveCategories';
+import { apiErrorMessage } from '@weco/content/services/wellcome/api-error-message';
 import { looksLikeCanonicalId } from '@weco/content/services/wellcome/catalogue';
 import {
   getArchiveCollectionAccessCounts,
@@ -56,7 +57,11 @@ export const getServerSideProps: ServerSidePropsOrAppError<
     if (workResponse.httpStatus === 404) {
       return { notFound: true };
     }
-    return appError(context, workResponse.httpStatus, workResponse.description);
+    return appError(
+      context,
+      workResponse.httpStatus,
+      apiErrorMessage(workResponse, 'Catalogue API error')
+    );
   }
 
   const { url, ...work } = workResponse;

@@ -26,12 +26,12 @@ import {
   conceptOrSearchLink,
   DigitalLocationInfo,
   getDownloadOptionsFromImageUrl,
+  getGenreTags,
   getHoldings,
   getItemsWithPhysicalLocation,
   getOrderedNotes,
   getSubjectTags,
 } from '@weco/content/utils/works';
-import { toConceptLink } from '@weco/content/views/components/ConceptLink';
 import CopyButtons from '@weco/content/views/components/CopyButtons';
 import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
 import { toSearchImagesLink } from '@weco/content/views/components/SearchPagesLink/Images';
@@ -64,6 +64,7 @@ const WorkDetails: FunctionComponent<Props> = ({
   transformedManifest,
 }: Props) => {
   const isArchive = useIsArchiveContext();
+  const genreTags = getGenreTags(work);
   const transformedIIIFImage = useTransformedIIIFImage(toWorkBasic(work));
   const theme = useTheme();
   const { canvases, rendering } = {
@@ -316,33 +317,8 @@ const WorkDetails: FunctionComponent<Props> = ({
             allowDangerousRawHtml
           />
         ))}
-        {/*
-         A genre may be simple or compound.
-
-         A simple genre contains just one concept in its concepts list,
-         whereas a compound genre may contain many.
-
-         In both cases, the first concept is the "important" one that
-         should be used to link to a concepts page.
-
-         Compound genres behave more like contributors than subjects.
-         The additional information imparted by the subsequent concepts
-         are more relevant to Genre as it relates to the Work in question
-         than the Genre as its own thing.
-         */}
-        {work.genres.length > 0 && (
-          <WorkDetailsTags
-            title="Type/Technique"
-            tags={work.genres.map(genre => {
-              return {
-                textParts: genre.concepts.map(c => c.label),
-
-                linkAttributes: toConceptLink({
-                  conceptId: genre.concepts[0].id as string,
-                }),
-              };
-            })}
-          />
+        {genreTags.length > 0 && (
+          <WorkDetailsTags title="Type/Technique" tags={genreTags} />
         )}
 
         {work.languages.length > 0 && (

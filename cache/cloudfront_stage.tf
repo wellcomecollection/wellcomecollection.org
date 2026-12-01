@@ -20,6 +20,10 @@ module "stage_wc_org_cloudfront_distribution" {
     request  = aws_lambda_function.edge_lambda_request.qualified_arn
     response = aws_lambda_function.edge_lambda_response.qualified_arn
   }
+  function_arns = {
+    request  = aws_cloudfront_function.beta_tests_request["stage"].arn
+    response = aws_cloudfront_function.beta_tests_response["stage"].arn
+  }
 
   cache_policies    = module.cloudfront_policies.cache_policies
   request_policies  = module.cloudfront_policies.request_policies
@@ -69,6 +73,10 @@ module "stage_wc_org_cloudfront_distribution" {
   # prod: blocks fraud that poses as a browser without self-identifying,
   # while leaving honest crawlers and user-triggered AI agents untouched.
   enable_works_fabricated_ua_block = true
+
+  # Caps traffic on the works.www alias, which only a crawler uses, as one
+  # budget, so it stops filling the shared US rate limit.
+  enable_works_www_rate_limit = true
 
   # Lightpanda harvests item pages from rotating IPv6 proxies and solves the
   # challenge. Stage first, then prod.

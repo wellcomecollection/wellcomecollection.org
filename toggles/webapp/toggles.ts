@@ -95,6 +95,14 @@ const toggleConfig = {
       type: 'permanent',
     },
     {
+      id: 'betaTestsExempt',
+      title: 'Leave beta tests',
+      initialValue: false,
+      description:
+        "Keeps you out of every beta test, so you aren't assigned or counted in results. You can still preview a test's versions from its own switch.",
+      type: 'permanent',
+    },
+    {
       id: 'conceptsSearch',
       title: 'Concepts search',
       initialValue: false,
@@ -229,6 +237,12 @@ const toggleConfig = {
           label: 'Phase 3',
           description:
             'Previous and next buttons (and arrow keys) in the sidebar, to move through the results without going back to the grid.',
+        },
+        {
+          id: 'phase4',
+          label: 'Phase 4',
+          description:
+            'Labelled metadata (date, physical description, contributor, technique, licence) in the sidebar, with Open image and Read full details buttons.',
         },
       ],
     },
