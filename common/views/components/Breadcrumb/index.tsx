@@ -51,7 +51,7 @@ const Breadcrumb: FunctionComponent<BreadcrumbItems> = ({
   if (isKiosk || visibleItems.length === 0) return null;
 
   return (
-    // TODO remove is-hidden-print class once we've made the breadcrumbs more useful
+    // Hidden in print, as the breadcrumbs aren't useful enough there
     <div
       data-component="breadcrumb"
       className="is-hidden-print"
