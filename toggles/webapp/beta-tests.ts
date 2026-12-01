@@ -111,7 +111,7 @@ export function validateDefinitions(
       problems.push(`${test.id}: split must be a whole number, 1 to 99`);
     }
     // The function matches a path or anything below it, so '/works/' would
-    // match nothing
+    // match nothing, and '/' is the home page only
     const isValidPath = (p: string) =>
       p === '/' || (p.startsWith('/') && !p.endsWith('/'));
     if (test.paths.length === 0 || !test.paths.every(isValidPath)) {

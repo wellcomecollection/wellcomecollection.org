@@ -35,16 +35,13 @@ const RadioLabel = styled.label`
   }
 `;
 
-// What toggles.json lists for a beta test. Its full record is in tests.json.
-export type AbTest = ListedBetaTest;
-
 const ABTests = ({
   filteredAbTests,
   toggleStates,
   setToggleStates,
   onReset,
 }: {
-  filteredAbTests: AbTest[];
+  filteredAbTests: ListedBetaTest[];
   toggleStates: ToggleStates;
   setToggleStates: React.Dispatch<React.SetStateAction<ToggleStates>>;
   onReset: () => void;

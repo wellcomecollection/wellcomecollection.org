@@ -26,7 +26,6 @@ import SpacingComponent from '@weco/common/views/components/styled/SpacingCompon
 import SpacingSection from '@weco/common/views/components/styled/SpacingSection';
 import PageLayout from '@weco/common/views/layouts/PageLayout';
 import { personalFeatureFlagValue } from '@weco/toggles';
-import betaTests from '@weco/toggles/tests';
 import togglesList from '@weco/toggles/toggles';
 
 const MessageBar = styled(Space).attrs({
@@ -85,7 +84,6 @@ const TogglesMessage: FunctionComponent = () => {
       if (activeTogglesInBrowser.length > 0) {
         const flattenedTogglesList = [
           ...togglesList.featureFlags,
-          ...betaTests,
           ...togglesList.modes,
           ...togglesList.phasedFlags,
         ];
@@ -94,7 +92,9 @@ const TogglesMessage: FunctionComponent = () => {
             const toggle = Object.values(flattenedTogglesList).find(
               t => t.id === id
             );
-            if (!toggle) return undefined;
+            // Beta tests and removed toggles aren't in the config, so they
+            // show by id
+            if (!toggle) return id;
 
             const mode = togglesList.modes.find(m => m.id === id);
             const phasedFlag = togglesList.phasedFlags.find(f => f.id === id);

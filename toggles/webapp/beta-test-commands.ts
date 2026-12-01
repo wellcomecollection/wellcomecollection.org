@@ -23,6 +23,8 @@ import type { TestsObject } from './s3-utils';
 export type CommandDeps = {
   getTests: () => Promise<TestsObject>;
   putTests: (tests: TestsObject) => Promise<void>;
+  // Reports a failure rather than throwing
+  invalidateTests: () => Promise<void>;
   getToggles: () => Promise<{ toggles: TogglesResp; etag: string | undefined }>;
   // Fails if toggles.json has changed since it was read
   putToggles: (toggles: TogglesResp, etag: string | undefined) => Promise<void>;
@@ -61,6 +63,8 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   } else {
     deps.log('tests.json already has this change');
   }
+  // Every run, so a repeat run retries an invalidation that failed
+  await deps.invalidateTests();
 
   // A start changes a test's state in this list, so a setDefaultValueFor
   // that read toggles.json before it fails its write

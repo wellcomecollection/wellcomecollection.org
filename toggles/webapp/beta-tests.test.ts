@@ -18,12 +18,13 @@ import {
 } from './beta-tests';
 import { BetaTestDefinition } from './tests';
 
+// Fixtures use made-up flags, which the real flag types would reject
+type FixtureOverrides = Record<string, unknown>;
+
 const ADDED = '2026-01-01T00:00:00.000Z';
 const NOW = '2026-01-02T00:00:00.000Z';
 
-const definition = (
-  overrides: Partial<BetaTestDefinition> = {}
-): BetaTestDefinition =>
+const definition = (overrides: FixtureOverrides = {}): BetaTestDefinition =>
   ({
     id: 'testOne',
     title: 'Test one',
@@ -34,9 +35,7 @@ const definition = (
     ...overrides,
   }) as BetaTestDefinition;
 
-const ready = (
-  overrides: Partial<BetaTestDefinition> = {}
-): PublishedBetaTest => ({
+const ready = (overrides: FixtureOverrides = {}): PublishedBetaTest => ({
   ...definition(overrides),
   state: 'ready',
   running: null,
@@ -46,7 +45,7 @@ const ready = (
 
 const running = (
   enrolment: number,
-  overrides: Partial<BetaTestDefinition> = {}
+  overrides: FixtureOverrides = {}
 ): PublishedBetaTest => ({
   ...ready(overrides),
   state: 'running',

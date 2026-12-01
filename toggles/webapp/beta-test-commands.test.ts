@@ -1,7 +1,7 @@
 import type { TogglesResp } from '.';
+import { CommandDeps, describeTests, runCommand } from './beta-test-commands';
 import { STAGE_CANARY, StoreEntry, TestsFile } from './beta-tests';
 import type { Environment } from './kvs';
-import { CommandDeps, describeTests, runCommand } from './test-commands';
 
 const NOW = '2026-01-02T00:00:00.000Z';
 
@@ -38,6 +38,7 @@ function fakeDeps(file: TestsFile) {
     >,
     writes: [] as string[],
     etags: [] as string[],
+    invalidations: 0,
     storeVersions: { prod: 0, stage: 0 } as Record<Environment, number>,
     failStoreWrite: false,
   };
@@ -46,6 +47,9 @@ function fakeDeps(file: TestsFile) {
     putTests: async tests => {
       state.tests = { ...tests, etag: '"2"' };
       state.writes.push('tests.json');
+    },
+    invalidateTests: async () => {
+      state.invalidations += 1;
     },
     getToggles: async () => ({ toggles: state.toggles, etag: '"t"' }),
     putToggles: async (toggles, etag) => {
@@ -92,6 +96,13 @@ describe('runCommand on prod', () => {
       },
     ]);
     expect(state.stores.stage).toEqual([STAGE_CANARY]);
+  });
+
+  it('invalidates tests.json on every run, so a repeat retries one that failed', async () => {
+    const { state, deps } = fakeDeps(readyFile());
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    expect(state.invalidations).toBe(2);
   });
 
   it('repairs a failed store write when run again', async () => {

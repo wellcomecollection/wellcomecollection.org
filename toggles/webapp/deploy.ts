@@ -12,6 +12,7 @@ import { dateActivatedFor, dateCreatedFor } from './lifecycleDates';
 import {
   getTestsObject,
   getTogglesObjectWithEtag,
+  invalidateTestsObject,
   putTestsObject,
   putTogglesObject,
 } from './s3-utils';
@@ -196,6 +197,7 @@ export async function deploy(client: S3Client): Promise<void> {
   // tests.json first, so toggles.json never lists a test it doesn't record
   if (JSON.stringify(testsToDeploy) !== JSON.stringify(published.file)) {
     await putTestsObject(client, { file: testsToDeploy, etag: published.etag });
+    await invalidateTestsObject();
   }
 
   // Fails if a test command has changed toggles.json since it was read
