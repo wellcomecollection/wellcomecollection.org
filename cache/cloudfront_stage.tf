@@ -78,6 +78,10 @@ module "stage_wc_org_cloudfront_distribution" {
   # budget, so it stops filling the shared US rate limit.
   enable_works_www_rate_limit = true
 
+  # Two crawlers fill geo-rate-limit-APAC's shared budget most of the day;
+  # their own budgets leave it for readers. Stage first, then prod.
+  enable_apac_crawler_budgets = true
+
   # Lightpanda harvests item pages from rotating IPv6 proxies and solves the
   # challenge. Stage first, then prod.
   blocked_user_agent_patterns = ["Lightpanda/"]

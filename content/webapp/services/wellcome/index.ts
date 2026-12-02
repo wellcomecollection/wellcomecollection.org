@@ -148,7 +148,7 @@ export type WellcomeApiError = {
 const shouldLog = (status: number) => status !== 404 && status !== 414;
 
 export const logFetchFailure = (url: string, error: unknown) => {
-  console.error(`Unable to fetch API URL: ${url}`, error);
+  console.error('Unable to fetch API URL: %s', url, error);
 };
 
 const readResponse = async (url: string, res: Response) => {
@@ -192,7 +192,8 @@ const readResponse = async (url: string, res: Response) => {
     if (!res.ok) {
       if (shouldLog(res.status)) {
         console.warn(
-          `Received HTTP ${res.status} with a body that isn't JSON from the API query ${url}`,
+          `Received HTTP ${res.status} with a body that isn't JSON from the API query %s`,
+          url,
           error
         );
       }
@@ -205,7 +206,8 @@ const readResponse = async (url: string, res: Response) => {
     }
 
     console.error(
-      `Unable to read the HTTP ${res.status} response from API URL: ${url}`,
+      `Unable to read the HTTP ${res.status} response from API URL: %s`,
+      url,
       error
     );
     return wellcomeApiError();

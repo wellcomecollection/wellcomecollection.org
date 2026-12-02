@@ -1,21 +1,36 @@
 import { ReactNode, useState } from 'react';
+import styled from 'styled-components';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
+import {
+  ContaineredLayout,
+  gridSize8,
+} from '@weco/common/views/components/Layout';
 import { Container } from '@weco/common/views/components/styled/Container';
 import Space from '@weco/common/views/components/styled/Space';
 import { Work as WorkType } from '@weco/content/services/wellcome/catalogue/types';
+import SearchResults from '@weco/content/views/components/SearchResults';
 import Tabs from '@weco/content/views/components/Tabs';
+import type { Props as WorkPageProps } from '@weco/content/views/pages/works/work';
 
 import ArchiveCollectionAbout from './ArchiveCollection.About';
 import ArchiveCollectionContents from './ArchiveCollection.Contents';
 import ArchiveCollectionHero from './ArchiveCollection.Hero';
 
+const GuidanceSection = styled(Space).attrs({
+  $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
+})`
+  background-color: ${props => props.theme.color('warmNeutral.300')};
+`;
+
 const ArchiveCollectionLayout = ({
   work,
   archiveCategorySlug,
+  guidanceItems,
 }: {
   work: WorkType;
   archiveCategorySlug?: string;
+  guidanceItems?: WorkPageProps['guidanceItems'];
 }) => {
   const { isEnhanced } = useAppContext();
   const [selectedTab, setSelectedTab] = useState('about');
@@ -78,6 +93,18 @@ const ArchiveCollectionLayout = ({
           ))}
         </Space>
       </Container>
+
+      {guidanceItems && guidanceItems.length > 0 && (
+        <GuidanceSection>
+          <ContaineredLayout gridSizes={gridSize8(false)}>
+            <SearchResults
+              variant="default"
+              title="Using our archives"
+              items={guidanceItems}
+            />
+          </ContaineredLayout>
+        </GuidanceSection>
+      )}
     </>
   );
 };

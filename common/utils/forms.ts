@@ -3,8 +3,6 @@ import { ParsedUrlQuery } from 'querystring';
 /**
  * Converts form data into the GET request that it would produce if it
  * were submitted in the shape of `ParsedUrlQuery`.
- *
- * TODO: write tests for this
  */
 export function formDataAsUrlQuery(form: HTMLFormElement): ParsedUrlQuery {
   const formData = new FormData(form);

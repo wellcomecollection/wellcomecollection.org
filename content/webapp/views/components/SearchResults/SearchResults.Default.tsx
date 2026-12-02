@@ -129,6 +129,14 @@ const SearchResults: FunctionComponent<Props> = ({
                   urlOverride={item.promo && item.promo.link}
                 />
               )}
+              {item.type === 'guides' && (
+                <BaseCompactCard
+                  primaryLabels={
+                    item.format ? [{ text: item.format.title }] : []
+                  }
+                  description={item.promo?.caption}
+                />
+              )}
               {item.type === 'exhibitions' && (
                 <BaseCompactCard
                   primaryLabels={item.labels}

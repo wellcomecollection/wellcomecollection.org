@@ -104,7 +104,6 @@ export const PagePage: NextPage<Props> = ({
           siteSection;
   }
 
-  // TODO: This is not the way to do site sections
   // Note: the 'About Us' page is a bit unusual, because it's the only top-level
   // item in the site header which shows a breadcrumb, so we need to avoid
   // triplicating it in the breadcrumb/header/page title.

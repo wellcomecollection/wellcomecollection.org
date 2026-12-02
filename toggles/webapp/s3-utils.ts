@@ -14,7 +14,7 @@ import { Readable } from 'stream';
 import { getCreds } from '@weco/toggles/utils/aws';
 
 import { TogglesResp } from '.';
-import { TestsFile } from './beta-tests';
+import { TestsFile } from './beta-test-definitions';
 import { bucket, key, region, TESTS_OBJECT_KEY } from './config';
 
 // see: https://github.com/aws/aws-sdk-js-v3/issues/1877

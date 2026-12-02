@@ -98,6 +98,31 @@ yarn showTests [--all]
 
 On prod, each command records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test, then updates the list of unfinished tests in `toggles.json`, then writes the store. If a write fails, run the same command again. Stage keeps no record. Its store holds only a canary test, which changes no page, until a test is started there with `--env=stage`, and `finishTest --env=stage` clears it again.
 
+What deploying and starting a test do on prod. How the functions then assign visitors is in the [cache README](../cache/README.md#beta-test-functions).
+
+```mermaid
+sequenceDiagram
+    actor D as Developer
+    participant TJ as tests.json
+    participant TG as toggles.json
+    participant KVS as Prod KeyValueStore
+    participant RQ as Request function
+    D->>D: yarn deploy
+    D->>TJ: Publish the new test as ready (If-Match)
+    D->>TG: List it as ready (If-Match)
+    D->>D: yarn startTest --id=newTags --env=prod
+    D->>TJ: Read, with ETag
+    D->>TG: Read, with ETag
+    D->>KVS: Read tests key, with ETag
+    Note over D,KVS: Each write fails if someone wrote since the read. A repeat run only redoes the writes that didn't happen.
+    D->>TJ: Record the change (If-Match), then invalidate
+    D->>TG: Update the unfinished tests (If-Match)
+    D->>KVS: Write the running tests (If-Match)
+    Note over KVS,RQ: About a minute to reach every edge
+    RQ->>KVS: Next request reads the new tests
+    Note over D,KVS: On stage, only the stage store is written, and it keeps the canary
+```
+
 Pages report the visitor's running tests to GA in the `toggles` dataLayer value, as `id.vVERSION.COHORT` joined by commas (`newTags.v2.variant,searchFilters.v1.outside`), for the tests that cover the page. It's worked out in the browser from the `beta_tests` cookie, set again on each client-side navigation, and leaves out a test you preview with your own cookie, and kiosks.
 
 `yarn deploy` refuses to run if the definition of a ready or running test has been deleted, if a running test's percentages, paths or flag have changed, or if a finished test's definition has been edited. A finished test stays finished, so test a revised feature as a new test with a new id. Its definition can stay in `tests.ts` until the code that reads it is removed.

@@ -130,4 +130,23 @@ describe('/api/registration', () => {
     expect(mockPut).not.toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(302, '/account/error');
   });
+
+  it.each([
+    'state',
+    'firstName',
+    'lastName',
+    'termsAndConditions',
+    'sessionToken',
+  ])('refuses a registration with no %s', async field => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockChooseIdentityApi.mockResolvedValue(identityApiV2);
+    const req = makeRequest(sessionToken({ sub: 'auth0|p1234567' }));
+    delete req.body[field];
+    const res = makeResponse();
+    await handler(req, res);
+
+    expect(mockChooseIdentityApi).not.toHaveBeenCalled();
+    expect(mockPut).not.toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith(302, '/account/error');
+  });
 });

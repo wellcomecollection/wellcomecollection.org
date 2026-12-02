@@ -5,9 +5,9 @@ import { hideBin } from 'yargs/helpers';
 import { describeTests, runCommand } from '@weco/toggles/beta-test-commands';
 import {
   BetaTestDecision,
-  CommandInput,
   DECISIONS,
-} from '@weco/toggles/beta-tests';
+} from '@weco/toggles/beta-test-definitions';
+import { CommandInput } from '@weco/toggles/beta-test-state';
 import { region } from '@weco/toggles/config';
 import { Environment, ENVIRONMENTS, openStore } from '@weco/toggles/kvs';
 import {
