@@ -52,7 +52,6 @@ const PaginatedItemViewer: FunctionComponent = () => {
         titleOverride={canvasPositionLabel}
         exclude={[]}
         externalAccessService={externalAccessService}
-        showVideoTranscript={false}
         isDark
       />
     </ItemWrapper>
