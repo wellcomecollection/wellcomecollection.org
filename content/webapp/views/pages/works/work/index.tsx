@@ -16,6 +16,7 @@ import {
   toWorkBasic,
   Work as WorkType,
 } from '@weco/content/services/wellcome/catalogue/types';
+import { ArchiveCollectionAccessCounts } from '@weco/content/services/wellcome/catalogue/works';
 import { Guide } from '@weco/content/types/guides';
 import { Page } from '@weco/content/types/pages';
 import { workLd } from '@weco/content/utils/json-ld';
@@ -59,6 +60,8 @@ export type Props = {
   apiUrl: string;
   // Only set when the work's archive category has a page to link to
   archiveCategorySlug?: string;
+  // Only set on an archive collection root
+  archiveAccessCounts?: ArchiveCollectionAccessCounts;
   // Only set for archive collection roots
   guidanceItems?: (Guide | Page)[];
 };
@@ -67,6 +70,7 @@ export const WorkPage: NextPage<Props> = ({
   work,
   apiUrl,
   archiveCategorySlug,
+  archiveAccessCounts,
   guidanceItems,
 }) => {
   const { isKiosk, isLibraryEntranceKiosk } = useKiosk();
@@ -171,6 +175,7 @@ export const WorkPage: NextPage<Props> = ({
                   key={work.id}
                   work={work}
                   archiveCategorySlug={archiveCategorySlug}
+                  accessCounts={archiveAccessCounts}
                   guidanceItems={guidanceItems}
                 />
               ) : (
