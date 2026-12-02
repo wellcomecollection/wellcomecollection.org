@@ -69,28 +69,6 @@ resource "aws_iam_role_policy" "google_bot_ip_updater_dlq" {
   })
 }
 
-# These moved from cache/modules/lambda to terraform-aws-lambda (#13992)
-moved {
-  from = module.google_bot_ip_updater.aws_lambda_function.lambda_function
-  to   = module.google_bot_ip_updater.aws_lambda_function.main
-}
-
-moved {
-  from = module.google_bot_ip_updater.aws_cloudwatch_log_group.cloudwatch_log_group
-  to   = module.google_bot_ip_updater.aws_cloudwatch_log_group.lambda
-}
-
-moved {
-  from = module.google_bot_ip_updater.aws_sqs_queue.lambda_dlq
-  to   = aws_sqs_queue.google_bot_ip_updater_dlq
-}
-
-# The key is the value of chatbot_topic_arns["us-east-1"]; moved addresses have to be literal
-moved {
-  from = module.google_bot_ip_updater.aws_cloudwatch_metric_alarm.lambda_alarm
-  to   = module.google_bot_ip_updater.aws_cloudwatch_metric_alarm.lambda_errors["arn:aws:sns:us-east-1:760097843905:alerting-chatbot-events"]
-}
-
 # Grant Lambda permission to read and update the WAF IP set
 resource "aws_iam_role_policy" "google_bot_ip_updater_waf_access" {
   name = "waf-ipset-access"
