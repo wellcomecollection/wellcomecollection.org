@@ -3,6 +3,14 @@ import { BetaTestPaths } from '@weco/toggles';
 // Defined by the inline script, for useBetaTestsDataLayer to call on navigation
 export const BETA_TESTS_VALUE_FUNCTION = 'wcBetaTestsValue';
 
+export type WindowWithBetaTests = Window & {
+  dataLayer?: unknown[];
+  [BETA_TESTS_VALUE_FUNCTION]?: (
+    pathname: string,
+    latestTests?: BetaTestPaths
+  ) => string;
+};
+
 // Sets the `toggles` dataLayer value in the browser, as cached pages are shared
 // across cohorts. Plain ES5, as it isn't compiled; see the toggles README.
 export function betaTestsDataLayerScript(tests: BetaTestPaths): string {

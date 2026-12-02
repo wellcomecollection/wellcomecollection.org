@@ -1,16 +1,10 @@
 import {
   BETA_TESTS_VALUE_FUNCTION,
   betaTestsDataLayerScript,
+  WindowWithBetaTests,
 } from './beta-tests-datalayer';
 
-type TestWindow = Window & {
-  dataLayer: unknown[];
-  [BETA_TESTS_VALUE_FUNCTION]?: (
-    pathname: string,
-    latestTests?: { id: string; paths: string[] }[]
-  ) => string;
-};
-const testWindow = window as unknown as TestWindow;
+const testWindow = window as unknown as WindowWithBetaTests;
 
 const tests = [
   { id: 'testOne', paths: ['/works'] },
@@ -37,7 +31,7 @@ const runScript = (embedded = tests) => {
 
   new Function(betaTestsDataLayerScript(embedded))();
   return testWindow[BETA_TESTS_VALUE_FUNCTION] as NonNullable<
-    TestWindow[typeof BETA_TESTS_VALUE_FUNCTION]
+    WindowWithBetaTests[typeof BETA_TESTS_VALUE_FUNCTION]
   >;
 };
 

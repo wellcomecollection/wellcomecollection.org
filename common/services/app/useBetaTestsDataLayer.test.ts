@@ -1,6 +1,11 @@
 import { renderHook } from '@testing-library/react';
 
-import { BETA_TESTS_VALUE_FUNCTION } from './analytics-scripts/beta-tests-datalayer';
+import { BetaTestPaths } from '@weco/toggles';
+
+import {
+  BETA_TESTS_VALUE_FUNCTION,
+  WindowWithBetaTests,
+} from './analytics-scripts/beta-tests-datalayer';
 import useBetaTestsDataLayer from './useBetaTestsDataLayer';
 
 const mockListeners: Record<string, ((url: string) => void)[]> = {};
@@ -19,15 +24,7 @@ const mockRouter = {
 
 jest.mock('next/router', () => ({ useRouter: () => mockRouter }));
 
-type Tests = { id: string; paths: string[] }[];
-type TestWindow = Window & {
-  dataLayer?: unknown[];
-  [BETA_TESTS_VALUE_FUNCTION]?: (
-    pathname: string,
-    latestTests?: Tests
-  ) => string;
-};
-const testWindow = window as unknown as TestWindow;
+const testWindow = window as unknown as WindowWithBetaTests;
 
 const fire = (event: string, url: string) =>
   mockListeners[event]?.forEach(callback => callback(url));
@@ -35,7 +32,7 @@ const navigate = (url: string) => {
   fire('beforeHistoryChange', url);
   fire('routeChangeComplete', url);
 };
-const WORKS_TEST: Tests = [{ id: 'testOne', paths: ['/works'] }];
+const WORKS_TEST: BetaTestPaths = [{ id: 'testOne', paths: ['/works'] }];
 
 describe('useBetaTestsDataLayer', () => {
   beforeEach(() => {
@@ -53,9 +50,9 @@ describe('useBetaTestsDataLayer', () => {
     renderHook(() => useBetaTestsDataLayer(WORKS_TEST));
     navigate('/works/abc123?query=cats');
     navigate('/events');
-    expect(testWindow.dataLayer).toEqual([
+    expect(testWindow.dataLayer).toStrictEqual([
       { toggles: 'testOne.v1.variant' },
-      { toggles: '' },
+      { toggles: undefined },
     ]);
   });
 
@@ -72,7 +69,7 @@ describe('useBetaTestsDataLayer', () => {
   it('reports a covered page reached from an error page, once its test paths arrive', () => {
     const { rerender } = renderHook(
       ({ paths }) => useBetaTestsDataLayer(paths),
-      { initialProps: { paths: [] as Tests } }
+      { initialProps: { paths: [] as BetaTestPaths } }
     );
     fire('beforeHistoryChange', '/works/abc123');
     expect(testWindow.dataLayer).toEqual([]);
@@ -86,7 +83,7 @@ describe('useBetaTestsDataLayer', () => {
     navigate('/works/abc123');
     testWindow.dataLayer?.splice(0);
     navigate('/events');
-    expect(testWindow.dataLayer).toEqual([{ toggles: '' }]);
+    expect(testWindow.dataLayer).toStrictEqual([{ toggles: undefined }]);
   });
 
   it('starts from the value the inline script pushed on load', () => {

@@ -257,7 +257,7 @@ export function phaseLadder(
 }
 
 // The unfinished beta tests' pages, for reporting cohorts to GA from the browser
-export type BetaTestPaths = { id: string; paths: string[] }[];
+export type BetaTestPaths = Pick<ListedBetaTest, 'id' | 'paths'>[];
 
 export type Toggles = {
   featureFlags: FeatureFlags;
