@@ -10,9 +10,12 @@ export function getRelatedArchivesQueryIds(work: RankableWork): {
   contributorId?: string;
   subjectIds: string[];
 } {
+  const identifiedContributors = work.contributors.filter(
+    contributor => contributor.agent.id
+  );
   const contributor =
-    work.contributors.find(contributor => contributor.primary) ??
-    work.contributors[0];
+    identifiedContributors.find(contributor => contributor.primary) ??
+    identifiedContributors[0];
 
   return {
     contributorId: contributor?.agent.id,

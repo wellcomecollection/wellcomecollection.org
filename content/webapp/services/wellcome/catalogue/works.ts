@@ -377,20 +377,18 @@ export async function getRelatedArchives({
       : undefined,
   ]);
 
-  if (
-    contributorResults?.type === 'Error' ||
-    subjectResults?.type === 'Error'
-  ) {
-    return [];
-  }
+  // A failed query (already logged) counts as no matches, so the other one
+  // can still fill the tab
+  const resultsOf = (response: typeof contributorResults) =>
+    response?.type === 'ResultList' ? response.results : [];
 
   return rankRelatedArchives({
     currentWorkId: work.id,
     contributorId,
     subjectIds,
     works: [
-      ...(contributorResults?.results ?? []),
-      ...(subjectResults?.results ?? []),
+      ...resultsOf(contributorResults),
+      ...resultsOf(subjectResults),
     ].filter(isArchiveCollectionRoot),
   }).map(toArchiveCategoryWorkCard);
 }

@@ -65,6 +65,16 @@ describe('getRelatedArchivesQueryIds', () => {
     ).toBe('first');
   });
 
+  it('skips a primary contributor without an ID for one that has one', () => {
+    expect(
+      getRelatedArchivesQueryIds({
+        id: 'current',
+        contributors: [contributor(undefined, true), contributor('linked')],
+        subjects: [],
+      }).contributorId
+    ).toBe('linked');
+  });
+
   it('leaves out subjects without an ID', () => {
     expect(
       getRelatedArchivesQueryIds({
