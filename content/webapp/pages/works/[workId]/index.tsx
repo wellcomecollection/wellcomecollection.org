@@ -116,25 +116,28 @@ export const getServerSideProps: ServerSidePropsOrAppError<
     serverData.toggles.phasedFlags.archiveBrowsingPhases,
     'mvp'
   );
-  const [archiveCategorySlug, archiveAccessCounts] = await Promise.all([
-    archiveCategoryId && showArchiveBrowsing
-      ? getArchiveCategories().then(
-          categories =>
-            categories.find(category => category.id === archiveCategoryId)?.slug
-        )
-      : undefined,
-    isArchiveCollectionRoot(work)
-      ? getArchiveCollectionAccessCounts(
-          work.id,
-          serverData.toggles.featureFlags.stagingApi,
-          serverData.toggles.modes.cataloguePipeline
-        )
-      : undefined,
-  ]);
+  const isCollectionRoot = isArchiveCollectionRoot(work);
 
-  const guidanceItems = isArchiveCollectionRoot(work)
-    ? await fetchArchiveGuidance(createClient(context))
-    : undefined;
+  const [archiveCategorySlug, archiveAccessCounts, guidanceItems] =
+    await Promise.all([
+      archiveCategoryId && showArchiveBrowsing
+        ? getArchiveCategories().then(
+            categories =>
+              categories.find(category => category.id === archiveCategoryId)
+                ?.slug
+          )
+        : undefined,
+      isCollectionRoot
+        ? getArchiveCollectionAccessCounts(
+            work.id,
+            serverData.toggles.featureFlags.stagingApi,
+            serverData.toggles.modes.cataloguePipeline
+          )
+        : undefined,
+      isCollectionRoot
+        ? fetchArchiveGuidance(createClient(context))
+        : undefined,
+    ]);
 
   return {
     props: serialiseProps<Props>({
