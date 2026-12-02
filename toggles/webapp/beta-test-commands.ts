@@ -5,6 +5,7 @@ import {
   sameValue,
   TestsFile,
 } from './beta-test-definitions';
+import { checkVariantAhead } from './beta-test-flags';
 import {
   applyCommand,
   applyStageCommand,
@@ -54,6 +55,9 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   if (input.command === 'start') {
     const started = entries.find(e => e.id === input.id) as StoreEntry;
     if (updated !== file) checkGaLength(started, prodStoreValue(file));
+    // Also on a repeat run, in case the public value moved before the start
+    // reached the store
+    checkVariantAhead(started, toggles);
   }
   checkStoreValue(entries);
 
@@ -96,6 +100,9 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
 
   const store = await deps.openStore('stage');
   const { entries: current, etag } = await store.read();
+  if (input.command === 'start' && !current.some(e => e.id === test.id)) {
+    checkVariantAhead(test, (await deps.getToggles()).toggles);
+  }
   const entries = withStageCanary(applyStageCommand(current, test, input));
   checkStoreValue(entries);
 

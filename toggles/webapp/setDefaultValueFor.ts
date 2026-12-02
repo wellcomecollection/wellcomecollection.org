@@ -2,21 +2,31 @@ import { S3Client } from '@aws-sdk/client-s3';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
+import { checkPublicValue } from './beta-test-flags';
 import { dateActivatedFor } from './lifecycleDates';
-import { getTogglesObject, putTogglesObject } from './s3-utils';
+import {
+  getTestsObject,
+  getTogglesObjectWithEtag,
+  putTogglesObject,
+} from './s3-utils';
 
 const argv = yargs(hideBin(process.argv)).parseSync();
 
 export async function setDefaultValueFor(client: S3Client): Promise<void> {
-  const remoteToggles = await getTogglesObject(client);
+  const { toggles: remoteToggles, etag: togglesEtag } =
+    await getTogglesObjectWithEtag(client);
+  const { file: betaTests } = await getTestsObject(client);
 
-  // A/B tests are randomly assigned to users, so they have no default to set -
-  // only feature flags and phased flags (below) have one that's settable here.
+  // Beta tests have no public value to set. Only feature flags and phased
+  // flags (below) have one, checked against the running tests that vary them.
   const featureFlags = remoteToggles.featureFlags.map(toggle => {
     const arg = argv[toggle.id];
     if (arg && (arg === 'true' || arg === 'false')) {
       const defaultValue = arg === 'true';
       const isExperimental = toggle.type === 'experimental';
+      checkPublicValue(betaTests, toggle.id, arg).forEach(note =>
+        console.info(note)
+      );
       return {
         ...toggle,
         defaultValue,
@@ -47,6 +57,10 @@ export async function setDefaultValueFor(client: S3Client): Promise<void> {
     }
 
     const isExperimental = flag.type === 'experimental';
+    // Throws, so nothing is written, if a running test's variant would fall behind
+    checkPublicValue(betaTests, flag.id, defaultPhase, flag.phases).forEach(
+      note => console.info(note)
+    );
     return {
       ...flag,
       defaultPhase,
@@ -61,9 +75,11 @@ export async function setDefaultValueFor(client: S3Client): Promise<void> {
     modes: remoteToggles.modes ?? [],
   };
 
+  // Fails if a test command or deploy has changed toggles.json since it was read
   const { $metadata: putObjectResponseMetadata } = await putTogglesObject(
     client,
-    toggles
+    toggles,
+    togglesEtag
   );
 
   if (putObjectResponseMetadata.httpStatusCode === 200) {

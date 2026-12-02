@@ -160,6 +160,30 @@ describe('runCommand on prod with another command at the same time', () => {
       )
     ).rejects.toThrow('changed since it was read');
   });
+
+  it('checks the variant again when a start is repeated', async () => {
+    const file = readyFile();
+    Object.assign(file.tests[0], { flag: 'somePhases', value: 'phase2' });
+    const { state, deps } = fakeDeps(file);
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    // The public phase reached the variant before the start was repeated
+    state.toggles.phasedFlags = [
+      {
+        id: 'somePhases',
+        title: 'Some phases',
+        description: '',
+        type: 'experimental',
+        phases: [
+          { id: 'phase1', label: 'Phase 1', description: '' },
+          { id: 'phase2', label: 'Phase 2', description: '' },
+        ],
+        defaultPhase: 'phase2',
+      },
+    ];
+    await expect(
+      runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW)
+    ).rejects.toThrow(/no newer/);
+  });
 });
 
 describe('runCommand on stage', () => {
@@ -215,6 +239,30 @@ describe('describeTests', () => {
         '  stage: v1, 5% enrolled, 50% of them in the variant',
       'In a store but not in tests.json: stray',
     ]);
+  });
+});
+
+describe('runCommand checks the variant', () => {
+  it('refuses to start a test whose phase is already public', async () => {
+    const file = readyFile();
+    Object.assign(file.tests[0], { flag: 'somePhases', value: 'phase1' });
+    const { state, deps } = fakeDeps(file);
+    state.toggles.phasedFlags = [
+      {
+        id: 'somePhases',
+        title: 'Some phases',
+        description: '',
+        type: 'experimental',
+        phases: [{ id: 'phase1', label: 'Phase 1', description: '' }],
+        defaultPhase: 'phase1',
+      },
+    ];
+    for (const env of ['prod', 'stage'] as const) {
+      await expect(
+        runCommand(deps, env, { command: 'start', id: 'testOne' }, NOW)
+      ).rejects.toThrow(/no newer/);
+    }
+    expect(state.writes).toEqual([]);
   });
 });
 
