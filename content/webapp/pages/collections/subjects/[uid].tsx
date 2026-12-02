@@ -145,10 +145,6 @@ export const getServerSideProps: ServerSidePropsOrAppError<
     ) as RawThemeCardsListSlice | undefined;
     /** */
 
-    /** Archives
-     * TODO
-     */
-
     /**
      * Images and Works
      * */

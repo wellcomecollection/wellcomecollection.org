@@ -90,12 +90,9 @@ export const clickImageSearchResultItem = async (
   await slowExpect(page.getByLabel('View expanded image')).toBeVisible();
 };
 
-// TODO
-// This could probably be better - We should have a different way of spotting if a filter is applied
-// Especially for mobile where they are hidden in the modal.
-// This isn't solid for multiple reasons such as the fact that "books" could be found multiple times without being the one you want.
-//
-// As we are considering a redesign of filters, this should be considered as part of it
+// This isn't a solid way of spotting if a filter is applied, especially on mobile
+// where they are hidden in the modal. For example, "books" could be found
+// multiple times without being the one you want.
 export const testIfFilterIsApplied = async (label: string, page: Page) => {
   await slowExpect(
     page.getByRole('status').filter({ hasText: 'filtered with' })

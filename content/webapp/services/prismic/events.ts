@@ -181,7 +181,6 @@ type Range = {
   end: Date;
 };
 
-// TODO: maybe use a Map?
 function getRanges({ start, end }: RangeProps, acc: Range[] = []): Range[] {
   if (isSameDayOrBefore(start, end)) {
     const newStart = addDays(start, 1);

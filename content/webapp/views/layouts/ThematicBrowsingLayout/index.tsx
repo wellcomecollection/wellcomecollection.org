@@ -40,7 +40,7 @@ type ThematicBrowsingLayoutProps = PropsWithChildren<{
   jsonLd: JsonLdObj;
   subPageUid?: string;
   extraBreadcrumbs?: { url: string; text: string }[];
-  apiToolbarLinks?: ApiToolbarLink[]; // TODO add links when we have them
+  apiToolbarLinks?: ApiToolbarLink[];
 }>;
 
 const ThematicBrowsingLayout: FunctionComponent<

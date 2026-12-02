@@ -10,8 +10,8 @@ resource "aws_iam_role_policy" "cloudwatch_logs" {
   policy = data.aws_iam_policy_document.cloudwatch_logs.json
 }
 
-# TODO: Scope this more tightly
-# https://github.com/wellcomecollection/wellcomecollection.org/issues/10266
+# TODO: Scope this more tightly, by moving to terraform-aws-lambda
+# https://github.com/wellcomecollection/wellcomecollection.org/issues/13992
 data "aws_iam_policy_document" "cloudwatch_logs" {
   statement {
     actions = [
