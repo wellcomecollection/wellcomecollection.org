@@ -15,7 +15,7 @@ import { getCreds } from '@weco/toggles/utils/aws';
 
 import { TogglesResp } from '.';
 import { TestsFile } from './beta-test-definitions';
-import { bucket, key, region, TESTS_OBJECT_KEY } from './config';
+import { bucket, region, TESTS_OBJECT_KEY, TOGGLES_OBJECT_KEY } from './config';
 
 // see: https://github.com/aws/aws-sdk-js-v3/issues/1877
 async function streamToString(stream: Readable): Promise<string> {
@@ -30,7 +30,7 @@ async function streamToString(stream: Readable): Promise<string> {
 export async function getTogglesObject(client: S3Client): Promise<TogglesResp> {
   const getObjectCommand = new GetObjectCommand({
     Bucket: bucket,
-    Key: key,
+    Key: TOGGLES_OBJECT_KEY,
   });
 
   const { Body: body } = await client.send(getObjectCommand);
@@ -47,7 +47,7 @@ export async function getTogglesObjectWithEtag(
   client: S3Client
 ): Promise<{ toggles: TogglesResp; etag: string | undefined }> {
   const { Body: body, ETag: etag } = await client.send(
-    new GetObjectCommand({ Bucket: bucket, Key: key })
+    new GetObjectCommand({ Bucket: bucket, Key: TOGGLES_OBJECT_KEY })
   );
   return { toggles: JSON.parse(await streamToString(body as Readable)), etag };
 }
@@ -99,7 +99,7 @@ export async function invalidateTestsObject(): Promise<void> {
 
 /** Clears toggles.json, for a repeat run whose write was already made. */
 export async function invalidateTogglesObject(): Promise<void> {
-  await invalidateReporting(key);
+  await invalidateReporting(TOGGLES_OBJECT_KEY);
 }
 
 async function invalidateReporting(objectKey: string): Promise<void> {
@@ -134,7 +134,7 @@ export async function putTogglesObject(
 ): Promise<PutObjectCommandOutput> {
   const putObjectCommand = new PutObjectCommand({
     Bucket: bucket,
-    Key: `${key}`,
+    Key: TOGGLES_OBJECT_KEY,
     Body: JSON.stringify(obj),
     ACL: 'public-read',
     ContentType: 'application/json',
@@ -143,7 +143,7 @@ export async function putTogglesObject(
 
   const response = await s3Client.send(putObjectCommand);
 
-  await invalidate(key);
+  await invalidate(TOGGLES_OBJECT_KEY);
 
   return response;
 }
