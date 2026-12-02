@@ -29,8 +29,10 @@ export type CommandDeps = {
   // Reports a failure rather than throwing
   invalidateTests: () => Promise<void>;
   getToggles: () => Promise<{ toggles: TogglesResp; etag: string | undefined }>;
-  // Fails if toggles.json has changed since it was read
+  // Fails if toggles.json has changed since it was read, and invalidates it
   putToggles: (toggles: TogglesResp, etag: string | undefined) => Promise<void>;
+  // Reports a failure rather than throwing
+  invalidateToggles: () => Promise<void>;
   openStore: (env: Environment) => Promise<Store>;
   log: (message: string) => void;
 };
@@ -42,12 +44,13 @@ export type CommandDeps = {
  * failure repairs the writes that didn't happen.
  */
 async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
-  const { file, etag } = await deps.getTests();
+  // tests.json last: if another command writes after this one has read it,
+  // that command's toggles.json and store writes come later still, so the
+  // writes below fail instead of putting back an older state
   const { toggles, etag: togglesEtag } = await deps.getToggles();
-  // Read with tests.json, so if another command writes the store after this
-  // snapshot, the write below fails instead of putting back an older value
   const store = await deps.openStore('prod');
   const stored = await store.read();
+  const { file, etag } = await deps.getTests();
   const updated = applyCommand(file, input, now);
   const entries = prodStoreValue(updated);
 
@@ -72,6 +75,9 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   if (!sameValue(toggles.tests, listed)) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
+  } else {
+    // A repeat run retries an invalidation that failed after the write
+    await deps.invalidateToggles();
   }
 
   if (!sameValue(stored.entries, entries)) {

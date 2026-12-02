@@ -14,6 +14,7 @@ import {
   getTestsObject,
   getTogglesObjectWithEtag,
   invalidateTestsObject,
+  invalidateTogglesObject,
   putTestsObject,
   putTogglesObject,
 } from '@weco/toggles/s3-utils';
@@ -101,6 +102,7 @@ async function run() {
       putToggles: async (toggles, etag) => {
         await putTogglesObject(s3, toggles, etag);
       },
+      invalidateToggles: invalidateTogglesObject,
       openStore: storeEnv => openStore(storeEnv, credentials),
       log: message => console.info(message),
     },
