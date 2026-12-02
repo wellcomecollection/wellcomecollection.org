@@ -123,9 +123,21 @@ describe('withDefinitions', () => {
     );
   });
 
-  it('refuses to edit a finished test’s definition', () => {
+  it('lets a finished test’s title, description and links be corrected', () => {
+    const corrected = definition({
+      title: 'Revised',
+      documentationLink: 'https://example.com/results',
+    });
+    const [test] = withDefinitions(finished(), [corrected], NOW).tests;
+    expect(test).toEqual({ ...finished().tests[0], ...corrected });
+  });
+
+  it.each([
+    { split: 20 },
+    { hypothesis: 'h', primaryMetric: 'm', successCriteria: 'c' },
+  ])('refuses to change a finished test’s %o', overrides => {
     expect(() =>
-      withDefinitions(finished(), [definition({ title: 'Revised' })], NOW)
+      withDefinitions(finished(), [definition(overrides)], NOW)
     ).toThrow(/new id/);
   });
 });

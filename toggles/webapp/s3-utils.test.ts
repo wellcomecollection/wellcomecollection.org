@@ -8,11 +8,12 @@ import {
 import { Readable } from 'stream';
 
 import {
-  getTestsObject,
-  getTogglesObjectWithEtag,
+  getTests,
+  getToggles,
   invalidateTestsObject,
   putTestsObject,
   putTogglesObject,
+  writeTogglesObject,
 } from './s3-utils';
 
 jest.mock('@weco/toggles/utils/aws', () => ({
@@ -37,13 +38,13 @@ const clientSending = (respond: (command: unknown) => unknown) => {
 
 beforeEach(() => invalidations.mockClear());
 
-describe('getTestsObject', () => {
+describe('getTests', () => {
   it('returns tests.json with its ETag', async () => {
     const { client, send } = clientSending(() => ({
       Body: body({ tests: [] }),
       ETag: '"1"',
     }));
-    expect(await getTestsObject(client)).toEqual({
+    expect(await getTests(client)).toEqual({
       file: { tests: [] },
       etag: '"1"',
     });
@@ -55,7 +56,7 @@ describe('getTestsObject', () => {
     const { client } = clientSending(() => {
       throw new NoSuchKey({ message: 'missing', $metadata: {} });
     });
-    expect(await getTestsObject(client)).toEqual({
+    expect(await getTests(client)).toEqual({
       file: { tests: [] },
       etag: undefined,
     });
@@ -65,7 +66,7 @@ describe('getTestsObject', () => {
     const { client } = clientSending(() => {
       throw new Error('AccessDenied');
     });
-    await expect(getTestsObject(client)).rejects.toThrow('AccessDenied');
+    await expect(getTests(client)).rejects.toThrow('AccessDenied');
   });
 });
 
@@ -118,11 +119,23 @@ describe('toggles.json', () => {
         ? { Body: body(toggles), ETag: '"t"' }
         : { $metadata: { httpStatusCode: 200 } }
     );
-    const read = await getTogglesObjectWithEtag(client);
+    const read = await getToggles(client);
     expect(read).toEqual({ toggles, etag: '"t"' });
     jest.spyOn(console, 'info').mockImplementation(() => {});
     await putTogglesObject(client, toggles, read.etag);
     const [command] = send.mock.calls[1] as [PutObjectCommand];
     expect(command.input.IfMatch).toBe('"t"');
+  });
+
+  it('can be written without invalidating, so the caller invalidates as its own step', async () => {
+    const { client } = clientSending(() => ({
+      $metadata: { httpStatusCode: 200 },
+    }));
+    await writeTogglesObject(client, {
+      featureFlags: [],
+      tests: [],
+      modes: [],
+    });
+    expect(invalidations).not.toHaveBeenCalled();
   });
 });
