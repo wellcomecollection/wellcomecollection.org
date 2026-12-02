@@ -271,25 +271,6 @@ export const teamFetchLinks: FetchLinks<RawTeamsDocument> = [
   'teams.phone',
 ];
 
-export type WithExhibitionParents = {
-  parents: prismic.GroupField<{
-    order: prismic.NumberField;
-    parent: prismic.ContentRelationshipField<
-      'exhibitions',
-      string,
-      // We know this is an ExhibitionsDocument, but the type checker gets
-      // unhappy about the circular reference:
-      //
-      //    'event' is referenced directly or indirectly in its own type annotation.
-      //
-      // TODO: Find a better way to do this which doesn't upset the type checker.
-      /* eslint-disable @typescript-eslint/no-explicit-any */
-      InferDataInterface<any>
-      /* eslint-enable @typescript-eslint/no-explicit-any */
-    >;
-  }>;
-};
-
 export const seriesFetchLinks: FetchLinks<RawSeriesDocument> = [
   'series.title',
   'series.promo',

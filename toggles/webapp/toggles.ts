@@ -175,6 +175,14 @@ const toggleConfig = {
         'Shows image search results in a masonry grid, with titles under the images. Only applies when the image sidebar preview is on.',
       type: 'experimental',
     },
+    {
+      id: 'brandIcons',
+      title: 'Brand icons',
+      initialValue: false,
+      description:
+        'Swaps our icons for their matches from the shared Wellcome icon set (@wellcometrust/wellcome-icons).',
+      type: 'experimental',
+    },
   ] as const,
   // Phased flags: like a feature flag, but with an ordered set of phases
   // instead of on/off. Selecting a phase always includes every phase before it.

@@ -1,13 +1,26 @@
 import { NextPage } from 'next';
 
+import {
+  ARCHIVES_GUIDE_UID,
+  prismicPageIds,
+} from '@weco/common/data/hardcoded-ids';
 import { getServerData } from '@weco/common/server-data';
 import { appError } from '@weco/common/services/app';
 import { serialiseProps } from '@weco/common/utils/json';
+import { isNotUndefined } from '@weco/common/utils/type-guards';
 import {
   ServerSideProps,
   ServerSidePropsOrAppError,
 } from '@weco/common/views/pages/_app';
 import { getArchiveCategories } from '@weco/content/server-data/archiveCategories';
+import {
+  createClient,
+  GetServerSidePropsPrismicClient,
+} from '@weco/content/services/prismic/fetch';
+import { fetchGuide } from '@weco/content/services/prismic/fetch/guides';
+import { fetchPage } from '@weco/content/services/prismic/fetch/pages';
+import { transformGuide } from '@weco/content/services/prismic/transformers/guides';
+import { transformPage } from '@weco/content/services/prismic/transformers/pages';
 import { apiErrorMessage } from '@weco/content/services/wellcome/api-error-message';
 import { looksLikeCanonicalId } from '@weco/content/services/wellcome/catalogue';
 import {
@@ -26,6 +39,35 @@ const Page: NextPage<WorkPageProps> = props => {
 };
 
 type Props = ServerSideProps<WorkPageProps>;
+
+/**
+ * Fetches the guide and page shown under "Using our archives" on archive
+ * collection pages. Either one can be missing, or fail to fetch, without
+ * breaking the works page: it's just left out.
+ */
+const fetchArchiveGuidance = async (
+  client: GetServerSidePropsPrismicClient
+): Promise<NonNullable<WorkPageProps['guidanceItems']>> => {
+  const [guideDocument, pageDocument] = await Promise.all([
+    fetchGuide(client, ARCHIVES_GUIDE_UID).catch(() => {
+      console.warn('Failed to fetch archives guidance guide from Prismic');
+      return undefined;
+    }),
+    fetchPage(client, prismicPageIds.register).catch(() => {
+      console.warn('Failed to fetch library membership page from Prismic');
+      return undefined;
+    }),
+  ]);
+
+  // The body is dropped: only the promo is shown, and the guide's body is a
+  // full article
+  return [
+    guideDocument && transformGuide(guideDocument),
+    pageDocument && transformPage(pageDocument),
+  ]
+    .filter(isNotUndefined)
+    .map(item => ({ ...item, untransformedBody: [] }));
+};
 
 export const getServerSideProps: ServerSidePropsOrAppError<
   Props
@@ -90,11 +132,16 @@ export const getServerSideProps: ServerSidePropsOrAppError<
       : undefined,
   ]);
 
+  const guidanceItems = isArchiveCollectionRoot(work)
+    ? await fetchArchiveGuidance(createClient(context))
+    : undefined;
+
   return {
     props: serialiseProps<Props>({
       work,
       archiveCategorySlug,
       archiveAccessCounts,
+      guidanceItems,
       apiUrl: url,
       serverData,
     }),

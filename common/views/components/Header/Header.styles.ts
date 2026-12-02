@@ -179,9 +179,8 @@ export const HeaderList = styled.ul`
 export const HeaderItem = styled.li`
   border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
 
-  /* TODO: the vw units below are tightly coupled to the
-   number of nav items and number of characters in them.
-   This is a stop-gap ahead of nav design rework. */
+  /* The vw units below are tightly coupled to the
+   number of nav items and number of characters in them. */
 
   ${props => `
   ${props.theme.media('headerMedium')`

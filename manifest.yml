@@ -1,5 +1,4 @@
-# Backplane (backplane/v1) description of this repository's software, gathered
-# into https://github.com/wellcomecollection/catalog.
+# Backplane (backplane/v1) description of this repository's software.
 apiVersion: backplane/v1
 kind: System
 metadata:

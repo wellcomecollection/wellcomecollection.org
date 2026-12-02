@@ -48,8 +48,9 @@ export function convertItemToCardProps(
     | ExhibitionGuideBasic
     | VisualStoryBasic
 ): Card {
-  const format =
-    'format' in item
+  // A book's format is a free-text field shown in its metadata, not a Format
+  const format: Format | undefined =
+    'format' in item && item.type !== 'books'
       ? item.format
       : item.type === 'series'
         ? // `id` needs to be something here, but as we're not
@@ -74,7 +75,7 @@ export function convertItemToCardProps(
 
   return {
     type: 'card',
-    format: format as never, // TODO: This is now warning for use of any, need to specify type correctly
+    format,
     title: item.title,
     order: 'order' in item ? item.order : undefined,
     description: (item.promo && item.promo.caption) ?? undefined,
