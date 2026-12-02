@@ -13,7 +13,6 @@ async function getIIIFManifest(
       // We have to add this condition because of a known issue with BD works and Archivematica
       // We don't want the error to be sent if it's part of the known issue.
       // https://github.com/wellcomecollection/wellcomecollection.org/issues/10907
-      // TODO: Check in once in a while to see if it's been fixed. There is not ticket to link to currently for that piece of work.
 
       // This workType ID identifies Born Digital works ("Archives - Digital")
       // https://github.com/wellcomecollection/catalogue-pipeline/issues/2659
@@ -47,8 +46,7 @@ export async function fetchIIIFPresentationManifest({
   location: string;
   workTypeId?: string;
 }): Promise<Manifest | undefined> {
-  // TODO once we're using v3 everywhere,
-  // we'll want the catalogue API to return v3, then we can stop doing the following
+  // The Catalogue API still returns v2 manifest URLs, but we use v3
   const v3Location = location.replace('/v2/', '/v3/');
 
   const iiifManifest = await getIIIFManifest(v3Location, workTypeId);

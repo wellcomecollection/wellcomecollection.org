@@ -53,16 +53,11 @@ const ExpandableList: FunctionComponent<Props> = ({
   return listItems.length > 0 ? (
     <div data-component="expandable-list">
       <PlainList>
-        {firstListItems.map(
-          (
-            item,
-            index // TODO way of getting better key?
-          ) => (
-            <li className={typography('body', 'md', 'regular')} key={index}>
-              {item}
-            </li>
-          )
-        )}
+        {firstListItems.map((item, index) => (
+          <li className={typography('body', 'md', 'regular')} key={index}>
+            {item}
+          </li>
+        ))}
         {isShowingRemainingListItems && (
           <>
             {remainingListItems.map((item, index) => (

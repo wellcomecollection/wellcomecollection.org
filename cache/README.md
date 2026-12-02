@@ -12,6 +12,40 @@ We use CloudFront for the cache of wellcomecollection.org.
 
 Two CloudFront Functions assign visitors to beta tests before the cache lookup ([RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests)). The request function reads the running tests from a KeyValueStore and writes each visitor's cohort onto the request as `toggle_ID` cookies. The response function stores the visitor's `beta_bucket` and `beta_tests` cookies. Only visitors who have accepted analytics cookies are assigned. Kiosks are never assigned, and staff can leave every test with the `betaTestsExempt` toggle.
 
+How the functions handle a visitor's request. The commands that change the running tests are in the [toggles README](../toggles/README.md#4-beta-tests).
+
+```mermaid
+sequenceDiagram
+    participant V as Visitor's browser
+    participant RQ as Request function
+    participant KVS as KeyValueStore
+    participant C as CloudFront cache
+    participant W as Webapp
+    participant RS as Response function
+    V->>RQ: Request with CookieControl, beta_bucket, beta_tests, toggle_*
+    Note over RQ: /_next/data requests are matched by the page path inside the URL
+    RQ->>KVS: Read the tests key
+    KVS-->>RQ: Running tests
+    alt Kiosk, or the store can't be read
+        Note over RQ: Passed on unchanged
+    else No tests, betaTestsExempt, or no analytics consent
+        Note over RQ: Not assigned, but a staff preview still gets its flag's value
+        RQ->>RQ: x-wc-beta-tests: clear
+    else Consenting visitor
+        RQ->>RQ: Keep each beta_tests entry, or assign by hashing the test id with beta_bucket
+        RQ->>RQ: On covered pages, set toggle_ID and the variant's flag cookie
+        Note over RQ: A personal toggle_ID of true or false is a preview, kept and not recorded
+        RQ->>RQ: x-wc-beta-tests: set, bucket, entries
+    end
+    RQ->>C: Request, with toggle_* in the cache key
+    opt Cache miss
+        C->>W: Request
+        W-->>C: Page for that cohort
+    end
+    C->>RS: Response
+    RS-->>V: Set or expire beta_bucket and beta_tests, after the cache
+```
+
 The functions are TypeScript in [`edge_lambdas/cloudfront_functions`](./edge_lambdas/cloudfront_functions), compiled to the JavaScript the CloudFront runtime supports. Their tests are in [`edge_lambdas/src/beta_tests.test.ts`](./edge_lambdas/src/beta_tests.test.ts) and run against the compiled output with the Lambda tests.
 
 Terraform ([`beta_tests.tf`](./beta_tests.tf)) creates the functions and their stores and attaches them, and ignores their code. On main, CI compiles the functions and uploads them to S3. The deployment pipeline then deploys them to stage and then prod. For each function it uploads the code, runs it against the events in [`test-events`](./edge_lambdas/cloudfront_functions/test-events) and publishes it only if they all pass. On stage it then waits for the new version to be live and checks that a consenting visitor is assigned to the canary test in the stage store.

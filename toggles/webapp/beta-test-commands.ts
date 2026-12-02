@@ -1,22 +1,26 @@
 import type { TogglesResp } from '.';
 import {
+  listedTests,
+  PublishedBetaTest,
+  sameValue,
+  TestsFile,
+} from './beta-test-definitions';
+import { checkVariantAhead } from './beta-test-flags';
+import {
   applyCommand,
   applyStageCommand,
-  checkGaLength,
-  checkStoreValue,
-  checkVariantAhead,
   CommandInput,
   DAY_MS,
   dueDate,
-  listedTests,
-  prodStoreValue,
-  PublishedBetaTest,
   reachedPlanAt,
-  sameValue,
+} from './beta-test-state';
+import {
+  checkGaLength,
+  checkStoreValue,
+  prodStoreValue,
   StoreEntry,
-  TestsFile,
   withStageCanary,
-} from './beta-tests';
+} from './beta-test-store';
 import type { Environment, Store } from './kvs';
 import type { TestsObject } from './s3-utils';
 

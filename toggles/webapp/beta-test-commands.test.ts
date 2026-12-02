@@ -1,9 +1,9 @@
 import type { TogglesResp } from '.';
 import { CommandDeps, describeTests, runCommand } from './beta-test-commands';
-import { STAGE_CANARY, StoreEntry, TestsFile } from './beta-tests';
+import { TestsFile } from './beta-test-definitions';
+import { NOW } from './beta-test-fixtures';
+import { STAGE_CANARY, StoreEntry } from './beta-test-store';
 import type { Environment } from './kvs';
-
-const NOW = '2026-01-02T00:00:00.000Z';
 
 const readyFile = (): TestsFile => ({
   tests: [

@@ -560,7 +560,9 @@ export function transformCanvas(canvas: Canvas): TransformedCanvas {
   const label = getCanvasLabel(canvas);
   const textServiceId = getCanvasTextServiceId(canvas);
   const thumbnailImage = getThumbnailImage(canvas);
-  const { id, type, width, height } = canvas; // TODO if/when we use IIIFItem to render images, we should get width/height from each painting
+  // TODO: size images from their painting rather than the canvas
+  // https://github.com/wellcomecollection/wellcomecollection.org/issues/13996
+  const { id, type, width, height } = canvas;
 
   // Resources associated with a Canvas by an Annotation that has the motivation value painting
   // must be presented to the user as the representation of the Canvas.

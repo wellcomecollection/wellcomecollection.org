@@ -101,19 +101,19 @@ const designSystemColors = flattenColors(coreColorSource) as Record<
 // An alias wins where both use the same name: `black` is `neutral.70`, the
 // text colour, not the design system's black.
 //
-// Some rows are flagged because the design system has no purple, turquoise or
+// Some rows have a note because the design system has no purple, turquoise or
 // salmon, so the nearest match is a poor visual fit. Adjust deliberately if
 // design wants something else.
 const colorAliases = {
   white: 'white',
   black: 'neutral.70',
-  yellow: 'yellow.30', // FIXME: such yellow
+  yellow: 'yellow.30',
   lightYellow: 'yellow.20',
 
-  'accent.purple': 'neutral.50', // FIXME: no purple in core scales; nearest is a grey
-  'accent.lightPurple': 'ui.grey.40', // FIXME: no purple in core scales; nearest is a grey
-  'accent.turquoise': 'blue.50', // FIXME: no turquoise in core scales; nearest is a blue
-  'accent.lightTurquoise': 'blue.20', // FIXME: no turquoise in core scales; nearest is a blue
+  'accent.purple': 'neutral.50', // no purple in core scales; nearest is a grey
+  'accent.lightPurple': 'ui.grey.40', // no purple in core scales; nearest is a grey
+  'accent.turquoise': 'blue.50', // no turquoise in core scales; nearest is a blue
+  'accent.lightTurquoise': 'blue.20', // no turquoise in core scales; nearest is a blue
   'accent.blue': 'indigo.60',
   'accent.lightBlue': 'blue.30',
   'accent.green': 'teal.40',
@@ -133,7 +133,7 @@ const colorAliases = {
   'warmNeutral.400': 'neutral.20',
 
   'validation.red': 'ui.red.40',
-  'validation.green': 'teal.50', // FIXME: nearest is a teal, not a green
+  'validation.green': 'teal.50', // nearest is a teal, not a green
 
   'focus.yellow': 'yellow.30',
 } as const satisfies Record<string, DesignSystemColor>;
@@ -199,7 +199,7 @@ export const sizes = {
   sm: designSystemTheme.breakpoints.sm, // 48rem = 768px
   md: designSystemTheme.breakpoints.md, // 64rem = 1024px
   lg: designSystemTheme.breakpoints.lg, // 90rem = 1440px
-  // TODO: try to get rid of these one-offs
+  // One-offs for the site header, not in the design system
   headerMedium: '51.5625rem', // 825px
   headerLarge: '65rem', // 1040px
 };
@@ -207,7 +207,7 @@ export const sizes = {
 const gutter = {
   small: designSystemTheme.grid.gutter.default, // 12px
   medium: designSystemTheme.grid.gutter.sm, // 24px
-  large: '2.5rem', // 40px FIXME: this value isn't in the WDS repo but is in Figma
+  large: '2.5rem', // 40px, in Figma but not in the WDS repo
   xlarge: designSystemTheme.grid.gutter.lg, // 48px
 };
 
@@ -224,8 +224,6 @@ const dangerButtonColors: ButtonColors = {
 };
 
 // Button color naming convention: [border][Background][Text]
-// TODO: Work out and document which variants we want to use when/where/why
-// (and possibly improve naming at that point)
 // The names use the old palette's: charcoal is neutral.700, pumice is
 // warmNeutral.400 or neutral.400
 const charcoalWhiteCharcoal: ButtonColors = {
@@ -424,9 +422,8 @@ const designSystemStaticSpacing: Record<SpacingUnit, string> = {
 };
 
 // Map our breakpoint names to design system breakpoint keys
-// TODO: remove this mapping, but only after the keys in the design system have been
-// updated. They are currently 'default', 'sm', 'md', but they will soon change
-// to e.g. 'xs', 'sm', 'md', 'lg', 'xl'
+// The design system's keys are currently 'default', 'sm', 'md'. If they change
+// to e.g. 'xs', 'sm', 'md', 'lg', 'xl', this mapping can go
 const BREAKPOINT_TO_DS_MAP: Record<
   'zero' | 'sm' | 'md',
   'default' | 'sm' | 'md'
