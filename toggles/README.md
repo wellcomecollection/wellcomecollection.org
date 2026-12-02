@@ -111,12 +111,12 @@ sequenceDiagram
     D->>TJ: Publish the new test as ready (If-Match)
     D->>TG: List it as ready (If-Match)
     D->>D: yarn startTest --id=newTags --env=prod
-    D->>TJ: Read, with ETag
     D->>TG: Read, with ETag
     D->>KVS: Read tests key, with ETag
-    Note over D,KVS: Each write fails if someone wrote since the read. A repeat run only redoes the writes that didn't happen.
+    D->>TJ: Read, with ETag
+    Note over D,KVS: Each write fails if someone wrote since the read. tests.json is read last, so a run that finds its change already recorded can't write an older state back. A repeat run only redoes the writes that didn't happen.
     D->>TJ: Record the change (If-Match), then invalidate
-    D->>TG: Update the unfinished tests (If-Match)
+    D->>TG: Update the unfinished tests (If-Match), then invalidate
     D->>KVS: Write the running tests (If-Match)
     Note over KVS,RQ: About a minute to reach every edge
     RQ->>KVS: Next request reads the new tests
