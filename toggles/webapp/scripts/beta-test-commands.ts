@@ -16,7 +16,7 @@ import {
   invalidateTestsObject,
   invalidateTogglesObject,
   putTestsObject,
-  putTogglesObject,
+  writeTogglesObject,
 } from '@weco/toggles/s3-utils';
 import { getCreds } from '@weco/toggles/utils/aws';
 
@@ -100,7 +100,7 @@ async function run() {
       invalidateTests: invalidateTestsObject,
       getToggles: () => getTogglesObjectWithEtag(s3),
       putToggles: async (toggles, etag) => {
-        await putTogglesObject(s3, toggles, etag);
+        await writeTogglesObject(s3, toggles, etag);
       },
       invalidateToggles: invalidateTogglesObject,
       openStore: storeEnv => openStore(storeEnv, credentials),

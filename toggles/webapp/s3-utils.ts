@@ -97,7 +97,7 @@ export async function invalidateTestsObject(): Promise<void> {
   await invalidateReporting(TESTS_OBJECT_KEY);
 }
 
-/** Clears toggles.json, for a repeat run whose write was already made. */
+/** Clears toggles.json, reporting a failure as invalidateTestsObject does. */
 export async function invalidateTogglesObject(): Promise<void> {
   await invalidateReporting(key);
 }
@@ -132,18 +132,25 @@ export async function putTogglesObject(
   obj: TogglesResp,
   etag?: string
 ): Promise<PutObjectCommandOutput> {
-  const putObjectCommand = new PutObjectCommand({
-    Bucket: bucket,
-    Key: TOGGLES_OBJECT_KEY,
-    Body: JSON.stringify(obj),
-    ACL: 'public-read',
-    ContentType: 'application/json',
-    ...(etag && { IfMatch: etag }),
-  });
-
-  const response = await s3Client.send(putObjectCommand);
-
+  const response = await writeTogglesObject(s3Client, obj, etag);
   await invalidate(TOGGLES_OBJECT_KEY);
-
   return response;
+}
+
+/** As putTogglesObject, but leaves the invalidation to its own step. */
+export async function writeTogglesObject(
+  s3Client: S3Client,
+  obj: TogglesResp,
+  etag?: string
+): Promise<PutObjectCommandOutput> {
+  return s3Client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: TOGGLES_OBJECT_KEY,
+      Body: JSON.stringify(obj),
+      ACL: 'public-read',
+      ContentType: 'application/json',
+      ...(etag && { IfMatch: etag }),
+    })
+  );
 }
