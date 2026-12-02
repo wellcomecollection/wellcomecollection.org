@@ -9,7 +9,10 @@ import {
 import { Container } from '@weco/common/views/components/styled/Container';
 import Space from '@weco/common/views/components/styled/Space';
 import { Work as WorkType } from '@weco/content/services/wellcome/catalogue/types';
-import { ArchiveCollectionAccessCounts } from '@weco/content/services/wellcome/catalogue/works';
+import {
+  ArchiveCategoryWorkCard,
+  ArchiveCollectionAccessCounts,
+} from '@weco/content/services/wellcome/catalogue/works';
 import SearchResults from '@weco/content/views/components/SearchResults';
 import Tabs from '@weco/content/views/components/Tabs';
 import type { Props as WorkPageProps } from '@weco/content/views/pages/works/work';
@@ -17,6 +20,7 @@ import type { Props as WorkPageProps } from '@weco/content/views/pages/works/wor
 import ArchiveCollectionAbout from './ArchiveCollection.About';
 import ArchiveCollectionContents from './ArchiveCollection.Contents';
 import ArchiveCollectionHero from './ArchiveCollection.Hero';
+import ArchiveCollectionRelatedArchives from './ArchiveCollection.RelatedArchives';
 
 const GuidanceSection = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
@@ -29,11 +33,13 @@ const ArchiveCollectionLayout = ({
   archiveCategorySlug,
   accessCounts,
   guidanceItems,
+  relatedArchives,
 }: {
   work: WorkType;
   archiveCategorySlug?: string;
   accessCounts?: ArchiveCollectionAccessCounts;
   guidanceItems?: WorkPageProps['guidanceItems'];
+  relatedArchives: ArchiveCategoryWorkCard[];
 }) => {
   const { isEnhanced } = useAppContext();
   const [selectedTab, setSelectedTab] = useState('about');
@@ -47,6 +53,9 @@ const ArchiveCollectionLayout = ({
       id: 'contents',
       text: 'Collection contents',
     },
+    ...(relatedArchives.length > 0
+      ? [{ id: 'related', text: 'Related archives' }]
+      : []),
   ];
 
   const tabPanels: Record<string, ReactNode> = {
@@ -61,6 +70,9 @@ const ArchiveCollectionLayout = ({
         work={work}
         isActive={selectedTab === 'contents'}
       />
+    ),
+    related: (
+      <ArchiveCollectionRelatedArchives relatedArchives={relatedArchives} />
     ),
   };
 
