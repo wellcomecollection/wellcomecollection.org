@@ -61,7 +61,6 @@ export const BurgerTrigger = styled.a<{ $burgerMenuisActive: boolean }>`
   height: 0.9rem;
   display: block;
 
-  /* TODO: replace with svg-sprite icon */
   span {
     position: absolute;
     top: 0;
