@@ -39,6 +39,7 @@ function fakeDeps(file: TestsFile) {
     writes: [] as string[],
     etags: [] as string[],
     invalidations: 0,
+    togglesInvalidations: 0,
     storeVersions: { prod: 0, stage: 0 } as Record<Environment, number>,
     failStoreWrite: false,
   };
@@ -56,6 +57,9 @@ function fakeDeps(file: TestsFile) {
       state.etags.push(`toggles ${etag}`);
       state.toggles = toggles;
       state.writes.push('toggles.json');
+    },
+    invalidateToggles: async () => {
+      state.togglesInvalidations += 1;
     },
     openStore: async env => ({
       read: async () => ({
@@ -103,6 +107,14 @@ describe('runCommand on prod', () => {
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
     expect(state.invalidations).toBe(2);
+  });
+
+  it('invalidates toggles.json again on a repeat run that skips its write', async () => {
+    const { state, deps } = fakeDeps(readyFile());
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    expect(state.togglesInvalidations).toBe(0);
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    expect(state.togglesInvalidations).toBe(1);
   });
 
   it('repairs a failed store write when run again', async () => {
@@ -183,6 +195,27 @@ describe('runCommand on prod with another command at the same time', () => {
     await expect(
       runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW)
     ).rejects.toThrow(/no newer/);
+  });
+
+  it("doesn't bring back a test another command finished after this one read tests.json", async () => {
+    const { state, deps } = fakeDeps(readyFile());
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    const finish = { ...deps };
+    // A repeat start reads tests.json, then a finish runs to the end
+    deps.getTests = async () => {
+      const stale = await finish.getTests();
+      await runCommand(
+        finish,
+        'prod',
+        { command: 'finish', id: 'testOne', decision: 'drop' },
+        NOW
+      );
+      return stale;
+    };
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    expect(state.tests.file.tests[0].state).toBe('finished');
+    expect(state.toggles.tests).toEqual([]);
+    expect(state.stores.prod).toEqual([]);
   });
 });
 
