@@ -22,9 +22,12 @@ const mockTestOne = {
   paths: ['/works'],
 };
 const mockTests: unknown[] = [mockTestOne];
+// A getter, as jest hoists this above mockTests
 jest.mock('./tests', () => ({
   __esModule: true,
-  default: mockTests,
+  get default() {
+    return mockTests;
+  },
 }));
 const s3 = jest.requireMock('./s3-utils');
 
