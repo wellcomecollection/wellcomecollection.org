@@ -58,6 +58,21 @@
     "@smithy/types" "^4.20.0"
     tslib "^2.6.2"
 
+"@aws-sdk/client-cloudfront-keyvaluestore@3.1179.0":
+  version "3.1179.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-cloudfront-keyvaluestore/-/client-cloudfront-keyvaluestore-3.1179.0.tgz#eb8715087b6c4880c368ecef59431596b5e61089"
+  integrity sha512-QI6XbudZTcI8PNS+J+/j3pr4Bv5A08fvDFrAQgKF79+r6Cl1wLkiEcwc+/rzOuvFuTf7K0zUaK0s/IK+9/5A6g==
+  dependencies:
+    "@aws-sdk/core" "^3.981.2"
+    "@aws-sdk/credential-provider-node" "^3.972.99"
+    "@aws-sdk/signature-v4-multi-region" "^3.996.52"
+    "@aws-sdk/types" "^3.975.1"
+    "@smithy/core" "^3.41.1"
+    "@smithy/fetch-http-handler" "^5.8.1"
+    "@smithy/node-http-handler" "^4.14.2"
+    "@smithy/types" "^4.20.0"
+    tslib "^2.6.2"
+
 "@aws-sdk/client-cloudfront@^3.1179.0":
   version "3.1179.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-cloudfront/-/client-cloudfront-3.1179.0.tgz#f1f983071eb46bd648a07d40530174680e667832"
@@ -349,6 +364,14 @@
     "@aws-sdk/types" "^3.975.1"
     "@smithy/signature-v4" "^5.7.5"
     "@smithy/types" "^4.20.0"
+    tslib "^2.6.2"
+
+"@aws-sdk/signature-v4a@^3.1138.0":
+  version "3.1138.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/signature-v4a/-/signature-v4a-3.1138.0.tgz#09caccfa75cce44f71bed49f5f309ddc5acffafd"
+  integrity sha512-HMLRQOzl4KNOmP9vSZbY3AeKhhl4yG8ZSzVe4RuCsNfmcHZVB+BvuQ7dxvQByXr+caLzpfqGWkxMDNmdIfEb2Q==
+  dependencies:
+    "@smithy/signature-v4a" "^3.6.2"
     tslib "^2.6.2"
 
 "@aws-sdk/token-providers@3.1177.0":
@@ -3224,13 +3247,23 @@
     "@smithy/types" "^4.20.0"
     tslib "^2.6.2"
 
-"@smithy/signature-v4@^5.7.5":
+"@smithy/signature-v4@^5.7.2", "@smithy/signature-v4@^5.7.5":
   version "5.7.5"
   resolved "https://registry.yarnpkg.com/@smithy/signature-v4/-/signature-v4-5.7.5.tgz#7a1ee76600f4767a5da80775dfa7d797cb37f0e0"
   integrity sha512-WPjdr5oWOk1LArpI4pavu+fSo+/evi0Re1olxGvqwuZopd4gYR1UGCi+Soyn/IjmafqbWs+ZC+3AKxJS3ZpwUg==
   dependencies:
     "@smithy/core" "^3.38.0"
     "@smithy/types" "^4.19.0"
+    tslib "^2.6.2"
+
+"@smithy/signature-v4a@^3.6.2":
+  version "3.6.2"
+  resolved "https://registry.yarnpkg.com/@smithy/signature-v4a/-/signature-v4a-3.6.2.tgz#e953e2f88d9f5dd5375cdfda07d58703394597e5"
+  integrity sha512-M5CXsK13/spy3QNudWMdcccGZFU4AKV4/7ixZ4heoowpSgJwOWcfvrHPFTekxaOmrpFA4is/of6B1OPdPz/9Yg==
+  dependencies:
+    "@smithy/core" "^3.33.2"
+    "@smithy/signature-v4" "^5.7.2"
+    "@smithy/types" "^4.17.2"
     tslib "^2.6.2"
 
 "@smithy/types@^4.17.2", "@smithy/types@^4.19.0", "@smithy/types@^4.20.0":
