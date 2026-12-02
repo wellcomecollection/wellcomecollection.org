@@ -267,7 +267,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -283,7 +283,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -299,7 +299,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -314,7 +314,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -599,7 +599,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -805,7 +805,9 @@ describe('parseTogglePresets', () => {
 describe('validTogglePresets', () => {
   const togglesResp: TogglesResp = {
     featureFlags: [stagingApiFlag],
-    tests: [{ id: 'someTest', title: 'Some test', range: [0, 100] }],
+    tests: [
+      { id: 'someTest', title: 'Some test', paths: ['/'], state: 'ready' },
+    ],
     modes: [
       {
         id: 'kioskMode',

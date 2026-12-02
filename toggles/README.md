@@ -73,16 +73,57 @@ To add a new mode:
 - Add a new entry to the `modes` array with its `options`.
 - Log in to AWS and run `yarn deploy`. This will make it available on the [toggles dashboard](https://dash.wellcomecollection.org/toggles/).
 
-### 4. A/B tests
+### 4. Beta tests
 
-This is to serve different content to different cohorts of people randomly based on a toggle.
-A/B tests don't have a `defaultValue` — values are randomly assigned to users.
+A beta test shows a feature to a fixed share of visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Visitors are assigned before the cache by the CloudFront Functions in [`cache/`](../cache#beta-test-functions), which read the running tests from a KeyValueStore. The webapp reads the visitor's cohort from the test's `toggle_{id}` cookie, as `true` for the variant and `false` for the control.
 
-The implementation for A/B testing is contained within the [cache directory of this repo](../cache).
-You can read more about it there.
+To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is enrolled, but you can preview either version with its cookie. Its `paths` each cover that page and the pages under it, so `/works` covers every work, and `/` covers only the home page. Its `enrolment` is the percentage of consenting visitors in the test and its `split` the percentage of those who get the variant. Both are fixed while it runs. If its variant is a value of a feature flag or a phase of a phased flag, set `flag` and `value`, and visitors in the variant get that value. The test's own cookie only sets the flag once the test is running, so preview a ready test's variant with the flag's own cookie, such as `toggle_imageSidebarPhases=phase3`. `startTest` refuses if that value is already public, and `setDefaultValueFor` refuses to make a phase beyond a running test's variant public, so finish the test first.
 
-We replicate the tests in [the Lambda@Edge](../cache/edge_lambdas/src/toggler.ts) here to allow
-people to explicitly set which cohort they would like to be in.
+The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
+
+Start and finish a test from `toggles/webapp`. Each command takes `--env=stage` or `--env=prod` and takes effect in about a minute, with no deploy.
+
+```
+yarn startTest --id=newTags --env=prod [--ramp=5]
+yarn rampTest --id=newTags --env=prod
+yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Variant slows the works page"
+yarn finishTest --id=newTags --env=prod --decision=ship|drop|revise
+yarn showTests [--all]
+```
+
+- `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
+- `changeTest` is for exceptions, and needs a reason.
+- `finishTest` stops assigning visitors, so everyone gets the control. Finishing with `drop` is also how to roll a broken variant back in a hurry.
+- `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
+
+On prod, each command records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test, then updates the list of unfinished tests in `toggles.json`, then writes the store. If a write fails, run the same command again. Stage keeps no record. Its store holds only a canary test, which changes no page, until a test is started there with `--env=stage`, and `finishTest --env=stage` clears it again.
+
+What deploying and starting a test do on prod. How the functions then assign visitors is in the [cache README](../cache/README.md#beta-test-functions).
+
+```mermaid
+sequenceDiagram
+    actor D as Developer
+    participant TJ as tests.json
+    participant TG as toggles.json
+    participant KVS as Prod KeyValueStore
+    participant RQ as Request function
+    D->>D: yarn deploy
+    D->>TJ: Publish the new test as ready (If-Match)
+    D->>TG: List it as ready (If-Match)
+    D->>D: yarn startTest --id=newTags --env=prod
+    D->>TJ: Read, with ETag
+    D->>TG: Read, with ETag
+    D->>KVS: Read tests key, with ETag
+    Note over D,KVS: Each write fails if someone wrote since the read. A repeat run only redoes the writes that didn't happen.
+    D->>TJ: Record the change (If-Match), then invalidate
+    D->>TG: Update the unfinished tests (If-Match)
+    D->>KVS: Write the running tests (If-Match)
+    Note over KVS,RQ: About a minute to reach every edge
+    RQ->>KVS: Next request reads the new tests
+    Note over D,KVS: On stage, only the stage store is written, and it keeps the canary
+```
+
+`yarn deploy` refuses to run if the definition of a ready or running test has been deleted, if a running test's percentages, paths or flag have changed, or if a finished test's definition has been edited. A finished test stays finished, so test a revised feature as a new test with a new id. Its definition can stay in `tests.ts` until the code that reads it is removed.
 
 ## Overriding toggles for yourself
 
@@ -92,7 +133,7 @@ Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` coo
 | ----------- | ---------------------------------------------- | --------------------------- |
 | Phased flag | A phase id, or `off` once a phase is public    | The public phase            |
 | Mode        | An option id                                   | Inactive                    |
-| A/B test    | `true` (test group) or `false` (control group) | Randomly assigned           |
+| Beta test   | `true` (variant) or `false` (control)          | Assigned by the test        |
 
 Feature flags depend on their type and on whether they're public (`defaultValue: true`). What you see for each cookie value:
 
