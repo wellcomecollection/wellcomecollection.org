@@ -75,9 +75,20 @@ To add a new mode:
 
 ### 4. Beta tests
 
-A beta test shows a feature to a fixed share of visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Visitors are assigned before the cache by the CloudFront Functions in [`cache/`](../cache#beta-test-functions), which read the running tests from a KeyValueStore. The webapp reads the visitor's cohort from the test's `toggle_{id}` cookie, as `true` for the variant and `false` for the control.
+A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. The webapp finds out a visitor's group from the test's `toggle_{id}` cookie, which is `true` for the variant and `false` for the control.
 
-To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is enrolled, but you can preview either version with its cookie. Its `paths` each cover that page and the pages under it, so `/works` covers every work, and `/` covers only the home page. Its `enrolment` is the percentage of consenting visitors in the test and its `split` the percentage of those who get the variant. Both are fixed while it runs. If its variant is a value of a feature flag or a phase of a phased flag, set `flag` and `value`, and visitors in the variant get that value. The test's own cookie only sets the flag once the test is running, so preview a ready test's variant with the flag's own cookie, such as `toggle_imageSidebarPhases=phase3`. `startTest` refuses if that value is already public, and `setDefaultValueFor` refuses to make a phase beyond a running test's variant public, so finish the test first.
+To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is in it yet, but you can preview it. Each entry has:
+
+- `paths`: the pages it applies to, and the pages under them. `/works` covers every work page. `/` covers only the home page.
+- `enrolment`: the percentage of visitors who have accepted analytics cookies who are in the test.
+- `split`: the percentage of those visitors who get the new version (the variant). The rest get the current version (the control).
+- `flag` and `value`, if the new version is a feature flag turned on or a phase of a phased flag. Visitors in the variant then get that value.
+
+`enrolment` and `split` can't be edited in `tests.ts` while the test runs.
+
+To preview a ready test, set its own cookie, `toggle_ID=true` for the variant or `false` for the control. That only affects code that reads the test directly. A test with a `flag` only sets the flag once the test is running, so before then, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
+
+Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 
@@ -93,10 +104,18 @@ yarn showTests [--all]
 
 - `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
 - `changeTest` is for exceptions, and needs a reason.
-- `finishTest` stops assigning visitors, so everyone gets the control. Finishing with `drop` is also how to roll a broken variant back in a hurry.
+- `finishTest` stops the test, so nobody is assigned any more and everyone gets what is public. `--decision` records what you decided: `ship` (release it), `drop` (don't release it) or `revise` (try a changed version as a new test). Finishing with `drop` is also the quick way to roll back a broken variant.
 - `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
 
-On prod, each command records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test, then updates the list of unfinished tests in `toggles.json`, then writes the store. If a write fails, run the same command again. Stage keeps no record. Its store holds only a canary test, which changes no page, until a test is started there with `--env=stage`, and `finishTest --env=stage` clears it again.
+On prod, each command makes three changes, in this order:
+
+1. Records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test.
+2. Updates the list of unfinished tests in `toggles.json`.
+3. Writes the running tests to the store.
+
+If one fails, run the same command again. It only redoes the steps that didn't happen.
+
+Stage keeps no record, and only its store changes. The stage store holds a canary, a test that changes nothing on any page, so a check on stage can confirm that visitors are being assigned. It also holds any test you start there with `--env=stage`, and `finishTest --env=stage` clears that test again.
 
 What deploying and starting a test do on prod. How the functions then assign visitors is in the [cache README](../cache/README.md#beta-test-functions).
 
