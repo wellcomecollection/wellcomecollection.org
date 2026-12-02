@@ -77,6 +77,15 @@ To add a new mode:
 
 A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. The webapp finds out a visitor's group from the test's `toggle_{id}` cookie, which is `true` for the variant and `false` for the control.
 
+Some words used below:
+
+- Variant: the new version a test shows.
+- Control: the current version, shown to the rest of a test's visitors for comparison.
+- Ramp: starting a test at a lower enrolment, then raising it to the planned one.
+- Canary: a test on stage that changes nothing, so a check can confirm visitors are being assigned.
+- ETag: S3's version tag for a file. A write that sends it (If-Match) fails if someone else has written since it was read.
+- Invalidate: tell CloudFront to drop its cached copy of a file, so visitors get the new one.
+
 To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is in it yet, but you can preview it. Each entry has:
 
 - `paths`: the pages it applies to, and the pages under them. `/works` covers every work page. `/` covers only the home page.
@@ -142,7 +151,7 @@ sequenceDiagram
     Note over D,KVS: On stage, only the stage store is written, and it keeps the canary
 ```
 
-`yarn deploy` refuses to run if the definition of a ready or running test has been deleted, if a running test's percentages, paths or flag have changed, or if a finished test's definition has been edited. A finished test stays finished, so test a revised feature as a new test with a new id. Its definition can stay in `tests.ts` until the code that reads it is removed.
+`yarn deploy` refuses to run if the definition of a ready or running test has been deleted, if a running test's percentages, paths, flag or value have changed, or if a finished test's definition has changed beyond its title, description and links. A finished test stays finished, so test a revised feature as a new test with a new id. Its definition can stay in `tests.ts` until the code that reads it is removed.
 
 ## Overriding toggles for yourself
 
