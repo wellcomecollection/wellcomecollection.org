@@ -27,15 +27,15 @@ sequenceDiagram
     RQ->>KVS: Read the tests key
     KVS-->>RQ: Running tests
     alt Kiosk, or the store can't be read
-        Note over RQ: Passed on unchanged
+        Note over RQ: Request goes on unchanged
     else No tests, betaTestsExempt, or no analytics consent
         Note over RQ: Not assigned, but a staff preview still gets its flag's value
-        RQ->>RQ: x-wc-beta-tests: clear
+        RQ->>RQ: Header x-wc-beta-tests: clear (tells the response function to delete the cookies)
     else Consenting visitor
-        RQ->>RQ: Keep each beta_tests entry, or assign by hashing the test id with beta_bucket
+        RQ->>RQ: Keep each beta_tests entry, or assign a new one from the test id and beta_bucket
         RQ->>RQ: On covered pages, set toggle_ID and the variant's flag cookie
         Note over RQ: A personal toggle_ID of true or false is a preview, kept and not recorded
-        RQ->>RQ: x-wc-beta-tests: set, bucket, entries
+        RQ->>RQ: Header x-wc-beta-tests: set, bucket, entries (tells the response function what to store)
     end
     RQ->>C: Request, with toggle_* in the cache key
     opt Cache miss
@@ -43,7 +43,7 @@ sequenceDiagram
         W-->>C: Page for that cohort
     end
     C->>RS: Response
-    RS-->>V: Set or expire beta_bucket and beta_tests, after the cache
+    RS-->>V: Set or delete beta_bucket and beta_tests. This runs after the cache, so the cache never stores them
 ```
 
 The functions are TypeScript in [`edge_lambdas/cloudfront_functions`](./edge_lambdas/cloudfront_functions), compiled to the JavaScript the CloudFront runtime supports. Their tests are in [`edge_lambdas/src/beta_tests.test.ts`](./edge_lambdas/src/beta_tests.test.ts) and run against the compiled output with the Lambda tests.
@@ -107,7 +107,7 @@ end
 
 `toggler` runs @ the `origin-request` and `origin-response` of [the lambda@edgfe lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/lambda-edge.html).
 
-The toggler has no tests, and is being replaced by the [beta test functions](#beta-test-functions). New tests are beta tests, defined and started as the [toggles README](../toggles/README.md#4-beta-tests) describes.
+No beta tests run through the toggler now, and it's being replaced by the [beta test functions](#beta-test-functions). New tests are beta tests, defined and started as the [toggles README](../toggles/README.md#4-beta-tests) describes.
 
 ## WAF IP Set Updaters
 
