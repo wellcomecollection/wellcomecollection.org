@@ -30,7 +30,7 @@ export type CommandDeps = {
   // Reports a failure rather than throwing
   invalidateTests: () => Promise<void>;
   getToggles: () => Promise<{ toggles: TogglesResp; etag: string | undefined }>;
-  // Fails if toggles.json has changed since it was read, and invalidates it
+  // Fails if toggles.json has changed since it was read
   putToggles: (toggles: TogglesResp, etag: string | undefined) => Promise<void>;
   // Reports a failure rather than throwing
   invalidateToggles: () => Promise<void>;
@@ -79,10 +79,9 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   if (!sameValue(toggles.tests, listed)) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
-  } else {
-    // A repeat run retries an invalidation that failed after the write
-    await deps.invalidateToggles();
   }
+  // Every run, so a repeat run retries an invalidation that failed
+  await deps.invalidateToggles();
 
   if (!sameValue(stored.entries, entries)) {
     await store.write(entries, stored.etag);

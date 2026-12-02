@@ -109,12 +109,11 @@ describe('runCommand on prod', () => {
     expect(state.invalidations).toBe(2);
   });
 
-  it('invalidates toggles.json again on a repeat run that skips its write', async () => {
+  it('invalidates toggles.json on every run, so a repeat retries one that failed', async () => {
     const { state, deps } = fakeDeps(readyFile());
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
-    expect(state.togglesInvalidations).toBe(0);
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
-    expect(state.togglesInvalidations).toBe(1);
+    expect(state.togglesInvalidations).toBe(2);
   });
 
   it('repairs a failed store write when run again', async () => {
