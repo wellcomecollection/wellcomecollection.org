@@ -12,6 +12,7 @@ import styled from 'styled-components';
 
 import { cross, minus, plus, rotateRight } from '@weco/common/icons';
 import { DigitalLocation } from '@weco/common/model/catalogue';
+import { useFeatureFlags } from '@weco/common/server-data/Context';
 import { OptionalToUndefined } from '@weco/common/utils/utility-types';
 import Control from '@weco/common/views/components/Control';
 import Space from '@weco/common/views/components/styled/Space';
@@ -61,6 +62,7 @@ const ZoomedImage: FunctionComponent<ZoomedImageProps> = ({
   iiifImageLocation,
 }) => {
   const { mainImageService, setShowZoomed } = useItemViewerContext();
+  const { brandIcons: showBrandIcons } = useFeatureFlags();
   const zoomInfoUrl = iiifImageLocation
     ? iiifImageLocation.url
     : convertRequestUriToInfoUri(mainImageService['@id']);
@@ -232,6 +234,7 @@ const ZoomedImage: FunctionComponent<ZoomedImageProps> = ({
               colorScheme="black-on-white"
               text="Rotate"
               icon={rotateRight}
+              iconRotate={showBrandIcons ? 90 : undefined}
               clickHandler={() => {
                 handleRotate(osdViewerInstance);
               }}

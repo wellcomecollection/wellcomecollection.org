@@ -8,8 +8,6 @@ import { brandIcons } from './Icon.brandIcons';
 const intentionallyUnmapped: Record<string, string> = {
   clock: 'waiting to be added to the shared icon set',
   check: 'waiting to be added to the shared icon set',
-  rotateRight:
-    'no clockwise rotate icon in the shared set yet (Action/Update turns the other way)',
   indicator: 'only rendered with brandIcons off (CheckboxRadio has its own)',
 };
 
