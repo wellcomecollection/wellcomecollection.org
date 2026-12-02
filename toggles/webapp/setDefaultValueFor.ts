@@ -4,18 +4,14 @@ import { hideBin } from 'yargs/helpers';
 
 import { checkPublicValue } from './beta-test-flags';
 import { dateActivatedFor } from './lifecycleDates';
-import {
-  getTestsObject,
-  getTogglesObjectWithEtag,
-  putTogglesObject,
-} from './s3-utils';
+import { getTests, getToggles, putTogglesObject } from './s3-utils';
 
 const argv = yargs(hideBin(process.argv)).parseSync();
 
 export async function setDefaultValueFor(client: S3Client): Promise<void> {
   const { toggles: remoteToggles, etag: togglesEtag } =
-    await getTogglesObjectWithEtag(client);
-  const { file: betaTests } = await getTestsObject(client);
+    await getToggles(client);
+  const { file: betaTests } = await getTests(client);
 
   // Beta tests have no public value to set. Only feature flags and phased
   // flags (below) have one, checked against the running tests that vary them.

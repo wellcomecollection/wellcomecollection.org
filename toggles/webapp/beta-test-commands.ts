@@ -30,7 +30,7 @@ export type CommandDeps = {
   // Reports a failure rather than throwing
   invalidateTests: () => Promise<void>;
   getToggles: () => Promise<{ toggles: TogglesResp; etag: string | undefined }>;
-  // Fails if toggles.json has changed since it was read, and invalidates it
+  // Fails if toggles.json has changed since it was read
   putToggles: (toggles: TogglesResp, etag: string | undefined) => Promise<void>;
   // Reports a failure rather than throwing
   invalidateToggles: () => Promise<void>;
@@ -58,8 +58,8 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   if (input.command === 'start') {
     const started = entries.find(e => e.id === input.id) as StoreEntry;
     if (updated !== file) checkGaLength(started, prodStoreValue(file));
-    // Also on a repeat run, in case the public value moved before the start
-    // reached the store
+    // Not only on the first start: if a start was recorded but the store write
+    // failed, the flag may have gone public since, so a repeat run checks again
     checkVariantAhead(started, toggles);
   }
   checkStoreValue(entries);
@@ -79,10 +79,9 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   if (!sameValue(toggles.tests, listed)) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
-  } else {
-    // A repeat run retries an invalidation that failed after the write
-    await deps.invalidateToggles();
   }
+  // Every run, so a repeat run retries an invalidation that failed
+  await deps.invalidateToggles();
 
   if (!sameValue(stored.entries, entries)) {
     await store.write(entries, stored.etag);
@@ -106,7 +105,10 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
 
   const store = await deps.openStore('stage');
   const { entries: current, etag } = await store.read();
-  if (input.command === 'start' && !current.some(e => e.id === test.id)) {
+  const isStart = input.command === 'start';
+  const isInStageStore = current.some(e => e.id === test.id);
+  // A repeat start leaves the store as it is, so only a new start needs the check
+  if (isStart && !isInStageStore) {
     checkVariantAhead(test, (await deps.getToggles()).toggles);
   }
   const entries = withStageCanary(applyStageCommand(current, test, input));

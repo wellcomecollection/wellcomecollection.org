@@ -5,12 +5,8 @@ import type { BetaTestDefinition } from './tests';
 export const STAGE_CANARY_ID = 'betaTestsCanary';
 
 export type BetaTestState = 'ready' | 'running' | 'finished';
-export type BetaTestDecision = 'ship' | 'drop' | 'revise';
-export const DECISIONS: readonly BetaTestDecision[] = [
-  'ship',
-  'drop',
-  'revise',
-];
+export const DECISIONS = ['ship', 'drop', 'revise'] as const;
+export type BetaTestDecision = (typeof DECISIONS)[number];
 
 export type Percentages = { version: number; enrolment: number; split: number };
 
@@ -55,6 +51,14 @@ const FIXED_WHILE_RUNNING = [
   'flag',
   'value',
 ] as const;
+// What can still be corrected once a test has finished. The rest, including
+// its goal, stays as it was when the result was read.
+const EDITABLE_ONCE_FINISHED = [
+  'title',
+  'description',
+  'documentationLink',
+  'dashboardLink',
+];
 
 type FlagsInfo = {
   featureFlags: readonly { id: string }[];
@@ -135,6 +139,13 @@ export const sameValue = (a: unknown, b: unknown) =>
 const sameDefinition = (a: object, b: object) =>
   sameValue(Object.entries(a).sort(), Object.entries(b).sort());
 
+const withoutEditable = (definition: object) =>
+  Object.fromEntries(
+    Object.entries(definition).filter(
+      ([field]) => !EDITABLE_ONCE_FINISHED.includes(field)
+    )
+  );
+
 /**
  * Throws if a finished test's id is used by a flag or mode, which would share
  * its toggle_ cookie.
@@ -156,8 +167,9 @@ export function checkFinishedIdsFree(
 /**
  * The tests.json `yarn deploy` publishes: new definitions are added as ready,
  * and the others take their definition from tests.ts. Throws if a ready or
- * running test has been deleted, a finished test's id is reused, or a running
- * test's percentages, paths or flag have changed.
+ * running test has been deleted, a running test's percentages, paths, flag or
+ * value have changed, or a finished test's definition has changed beyond its
+ * title, description and links.
  */
 export function withDefinitions(
   file: TestsFile,
@@ -177,7 +189,7 @@ export function withDefinitions(
 
   const updated = file.tests.map(published => {
     const definition = definitions.find(d => d.id === published.id);
-    if (!definition || published.state === 'finished') return published;
+    if (!definition) return published;
 
     if (published.state === 'running') {
       const changed = FIXED_WHILE_RUNNING.filter(
@@ -190,24 +202,24 @@ export function withDefinitions(
       }
     }
 
-    const { state, running, decision, history } = published;
+    const { state, running, decision, history, ...publishedDefinition } =
+      published;
+
+    // An edited goal or setup would read as a new test under the old id
+    if (
+      state === 'finished' &&
+      !sameDefinition(
+        withoutEditable(definition),
+        withoutEditable(publishedDefinition)
+      )
+    ) {
+      problems.push(
+        `${published.id} has finished, so only its ${EDITABLE_ONCE_FINISHED.join(', ')} can change. Give a revised test a new id.`
+      );
+    }
+
     return { ...definition, state, running, decision, history };
   });
-
-  // A finished test's definition can wait to be deleted, but not be edited,
-  // as that would read as a new test under the old id
-  for (const definition of definitions) {
-    const published = file.tests.find(t => t.id === definition.id);
-    if (published?.state === 'finished') {
-      const { state, running, decision, history, ...publishedDefinition } =
-        published;
-      if (!sameDefinition(definition, publishedDefinition)) {
-        problems.push(
-          `${definition.id} has finished, so its definition can't change. Delete it from tests.ts, or give a revised test a new id.`
-        );
-      }
-    }
-  }
 
   if (problems.length > 0) throw new Error(problems.join('\n'));
 
@@ -225,11 +237,6 @@ export function withDefinitions(
 }
 
 export const listedTests = (file: TestsFile): ListedBetaTest[] =>
-  file.tests
-    .filter(t => t.state !== 'finished')
-    .map(({ id, title, paths, state }) => ({
-      id,
-      title,
-      paths: [...paths],
-      state: state as ListedBetaTest['state'],
-    }));
+  file.tests.flatMap(({ id, title, paths, state }) =>
+    state === 'finished' ? [] : [{ id, title, paths: [...paths], state }]
+  );

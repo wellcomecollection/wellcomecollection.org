@@ -11,12 +11,12 @@ import { CommandInput } from '@weco/toggles/beta-test-state';
 import { region } from '@weco/toggles/config';
 import { Environment, ENVIRONMENTS, openStore } from '@weco/toggles/kvs';
 import {
-  getTestsObject,
-  getTogglesObjectWithEtag,
+  getTests,
+  getToggles,
   invalidateTestsObject,
   invalidateTogglesObject,
   putTestsObject,
-  putTogglesObject,
+  writeTogglesObject,
 } from '@weco/toggles/s3-utils';
 import { getCreds } from '@weco/toggles/utils/aws';
 
@@ -41,7 +41,7 @@ async function run() {
 
   if (command === 'show') {
     const [{ file }, prod, stage] = await Promise.all([
-      getTestsObject(s3),
+      getTests(s3),
       openStore('prod', credentials)
         .then(store => store.read())
         .then(value => value.entries),
@@ -95,12 +95,12 @@ async function run() {
 
   await runCommand(
     {
-      getTests: () => getTestsObject(s3),
+      getTests: () => getTests(s3),
       putTests: tests => putTestsObject(s3, tests),
       invalidateTests: invalidateTestsObject,
-      getToggles: () => getTogglesObjectWithEtag(s3),
+      getToggles: () => getToggles(s3),
       putToggles: async (toggles, etag) => {
-        await putTogglesObject(s3, toggles, etag);
+        await writeTogglesObject(s3, toggles, etag);
       },
       invalidateToggles: invalidateTogglesObject,
       openStore: storeEnv => openStore(storeEnv, credentials),
