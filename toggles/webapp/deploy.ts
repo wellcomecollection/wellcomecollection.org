@@ -194,11 +194,16 @@ export async function deploy(client: S3Client): Promise<void> {
     modes: [...localToggles.modes],
   };
 
-  // tests.json first, so toggles.json never lists a test it doesn't record
-  if (JSON.stringify(testsToDeploy) !== JSON.stringify(published.file)) {
+  // tests.json first, so toggles.json never lists a test it doesn't record.
+  // Written when missing too, so the first deploy publishes it with no tests.
+  if (
+    published.etag === undefined ||
+    JSON.stringify(testsToDeploy) !== JSON.stringify(published.file)
+  ) {
     await putTestsObject(client, { file: testsToDeploy, etag: published.etag });
-    await invalidateTestsObject();
   }
+  // Every deploy, so a repeat run retries an invalidation that failed
+  await invalidateTestsObject();
 
   // Fails if a test command has changed toggles.json since it was read
   const { $metadata: putObjectResponseMetadata } = await putTogglesObject(

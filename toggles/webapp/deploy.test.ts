@@ -13,18 +13,21 @@ import {
 } from './toggles';
 
 jest.mock('./s3-utils');
+const mockTestOne = {
+  id: 'testOne',
+  title: 'Test one',
+  description: 'A test',
+  enrolment: 100,
+  split: 50,
+  paths: ['/works'],
+};
+const mockTests: unknown[] = [mockTestOne];
+// A getter, as jest hoists this above mockTests
 jest.mock('./tests', () => ({
   __esModule: true,
-  default: [
-    {
-      id: 'testOne',
-      title: 'Test one',
-      description: 'A test',
-      enrolment: 100,
-      split: 50,
-      paths: ['/works'],
-    },
-  ],
+  get default() {
+    return mockTests;
+  },
 }));
 const s3 = jest.requireMock('./s3-utils');
 
@@ -313,6 +316,7 @@ describe('deploy', () => {
   let writes: string[];
 
   beforeEach(() => {
+    jest.clearAllMocks();
     writes = [];
     jest.spyOn(console, 'info').mockImplementation(() => {});
     s3.getTogglesObjectWithEtag.mockResolvedValue({
@@ -356,13 +360,29 @@ describe('deploy', () => {
     expect(etag).toBe('"t"');
   });
 
-  it('leaves tests.json alone when nothing in it changes', async () => {
+  it('leaves tests.json alone when nothing in it changes, but invalidates it again', async () => {
     await deploy(client);
     const [, deployed] = s3.putTestsObject.mock.calls[0];
     s3.getTestsObject.mockResolvedValue({ file: deployed.file, etag: '"1"' });
     writes = [];
     await deploy(client);
-    expect(writes).toEqual(['toggles.json']);
+    expect(writes).toEqual(['invalidate tests.json', 'toggles.json']);
+  });
+
+  it('publishes tests.json on the first deploy even with no tests', async () => {
+    mockTests.length = 0;
+    try {
+      await deploy(client);
+    } finally {
+      mockTests.push(mockTestOne);
+    }
+    expect(writes).toEqual([
+      'tests.json',
+      'invalidate tests.json',
+      'toggles.json',
+    ]);
+    const [, tests] = s3.putTestsObject.mock.calls[0];
+    expect(tests).toEqual({ file: { tests: [] }, etag: undefined });
   });
 
   it('writes nothing when it refuses to drop a running test', async () => {
