@@ -8,8 +8,8 @@ import {
 import { Readable } from 'stream';
 
 import {
-  getTestsObject,
-  getTogglesObjectWithEtag,
+  getTests,
+  getToggles,
   invalidateTestsObject,
   putTestsObject,
   putTogglesObject,
@@ -38,13 +38,13 @@ const clientSending = (respond: (command: unknown) => unknown) => {
 
 beforeEach(() => invalidations.mockClear());
 
-describe('getTestsObject', () => {
+describe('getTests', () => {
   it('returns tests.json with its ETag', async () => {
     const { client, send } = clientSending(() => ({
       Body: body({ tests: [] }),
       ETag: '"1"',
     }));
-    expect(await getTestsObject(client)).toEqual({
+    expect(await getTests(client)).toEqual({
       file: { tests: [] },
       etag: '"1"',
     });
@@ -56,7 +56,7 @@ describe('getTestsObject', () => {
     const { client } = clientSending(() => {
       throw new NoSuchKey({ message: 'missing', $metadata: {} });
     });
-    expect(await getTestsObject(client)).toEqual({
+    expect(await getTests(client)).toEqual({
       file: { tests: [] },
       etag: undefined,
     });
@@ -66,7 +66,7 @@ describe('getTestsObject', () => {
     const { client } = clientSending(() => {
       throw new Error('AccessDenied');
     });
-    await expect(getTestsObject(client)).rejects.toThrow('AccessDenied');
+    await expect(getTests(client)).rejects.toThrow('AccessDenied');
   });
 });
 
@@ -119,7 +119,7 @@ describe('toggles.json', () => {
         ? { Body: body(toggles), ETag: '"t"' }
         : { $metadata: { httpStatusCode: 200 } }
     );
-    const read = await getTogglesObjectWithEtag(client);
+    const read = await getToggles(client);
     expect(read).toEqual({ toggles, etag: '"t"' });
     jest.spyOn(console, 'info').mockImplementation(() => {});
     await putTogglesObject(client, toggles, read.etag);

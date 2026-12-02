@@ -10,8 +10,8 @@ import {
 } from './beta-test-definitions';
 import { dateActivatedFor, dateCreatedFor } from './lifecycleDates';
 import {
-  getTestsObject,
-  getTogglesObjectWithEtag,
+  getTests,
+  getToggles,
   invalidateTestsObject,
   putTestsObject,
   putTogglesObject,
@@ -161,7 +161,7 @@ export async function deploy(client: S3Client): Promise<void> {
   }
 
   const { toggles: remoteToggles, etag: togglesEtag } =
-    await getTogglesObjectWithEtag(client);
+    await getToggles(client);
   const remoteFeatureFlags = remoteToggles.featureFlags ?? [];
   const remotePhasedFlags = remoteToggles.phasedFlags ?? [];
 
@@ -173,7 +173,7 @@ export async function deploy(client: S3Client): Promise<void> {
   ]);
 
   validateDefinitions(localTests, localToggles);
-  const published = await getTestsObject(client);
+  const published = await getTests(client);
   checkFinishedIdsFree(published.file, [
     ...localToggles.featureFlags.map(f => f.id),
     ...localToggles.phasedFlags.map((f: PhasedFlagDefinition) => f.id),

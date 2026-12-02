@@ -319,11 +319,11 @@ describe('deploy', () => {
     jest.clearAllMocks();
     writes = [];
     jest.spyOn(console, 'info').mockImplementation(() => {});
-    s3.getTogglesObjectWithEtag.mockResolvedValue({
+    s3.getToggles.mockResolvedValue({
       toggles: { featureFlags: [], phasedFlags: [], tests: [], modes: [] },
       etag: '"t"',
     });
-    s3.getTestsObject.mockResolvedValue({
+    s3.getTests.mockResolvedValue({
       file: { tests: [] },
       etag: undefined,
     });
@@ -363,7 +363,7 @@ describe('deploy', () => {
   it('leaves tests.json alone when nothing in it changes, but invalidates it again', async () => {
     await deploy(client);
     const [, deployed] = s3.putTestsObject.mock.calls[0];
-    s3.getTestsObject.mockResolvedValue({ file: deployed.file, etag: '"1"' });
+    s3.getTests.mockResolvedValue({ file: deployed.file, etag: '"1"' });
     writes = [];
     await deploy(client);
     expect(writes).toEqual(['invalidate tests.json', 'toggles.json']);
@@ -386,7 +386,7 @@ describe('deploy', () => {
   });
 
   it('writes nothing when it refuses to drop a running test', async () => {
-    s3.getTestsObject.mockResolvedValue({
+    s3.getTests.mockResolvedValue({
       file: {
         tests: [
           {

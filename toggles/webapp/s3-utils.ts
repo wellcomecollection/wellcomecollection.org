@@ -27,23 +27,8 @@ async function streamToString(stream: Readable): Promise<string> {
   });
 }
 
-export async function getTogglesObject(client: S3Client): Promise<TogglesResp> {
-  const getObjectCommand = new GetObjectCommand({
-    Bucket: bucket,
-    Key: TOGGLES_OBJECT_KEY,
-  });
-
-  const { Body: body } = await client.send(getObjectCommand);
-
-  const toggles: TogglesResp = JSON.parse(
-    await streamToString(body as Readable)
-  );
-
-  return toggles;
-}
-
 /** toggles.json and its ETag, for a write that fails if anyone else has written since. */
-export async function getTogglesObjectWithEtag(
+export async function getToggles(
   client: S3Client
 ): Promise<{ toggles: TogglesResp; etag: string | undefined }> {
   const { Body: body, ETag: etag } = await client.send(
@@ -55,7 +40,7 @@ export async function getTogglesObjectWithEtag(
 export type TestsObject = { file: TestsFile; etag: string | undefined };
 
 /** tests.json and its ETag, or an empty file before the first deploy. */
-export async function getTestsObject(client: S3Client): Promise<TestsObject> {
+export async function getTests(client: S3Client): Promise<TestsObject> {
   try {
     const { Body: body, ETag: etag } = await client.send(
       new GetObjectCommand({ Bucket: bucket, Key: TESTS_OBJECT_KEY })
