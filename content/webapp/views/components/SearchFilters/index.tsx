@@ -6,7 +6,6 @@ import useIsomorphicLayoutEffect from '@weco/common/hooks/useIsomorphicLayoutEff
 import { LinkProps } from '@weco/common/model/link-props';
 import { Filter } from '@weco/content/services/wellcome/common/filters';
 
-import DateRangeFilter from './SearchFilters.DateRangeFilter';
 import SearchFiltersDesktop from './SearchFilters.Desktop';
 import SearchFiltersMobile from './SearchFilters.Mobile';
 
@@ -84,4 +83,4 @@ const SearchFilters: FunctionComponent<Props> = ({
   );
 };
 
-export { SearchFilters as default, DateRangeFilter };
+export default SearchFilters;
