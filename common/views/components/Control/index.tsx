@@ -205,6 +205,7 @@ type CommonProps = {
   isOnDark?: boolean;
   extraClasses?: string;
   icon: IconSvg;
+  iconRotate?: number;
   text: string;
   disabled?: boolean;
   ariaControls?: string;
@@ -225,10 +226,10 @@ interface AnchorProps
   link: LinkProps;
 }
 
-type InnerControlProps = { text: string; icon: IconSvg };
-const InnerControl = ({ text, icon }: InnerControlProps) => (
+type InnerControlProps = { text: string; icon: IconSvg; iconRotate?: number };
+const InnerControl = ({ text, icon, iconRotate }: InnerControlProps) => (
   <ControlInner>
-    <Icon icon={icon} />
+    <Icon icon={icon} rotate={iconRotate} />
     <span className="visually-hidden">{text}</span>
   </ControlInner>
 );
@@ -247,6 +248,7 @@ const BaseControl: ForwardRefRenderFunction<HTMLButtonElement, Props> = (
     isOnDark,
     extraClasses,
     icon,
+    iconRotate,
     text,
     disabled,
     clickHandler,
@@ -293,11 +295,11 @@ const BaseControl: ForwardRefRenderFunction<HTMLButtonElement, Props> = (
           ref={ref}
           {...attrs}
         >
-          <InnerControl text={text} icon={icon} />
+          <InnerControl text={text} icon={icon} iconRotate={iconRotate} />
         </NextLinkWrapper>
       ) : (
         <Wrapper data-component="control" ref={ref} {...attrs}>
-          <InnerControl text={text} icon={icon} />
+          <InnerControl text={text} icon={icon} iconRotate={iconRotate} />
         </Wrapper>
       )}
     </>

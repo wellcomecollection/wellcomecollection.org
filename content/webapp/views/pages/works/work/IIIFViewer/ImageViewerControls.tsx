@@ -2,6 +2,7 @@ import { FunctionComponent } from 'react';
 import styled from 'styled-components';
 
 import { rotateRight, zoomIn } from '@weco/common/icons';
+import { useFeatureFlags } from '@weco/common/server-data/Context';
 import Control from '@weco/common/views/components/Control';
 import Space from '@weco/common/views/components/styled/Space';
 import { useItemViewerContext } from '@weco/content/contexts/ItemViewerContext';
@@ -76,6 +77,7 @@ const ImageViewerControls: FunctionComponent = () => {
     setRotatedImages,
     setShowZoomed,
   } = useItemViewerContext();
+  const { brandIcons: showBrandIcons } = useFeatureFlags();
 
   return (
     <ImageViewerControlsWrapper $showControls={showControls}>
@@ -100,6 +102,7 @@ const ImageViewerControls: FunctionComponent = () => {
           colorScheme="black-on-white"
           text="Rotate"
           icon={rotateRight}
+          iconRotate={showBrandIcons ? 90 : undefined}
           clickHandler={() => {
             setRotatedImages(
               updateRotatedImages({

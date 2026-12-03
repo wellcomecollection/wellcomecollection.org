@@ -3,7 +3,7 @@ import styled, { css } from 'styled-components';
 
 import { download } from '@weco/common/icons';
 import { typography } from '@weco/common/utils/classnames';
-import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
+import { DataGtmProps, dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Icon from '@weco/common/views/components/Icon';
 import Space from '@weco/common/views/components/styled/Space';
 import { ThemeColor } from '@weco/common/views/themes/config';
@@ -18,14 +18,14 @@ const DownloadLinkStyle = styled.a.attrs<{ $isDark?: boolean }>(props => ({
   background: none;
   color: ${props =>
     props.$isDark
-      ? props.theme.color('white')
+      ? props.theme.color('neutral.20')
       : props.theme.color('neutral.70')};
   transition: color ${props => props.theme.transitionProperties};
 
   &:hover {
     color: ${props =>
       props.$isDark
-        ? props.theme.color('white')
+        ? props.theme.color('neutral.20')
         : props.theme.color('neutral.70')};
     text-decoration-color: transparent;
   }
@@ -43,7 +43,7 @@ const Format = styled(Space).attrs<{ $isDark?: boolean }>(props => ({
 }))<{ $isDark?: boolean }>`
   color: ${props =>
     props.$isDark
-      ? props.theme.color('white')
+      ? props.theme.color('neutral.20')
       : props.theme.color('neutral.70')};
 `;
 
@@ -55,7 +55,6 @@ const TextToDisplay = styled.span<{ $isDark?: boolean; $isStyled?: boolean }>`
 
   ${props =>
     props.$isStyled &&
-    !props.$isDark &&
     css`
       a:hover & {
         text-decoration: none;
@@ -104,6 +103,7 @@ type Props = {
   href: string;
   format?: string;
   isDark?: boolean;
+  dataGtmProps?: DataGtmProps;
 } & DisplayText;
 
 const DownloadLink: FunctionComponent<Props> = ({
@@ -113,9 +113,10 @@ const DownloadLink: FunctionComponent<Props> = ({
   format,
   children,
   isDark,
+  dataGtmProps,
 }: Props) => {
   const Wrapper = linkText ? DownloadLinkStyle : DownloadLinkUnStyled;
-  const iconColor: ThemeColor = isDark ? 'yellow' : 'neutral.70';
+  const iconColor: ThemeColor = isDark ? 'neutral.20' : 'neutral.70';
   const readableFormat = format ? getFormatString(format) : undefined;
 
   return (
@@ -128,6 +129,7 @@ const DownloadLink: FunctionComponent<Props> = ({
       data-component="download-link"
       {...dataGtmPropsToAttributes({
         'mime-type': format,
+        ...dataGtmProps,
       })}
     >
       <span
@@ -143,9 +145,10 @@ const DownloadLink: FunctionComponent<Props> = ({
 
         <TextToDisplay $isDark={isDark} $isStyled={!!linkText}>
           {linkText || children}
+          {isDark && readableFormat && ` (${readableFormat})`}
         </TextToDisplay>
 
-        {readableFormat && (
+        {!isDark && readableFormat && (
           <Format as="span" $isDark={isDark}>
             ({readableFormat})
           </Format>

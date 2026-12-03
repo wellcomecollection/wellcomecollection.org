@@ -5,6 +5,8 @@ import styled from 'styled-components';
 import { useAVTracking } from '@weco/content/hooks/useAVTracking';
 import { CustomContentResource } from '@weco/content/types/manifest';
 
+import { getVideoAspectRatio } from './VideoPlayer.helpers';
+
 type Props = {
   video: (
     | (Omit<ContentResource, 'type'> & {
@@ -34,9 +36,7 @@ const VideoPlayer: FunctionComponent<Props> = ({
   showDownloadOptions,
 }: Props) => {
   const { trackPlay, trackEnded, trackTimeUpdate } = useAVTracking('video');
-  const width = 'width' in video ? video.width : undefined;
-  const height = 'height' in video ? video.height : undefined;
-  const aspectRatio = width && height ? `${width} / ${height}` : '16 / 9';
+  const aspectRatio = getVideoAspectRatio(video);
 
   const [posterFailed, setPosterFailed] = useState(!placeholderId);
   useEffect(() => {

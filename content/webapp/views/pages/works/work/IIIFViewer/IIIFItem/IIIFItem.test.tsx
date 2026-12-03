@@ -369,3 +369,77 @@ describe('IIIFItem kiosk mode', () => {
     expect(screen.queryByText(/born digital/i)).not.toBeInTheDocument();
   });
 });
+
+describe('IIIFItem transcripts', () => {
+  const audio = {
+    id: 'https://example.com/audio.mp3',
+    type: 'Sound',
+    format: 'audio/mpeg',
+  } as IIIFItemProps;
+  const video = {
+    id: 'https://example.com/video.mp4',
+    type: 'Video',
+    format: 'video/mp4',
+  } as IIIFItemProps;
+  const canvasWithTranscript = (id?: string) =>
+    createMockCanvas({
+      supplementing: id
+        ? [{ id, type: 'Text', format: 'application/pdf' }]
+        : [],
+    });
+  const transcriptLink = () =>
+    screen.queryByRole('link', { name: 'Download transcript (PDF)' });
+
+  it.each([
+    ['audio', audio],
+    ['video', video],
+  ])(
+    'follows the selected canvas for %s, and goes when it has no transcript',
+    (_, item) => {
+      const { rerender } = renderItem({
+        item,
+        canvas: canvasWithTranscript('https://example.com/a.pdf'),
+      });
+      expect(transcriptLink()).toHaveAttribute(
+        'href',
+        'https://example.com/a.pdf'
+      );
+
+      rerender(
+        <IIIFItem
+          item={item}
+          canvas={canvasWithTranscript('https://example.com/b.pdf')}
+          i={0}
+          exclude={[]}
+        />
+      );
+      expect(transcriptLink()).toHaveAttribute(
+        'href',
+        'https://example.com/b.pdf'
+      );
+
+      rerender(
+        <IIIFItem
+          item={item}
+          canvas={canvasWithTranscript()}
+          i={0}
+          exclude={[]}
+        />
+      );
+      expect(transcriptLink()).not.toBeInTheDocument();
+    }
+  );
+
+  it.each([
+    ['audio', audio],
+    ['video', video],
+  ])('hides the %s transcript link in kiosk mode', (_, item) => {
+    renderItem({
+      item,
+      canvas: canvasWithTranscript('https://example.com/a.pdf'),
+      isKiosk: true,
+    });
+
+    expect(transcriptLink()).not.toBeInTheDocument();
+  });
+});

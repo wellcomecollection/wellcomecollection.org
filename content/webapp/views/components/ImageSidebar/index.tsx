@@ -13,16 +13,22 @@ import { Transition } from 'react-transition-group';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import { arrow, cross, eye } from '@weco/common/icons';
-import { usePhasedFlags } from '@weco/common/server-data/Context';
+import {
+  useFeatureFlags,
+  usePhasedFlags,
+} from '@weco/common/server-data/Context';
+import { convertIiifImageUri } from '@weco/common/utils/convert-image-uri';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Button from '@weco/common/views/components/Buttons';
 import Icon from '@weco/common/views/components/Icon';
 import LL from '@weco/common/views/components/styled/LL';
 import PipeSeparated from '@weco/common/views/components/styled/PipeSeparated';
 import Space from '@weco/common/views/components/styled/Space';
+import { sizes } from '@weco/common/views/themes/config';
 import useImageDetails from '@weco/content/hooks/useImageDetails';
 import { readUrlHash } from '@weco/content/hooks/useUrlHash';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
+import { averageColorBackground } from '@weco/content/utils/convert-colors';
 import { removeDisplayMarkupTags } from '@weco/content/utils/string';
 import IIIFImage from '@weco/content/views/components/IIIFImage';
 import VisuallySimilarImagesFromApi from '@weco/content/views/components/VisuallySimilarImages';
@@ -34,6 +40,9 @@ import ImageSidebarResizeHandle, {
 } from './ImageSidebar.ResizeHandle';
 import {
   CloseButton,
+  GRID_COLUMNS,
+  LargeThumbnailLink,
+  LargeThumbnailPanel,
   LoadingWrapper,
   MetadataWrapper,
   SIDEBAR_COLUMNS,
@@ -43,6 +52,8 @@ import {
   StepBar,
   StepButton,
   StepButtons,
+  THUMBNAIL_ASPECT_RATIO_PROPERTY,
+  THUMBNAIL_MAX_HEIGHT_VH,
   ThumbnailLink,
   ThumbnailPanel,
   Title,
@@ -50,10 +61,24 @@ import {
 import useArrowKeySteps from './useArrowKeySteps';
 import useFocusCloseButtonOnSelect from './useFocusCloseButtonOnSelect';
 
+const THUMBNAIL_WIDTHS = [400, 800, 1200, 1600];
+
 // Lets focus move first, so a screen reader doesn't drop the announcement
 const ANNOUNCEMENT_DELAY_MS = 150;
 
 export type SidebarStatus = 'closed' | 'opening' | 'open' | 'closing';
+
+const thumbnailSizes = (columns: number, aspectRatio: number): string => {
+  const heightCapped = `${THUMBNAIL_MAX_HEIGHT_VH * aspectRatio}vh`;
+  const edge = `(max(0px, (100vw - ${sizes.lg}) / 2) + 5vw)`;
+  const sidebar = `calc(${edge} + ${columns} * (100vw - 2 * ${edge}) / ${GRID_COLUMNS})`;
+
+  return [
+    'auto',
+    `(min-width: ${sizes.sm}) min(${sidebar}, ${heightCapped})`,
+    `min(100vw, ${heightCapped})`,
+  ].join(', ');
+};
 
 /**
  * The element's computed transition duration in milliseconds, which is 0 when
@@ -120,6 +145,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
   const isFullScreen = useIsSidebarFullScreen();
   const isOpen = expandedImage !== undefined;
   const { imageSidebarPhases } = usePhasedFlags();
+  const { masonryImages: showMasonryImages } = useFeatureFlags();
   const showImageSidebarPhase2 = phaseIsAtLeast(imageSidebarPhases, 'phase2');
   const showImageSidebarPhase3 = phaseIsAtLeast(imageSidebarPhases, 'phase3');
   const showImageSidebarPhase4 = phaseIsAtLeast(imageSidebarPhases, 'phase4');
@@ -168,6 +194,9 @@ const ImageSidebar: FunctionComponent<Props> = ({
     displayTitle,
     contributor,
   } = useImageDetails(images, shownImage);
+
+  const aspectRatio = shownImage?.aspectRatio || 1;
+  const thumbnailBackground = averageColorBackground(shownImage?.averageColor);
 
   useEffect(() => {
     if (expandedImage && scrollerRef.current) scrollerRef.current.scrollTop = 0;
@@ -405,29 +434,68 @@ const ImageSidebar: FunctionComponent<Props> = ({
                   </LoadingWrapper>
                 ) : (
                   <>
-                    {iiifImageLocation && expandedImageLink && (
-                      <ThumbnailPanel>
-                        <ThumbnailLink
-                          {...expandedImageLink}
-                          aria-label={
-                            displayTitle
-                              ? `View image: ${removeDisplayMarkupTags(displayTitle)}`
-                              : 'View image'
-                          }
-                        >
-                          <IIIFImage
-                            layout="raw"
-                            image={{
-                              contentUrl: iiifImageLocation.url,
-                              width: 400,
-                              height: 400,
-                              alt: '',
-                            }}
-                            width={400}
-                          />
-                        </ThumbnailLink>
-                      </ThumbnailPanel>
-                    )}
+                    {iiifImageLocation &&
+                      expandedImageLink &&
+                      (showMasonryImages ? (
+                        <LargeThumbnailPanel>
+                          <LargeThumbnailLink
+                            {...expandedImageLink}
+                            style={
+                              {
+                                [THUMBNAIL_ASPECT_RATIO_PROPERTY]: aspectRatio,
+                              } as CSSProperties
+                            }
+                            aria-label={
+                              displayTitle
+                                ? `View image: ${removeDisplayMarkupTags(displayTitle)}`
+                                : 'View image'
+                            }
+                            $background={thumbnailBackground}
+                          >
+                            <img
+                              key={iiifImageLocation.url}
+                              src={convertIiifImageUri(
+                                iiifImageLocation.url,
+                                THUMBNAIL_WIDTHS[0]
+                              )}
+                              srcSet={THUMBNAIL_WIDTHS.map(
+                                width =>
+                                  `${convertIiifImageUri(iiifImageLocation.url, width)} ${width}w`
+                              ).join(', ')}
+                              sizes={thumbnailSizes(columns, aspectRatio)}
+                              width={THUMBNAIL_WIDTHS[0]}
+                              height={Math.round(
+                                THUMBNAIL_WIDTHS[0] / aspectRatio
+                              )}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </LargeThumbnailLink>
+                        </LargeThumbnailPanel>
+                      ) : (
+                        <ThumbnailPanel>
+                          <ThumbnailLink
+                            {...expandedImageLink}
+                            aria-label={
+                              displayTitle
+                                ? `View image: ${removeDisplayMarkupTags(displayTitle)}`
+                                : 'View image'
+                            }
+                          >
+                            <IIIFImage
+                              layout="raw"
+                              image={{
+                                contentUrl: iiifImageLocation.url,
+                                width: 400,
+                                height: 400,
+                                alt: '',
+                              }}
+                              width={400}
+                            />
+                          </ThumbnailLink>
+                        </ThumbnailPanel>
+                      ))}
 
                     {showImageSidebarPhase4 ? (
                       <ImageSidebarDetails
