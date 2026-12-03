@@ -1,4 +1,4 @@
-export type WorkGroup = {
+type WorkGroup = {
   heading: string;
   description: string;
   ids: string[];

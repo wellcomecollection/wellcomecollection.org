@@ -111,5 +111,3 @@ const ScrollContainer: FunctionComponent<Props> = ({
 };
 
 export default ScrollContainer;
-
-export { ScrollableNavigation };

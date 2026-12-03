@@ -13,7 +13,7 @@ import PrismicHtmlBlock from '@weco/common/views/components/PrismicHtmlBlock';
 import Space from '@weco/common/views/components/styled/Space';
 import HeaderColourBand from '@weco/content/views/components/HeaderColourBand';
 
-export type Props = {
+type Props = {
   title: string;
   introText?: string | prismic.RichTextField;
   extraBreadcrumbs?: { url: string; text: string }[];

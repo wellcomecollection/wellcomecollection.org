@@ -11,7 +11,7 @@ import { ServerStyleSheet } from 'styled-components';
 
 import { APM_CONFIG_SCRIPT_ID } from '@weco/common/contexts/ApmContext';
 import { ConsentStatusProps } from '@weco/common/server-data/types';
-import apmConfig from '@weco/common/services/apm/apmConfig';
+import { client as clientApmConfig } from '@weco/common/services/apm/apmConfig';
 import {
   Ga4DataLayer,
   GoogleTagManager,
@@ -31,7 +31,7 @@ type DocumentInitialPropsWithTogglesAndGa = DocumentInitialProps & {
 // Escaping `<` stops a value from closing the script tag early.
 const serialisedApmConfig = () =>
   serialiseForInlineScript(
-    apmConfig.client(process.env.NEXT_PUBLIC_APM_SERVICE_NAME)
+    clientApmConfig(process.env.NEXT_PUBLIC_APM_SERVICE_NAME)
   );
 class WecoDoc extends Document<DocumentInitialPropsWithTogglesAndGa> {
   static async getInitialProps(

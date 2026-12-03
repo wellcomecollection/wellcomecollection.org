@@ -3,7 +3,7 @@ import { ComponentProps, FunctionComponent, ReactElement } from 'react';
 import { Label } from '@weco/common/model/labels';
 import HeaderBackground from '@weco/common/views/components/HeaderBackground';
 import LabelsList from '@weco/common/views/components/LabelsList';
-import { Picture } from '@weco/common/views/components/Picture';
+import Picture from '@weco/common/views/components/Picture';
 import PrismicImage from '@weco/common/views/components/PrismicImage';
 import { SizeMap } from '@weco/common/views/components/styled/Grid';
 import VideoEmbed from '@weco/common/views/components/VideoEmbed';

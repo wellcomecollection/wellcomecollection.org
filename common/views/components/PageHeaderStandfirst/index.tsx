@@ -13,7 +13,7 @@ const Wrapper = styled(Space).attrs({
   }
 `;
 
-export type Props = ComponentPropsWithoutRef<typeof PrismicHtmlBlock>;
+type Props = ComponentPropsWithoutRef<typeof PrismicHtmlBlock>;
 
 const PageHeaderStandfirst: FunctionComponent<Props> = props => (
   <Wrapper data-component="page-header-standfirst">

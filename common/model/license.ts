@@ -25,8 +25,3 @@ export type LicenseType =
   | 'OPL'
   | 'copyright-not-cleared'
   | 'inc';
-
-export type License = {
-  subject?: string;
-  licenseType: LicenseType;
-};

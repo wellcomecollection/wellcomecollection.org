@@ -3,7 +3,7 @@ import { ParsedUrlQuery } from 'querystring';
 import { PropsWithChildren } from 'react';
 
 import { parseCsv, quoteVal } from './csv';
-import { isInTuple, isNotUndefined } from './type-guards';
+import { isNotUndefined } from './type-guards';
 import { UndefinableToOptional } from './utility-types';
 
 export type QueryParam = ParsedUrlQuery[string];
@@ -57,7 +57,7 @@ export function toCsv(param: QueryParam): string[] {
   });
 }
 
-export function toCsvFromQuotedCsv(param: QueryParam): string[] {
+function toCsvFromQuotedCsv(param: QueryParam): string[] {
   return paramParser(param, {
     empty: () => [],
     string: p => parseCsv(p),
@@ -102,24 +102,13 @@ export function toMaybeString(param: QueryParam): undefined | string {
   });
 }
 
-export function toBoolean(param: QueryParam): boolean {
+function toBoolean(param: QueryParam): boolean {
   return paramParser(param, {
     empty: () => false,
     string: p => p === 'true',
     array: () => false,
     nodef: () => false,
   });
-}
-
-export function toSource<T extends string>(
-  param: QueryParam,
-  sources: readonly T[]
-): T | undefined {
-  const val = toMaybeString(param);
-
-  if (val && isInTuple(val, sources)) {
-    return val;
-  }
 }
 
 function fromString(v: string): QueryParam {

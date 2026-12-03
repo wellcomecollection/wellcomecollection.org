@@ -20,7 +20,7 @@ import {
   gridSize10,
   gridSize12,
 } from '@weco/common/views/components/Layout';
-import { Picture } from '@weco/common/views/components/Picture';
+import Picture from '@weco/common/views/components/Picture';
 import Space from '@weco/common/views/components/styled/Space';
 import { pageBackgroundColor } from '@weco/common/views/themes/config';
 

@@ -47,7 +47,7 @@ export const SkipPlayWrapper = styled.div`
   justify-content: center;
 `;
 
-export const hoverScale = css`
+const hoverScale = css`
   transform: scale(1.1);
 `;
 
@@ -80,7 +80,7 @@ export const PlayerRateWrapper = styled.div`
   justify-content: end;
 `;
 
-export const hoverScaleIconFill = css<{ $isDark: boolean }>`
+const hoverScaleIconFill = css<{ $isDark: boolean }>`
   transform: scale(1.1);
 
   .icon__playpause {

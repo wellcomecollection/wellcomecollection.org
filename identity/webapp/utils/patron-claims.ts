@@ -12,7 +12,7 @@ import type { SessionData } from '@auth0/nextjs-auth0/types';
 // refreshed token and drop these claims, breaking isFullAuth0Profile /
 // UserContextProvider across every webapp. (v3 stored the login claims once and
 // never re-derived them on refresh, so it never surfaced.)
-export const patronClaims = [
+const patronClaims = [
   'https://wellcomecollection.org/patron_barcode',
   'https://wellcomecollection.org/patron_role',
 ];

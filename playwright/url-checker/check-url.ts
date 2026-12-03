@@ -16,7 +16,7 @@ type FailureType =
   | 'page-request-error'
   | 'unknown';
 
-export type Success = {
+type Success = {
   success: true;
 };
 

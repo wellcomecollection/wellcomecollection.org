@@ -1,6 +1,6 @@
 import { Concept } from '@weco/content/services/wellcome/catalogue/types';
 
-export const concept: Concept = {
+const concept: Concept = {
   id: 'abc123',
   label: 'Test Concept',
   displayLabel: 'Test Concept Display',

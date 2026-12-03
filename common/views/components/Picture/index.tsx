@@ -21,7 +21,7 @@ type Props = {
   priority?: boolean;
 };
 
-export const Picture: FunctionComponent<Props> = ({
+const Picture: FunctionComponent<Props> = ({
   images,
   isFull = false,
   priority = false,

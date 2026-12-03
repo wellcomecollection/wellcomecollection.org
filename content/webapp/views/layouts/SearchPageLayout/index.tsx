@@ -152,5 +152,3 @@ export function withSearchLayout<
     );
   };
 }
-
-export default SearchLayout;

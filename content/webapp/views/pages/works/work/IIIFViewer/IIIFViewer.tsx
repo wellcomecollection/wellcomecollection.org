@@ -40,12 +40,12 @@ import GridViewer from './GridViewer';
 import ImageViewer from './ImageViewer';
 import ImageViewerControls from './ImageViewerControls';
 import MainViewer from './MainViewer';
-import { NoScriptImage } from './NoScriptImage';
+import NoScriptImage from './NoScriptImage';
 import ViewerBottomBar from './ViewerBottomBar';
 import ViewerSidebar from './ViewerSidebar';
 import ViewerTopBar from './ViewerTopBar';
 
-export type IIIFViewerProps = {
+type IIIFViewerProps = {
   work: WorkBasic & Pick<Work, 'description'>;
   iiifImageLocation?: DigitalLocation;
   iiifPresentationLocation?: DigitalLocation;

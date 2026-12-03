@@ -9,7 +9,7 @@ import PlainList from '@weco/common/views/components/styled/PlainList';
 import SpacingComponent from '@weco/common/views/components/styled/SpacingComponent';
 import { DownloadOption } from '@weco/content/types/manifest';
 
-export const DownloadOptions = styled.div.attrs({
+const DownloadOptions = styled.div.attrs({
   className: typography('body', 'lg', 'strong'),
 })`
   white-space: normal;

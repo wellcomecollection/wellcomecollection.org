@@ -23,7 +23,7 @@ export type Props = {
   jsonLd: JsonLdObj;
 };
 
-export const Guide: FunctionComponent<Props> = ({ guide, jsonLd }) => {
+const Guide: FunctionComponent<Props> = ({ guide, jsonLd }) => {
   const DateInfo = guide.datePublished && (
     <HTMLDateAndTime variant="date" date={guide.datePublished} />
   );
