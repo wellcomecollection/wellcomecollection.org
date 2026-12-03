@@ -1,32 +1,10 @@
-import Router from '@koa/router';
 import { IncomingMessage, ServerResponse } from 'http';
 import compose from 'koa-compose';
-import { NextServer } from 'next/dist/server/next';
 import { parse, UrlWithParsedQuery } from 'url';
 
 import { withPrismicPreviewStatus } from './withPrismicPreviewStatus';
 
 export const withCachedValues = compose([withPrismicPreviewStatus]);
-
-export async function route(
-  path: string,
-  page: string,
-  router: Router,
-  app: NextServer,
-  extraParams: Record<string, string> = {}
-) {
-  router.get(path, async ctx => {
-    const params = ctx.params;
-    const query = ctx.query;
-
-    await app.render(ctx.req, ctx.res, page, {
-      ...params,
-      ...query,
-      ...extraParams,
-    });
-    ctx.respond = false;
-  });
-}
 
 type Handle = (
   req: IncomingMessage,
