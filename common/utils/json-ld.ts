@@ -64,14 +64,6 @@ export function breadcrumbsLd(breadcrumbs: BreadcrumbItems): JsonLdObj {
   );
 }
 
-type WebpageProps = {
-  url: string;
-};
-
-export function webpageLd(url: WebpageProps): JsonLdObj {
-  return objToJsonLd({ url }, { type: 'WebPage' });
-}
-
 type Image = {
   contentUrl?: string;
   url?: string;
