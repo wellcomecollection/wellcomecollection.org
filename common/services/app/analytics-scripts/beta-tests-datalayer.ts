@@ -44,6 +44,8 @@ window.${BETA_TESTS_VALUE_FUNCTION} = function (pathname, latestTests) {
           test &&
           personal !== 'true' &&
           personal !== 'false' &&
+          // Same rule as covers() in beta-tests-request.ts: the path itself or
+          // anything below it, so '/' matches the home page only
           test.paths.some(function (path) {
             return pathname === path || pathname.indexOf(path + '/') === 0;
           })
