@@ -14,6 +14,7 @@ import {
 } from 'react';
 import styled from 'styled-components';
 
+import { useKiosk } from '@weco/common/contexts/KioskContext';
 import { useUserContext } from '@weco/common/contexts/UserContext';
 import {
   restrictedItemMessage,
@@ -47,13 +48,15 @@ import AudioPlayer from '@weco/content/views/components/AudioPlayer';
 import BetaMessage from '@weco/content/views/components/BetaMessage';
 import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
 import VideoPlayer from '@weco/content/views/components/VideoPlayer';
+import { getVideoAspectRatio } from '@weco/content/views/components/VideoPlayer/VideoPlayer.helpers';
 import ImageViewer from '@weco/content/views/pages/works/work/IIIFViewer/ImageViewer';
 import { arrayIndexToQueryParam } from '@weco/content/views/pages/works/work/work.helpers';
 import RestrictedItemMessage from '@weco/content/views/pages/works/work/work.RestrictedItemMessage';
 
 import IIIFItemDownload from './IIIFItem.Download';
 import IIIFItemPdf from './IIIFItem.Pdf';
-import VideoTranscript from './IIIFItem.VideoTranscript';
+import Transcript from './IIIFItem.Transcript';
+import { getPdfTranscripts } from './IIIFItem.Transcript.helpers';
 
 const MessageContainer = styled.div`
   position: relative;
@@ -106,6 +109,32 @@ const ItemWrapper = styled(Space)<{ $isRestricted?: boolean }>`
   }
 `;
 
+const VideoFrame = styled.div<{
+  $aspectRatio: string;
+  $transcriptCount: number;
+}>`
+  position: relative;
+  aspect-ratio: ${props => props.$aspectRatio};
+  max-width: 100%;
+  max-height: ${props =>
+    props.$transcriptCount > 0
+      ? `calc(100% - ${props.theme.spacingUnits['400']} - ${props.$transcriptCount * 1.5}rem)`
+      : '100%'};
+  margin: 0 auto;
+
+  video {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
+const BelowVideo = styled.div`
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+`;
+
 const Choice: FunctionComponent<
   ItemProps & { RenderItem: FunctionComponent<ItemProps> }
 > = ({
@@ -120,7 +149,6 @@ const Choice: FunctionComponent<
   isDark,
   externalAccessService,
   shouldScrollToUpdateUrl,
-  showVideoTranscript,
 }) => {
   // We may have multiple items, such as videos of different formats
   // but we only show the first of these currently
@@ -140,7 +168,6 @@ const Choice: FunctionComponent<
           isDark={isDark}
           externalAccessService={externalAccessService}
           shouldScrollToUpdateUrl={shouldScrollToUpdateUrl}
-          showVideoTranscript={showVideoTranscript}
         />
       );
     }
@@ -220,7 +247,6 @@ type ItemProps = {
   isDark?: boolean;
   externalAccessService?: TransformedAuthService;
   shouldScrollToUpdateUrl?: boolean;
-  showVideoTranscript?: boolean;
 };
 
 const PublicRestrictedMessage: FunctionComponent<{
@@ -377,11 +403,12 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
   isDark,
   externalAccessService,
   shouldScrollToUpdateUrl,
-  showVideoTranscript = true,
 }) => {
   const { userIsStaffWithRestricted } = useUserContext();
+  const { isKiosk } = useKiosk();
   const isRestricted = hasRestrictedItem(canvas);
   const isProbeOk = useIIIFProbeService(canvas);
+  const transcripts = isKiosk ? [] : getPdfTranscripts(canvas.supplementing);
 
   // Replace "image" with "item" in description if the item is not an image
   // or if it's an image but has originals, which means the image is just a placeholder for the original item
@@ -417,7 +444,6 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
         isDark={isDark}
         externalAccessService={adjustedExternalAccessService}
         shouldScrollToUpdateUrl={shouldScrollToUpdateUrl}
-        showVideoTranscript={showVideoTranscript}
       />
     );
   }
@@ -440,6 +466,7 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
           audioFile={item.id}
           title={getFileLabel(canvas.label, titleOverride ?? '')}
         />
+        <Transcript transcripts={transcripts} hasDivider />
       </IIIFItemWrapper>
     );
   }
@@ -453,17 +480,19 @@ const IIIFItem: FunctionComponent<ItemProps> = ({
         isProbeOk={isProbeOk}
         externalAccessService={adjustedExternalAccessService}
       >
-        <VideoPlayer
-          placeholderId={placeholderId}
-          video={item}
-          showDownloadOptions
-        />
-        {showVideoTranscript && (
-          <VideoTranscript
-            supplementing={canvas.supplementing}
-            isDark={isDark}
+        <VideoFrame
+          $aspectRatio={getVideoAspectRatio(item)}
+          $transcriptCount={transcripts.length}
+        >
+          <VideoPlayer
+            placeholderId={placeholderId}
+            video={item}
+            showDownloadOptions
           />
-        )}
+          <BelowVideo>
+            <Transcript transcripts={transcripts} />
+          </BelowVideo>
+        </VideoFrame>
       </IIIFItemWrapper>
     );
   }
