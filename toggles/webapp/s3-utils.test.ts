@@ -13,6 +13,7 @@ import {
   invalidateTestsObject,
   putTestsObject,
   putTogglesObject,
+  writeTogglesObject,
 } from './s3-utils';
 
 jest.mock('@weco/toggles/utils/aws', () => ({
@@ -124,5 +125,17 @@ describe('toggles.json', () => {
     await putTogglesObject(client, toggles, read.etag);
     const [command] = send.mock.calls[1] as [PutObjectCommand];
     expect(command.input.IfMatch).toBe('"t"');
+  });
+
+  it('can be written without invalidating, so the caller invalidates as its own step', async () => {
+    const { client } = clientSending(() => ({
+      $metadata: { httpStatusCode: 200 },
+    }));
+    await writeTogglesObject(client, {
+      featureFlags: [],
+      tests: [],
+      modes: [],
+    });
+    expect(invalidations).not.toHaveBeenCalled();
   });
 });

@@ -9,7 +9,7 @@ import {
   ImageQuality,
 } from '@weco/common/views/components/PrismicImage';
 
-export type Props = {
+type Props = {
   image: ImageType;
   maxWidth?: number;
   quality: ImageQuality;
@@ -52,7 +52,7 @@ const aspectRatios = {
 
 type AspectRatios = typeof aspectRatios;
 
-export function convertVerticalBreakpointSizesToSizes(
+function convertVerticalBreakpointSizesToSizes(
   aspectRatios: AspectRatios,
   image: ImageType
 ): string[] {

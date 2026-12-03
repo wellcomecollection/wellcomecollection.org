@@ -53,7 +53,7 @@ export type OrderInParent = {
   type: 'pages' | 'exhibitions';
 };
 
-export const PagePage: NextPage<Props> = ({
+const PagePage: NextPage<Props> = ({
   page,
   siblings,
   children,

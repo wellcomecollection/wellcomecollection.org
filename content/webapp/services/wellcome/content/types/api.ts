@@ -25,14 +25,14 @@ export type ContentApiProps = {
 
 export type ContentApiImage = Image & { type: 'PrismicImage' };
 
-export type Series = {
+type Series = {
   id: string;
   title?: string;
   contributors?: string[];
 }[];
 
 // Articles
-export type ArticleFormat = {
+type ArticleFormat = {
   type: 'ArticleFormat';
   id: ArticleFormatId;
   label: string;
@@ -52,7 +52,7 @@ export type Article = {
 };
 
 // Event Documents
-export type EventDocumentFormat = {
+type EventDocumentFormat = {
   type: 'EventFormat';
   id: string;
   label: string;
@@ -71,7 +71,7 @@ export type EventDocumentPlace = {
   id: string;
   label?: string;
 };
-export type EventDocumentLocations = {
+type EventDocumentLocations = {
   isOnline: boolean;
   places?: EventDocumentPlace[];
   attendance: ((BuildingAttendance | OnlineAttendance) & {
@@ -80,13 +80,13 @@ export type EventDocumentLocations = {
   type: 'EventLocations';
 };
 
-export type EventDocumentInterpretation = {
+type EventDocumentInterpretation = {
   type: 'EventInterpretation';
   id: string;
   label?: string;
 };
 
-export type EventDocumentAudience = {
+type EventDocumentAudience = {
   type: 'EventAudience';
   id: string;
   label: string;
@@ -114,7 +114,7 @@ type BasicContributorInformation = {
   label?: string;
 };
 
-export type Contributor = {
+type Contributor = {
   type: 'Contributor';
   contributor?: BasicContributorInformation & {
     type: 'Person' | 'Organisation';

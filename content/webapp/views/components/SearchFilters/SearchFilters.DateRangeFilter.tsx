@@ -5,7 +5,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import { DateRangeFilter as DateRangeFilterType } from '@weco/content/services/wellcome/common/filters';
 import { useControlledState } from '@weco/content/utils/useControlledState';
 
-export const dateRegex = /^\d{4}$|^$/;
+const dateRegex = /^\d{4}$|^$/;
 
 const StyledInput = styled.input`
   outline: none;

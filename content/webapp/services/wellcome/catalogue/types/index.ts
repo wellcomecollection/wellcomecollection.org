@@ -24,7 +24,6 @@ export type {
   CatalogueWorksApiProps,
   CatalogueImagesApiProps,
   CatalogueConceptsApiProps,
-  ConceptAggregations,
   ImageAggregations,
   WorkAggregations,
   WorkBasic,

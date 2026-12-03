@@ -19,7 +19,7 @@ import { pageBackgroundColor } from '@weco/common/views/themes/config';
 export const bodyStrongFontWeight =
   designSystemTheme.typography.body.strong?.lg?.fontWeight ?? 'bold';
 
-export const typographyMixin = (
+const typographyMixin = (
   category: 'body' | 'caption' | 'display' | 'label' | 'heading',
   size: TypographySizeKey,
   weight: 'regular' | 'strong',
@@ -116,16 +116,6 @@ export const typography = css`
 
   hr {
     margin: 0;
-  }
-
-  .more-link {
-    color: ${props => props.theme.color('accent.green')};
-    text-decoration: none;
-
-    &:hover,
-    &:focus {
-      text-decoration: underline;
-    }
   }
 
   .spaced-text {

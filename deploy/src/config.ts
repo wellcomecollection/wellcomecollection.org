@@ -35,7 +35,7 @@ export const BACKUP_TAG = 'env.stage.pre-dev';
 export type AppName = 'content' | 'identity';
 
 /** Configuration mapping for each deployable app */
-export const APP_CONFIG: Record<AppName, { repo: string; service: string }> = {
+const APP_CONFIG: Record<AppName, { repo: string; service: string }> = {
   content: {
     repo: 'uk.ac.wellcome/content_webapp',
     service: 'content-17092020-stage',

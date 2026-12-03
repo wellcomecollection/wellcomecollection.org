@@ -165,10 +165,3 @@ export const getExhibitionPeriodFilters = ({
       return [];
   }
 };
-
-export const isOnlineFilter = prismic.filter.at('my.events.isOnline', 'true');
-
-export const availableOnlineFilter = prismic.filter.at(
-  'my.events.availableOnline',
-  'true'
-);

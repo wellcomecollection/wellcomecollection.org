@@ -30,7 +30,7 @@ import {
   NameCell,
 } from './ArchiveCollection.ContentsTree.styles';
 
-export type ContentsTreeItemRendererProps = {
+type ContentsTreeItemRendererProps = {
   item: UiTreeNode;
   hasControl: boolean;
   level: number;

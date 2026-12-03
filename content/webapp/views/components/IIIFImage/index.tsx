@@ -46,7 +46,7 @@ const IIIFLoader = ({ src, width }: ImageLoaderProps) => {
   return convertImageUri(src, width);
 };
 
-export type Props = {
+type Props = {
   image: ImageType;
   sizes?: BreakpointSizes;
   onLoadingComplete?: (value: {

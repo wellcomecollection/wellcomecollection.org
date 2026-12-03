@@ -1,6 +1,6 @@
 import { ImageType } from '@weco/common/model/image';
 
-export const mockImage: ImageType = {
+const mockImage: ImageType = {
   contentUrl:
     'https://images.prismic.io/wellcomecollection/f16b826e-9f68-4cda-ac26-641098fe8081_WELL-10129+Mary+Lowndes.jpg',
   width: 545,

@@ -38,7 +38,7 @@ export type AudioPlayerProps = {
   isDark?: boolean;
 };
 
-export const AudioPlayer: FunctionComponent<AudioPlayerProps> = ({
+const AudioPlayer: FunctionComponent<AudioPlayerProps> = ({
   audioFile,
   title,
   isDark,

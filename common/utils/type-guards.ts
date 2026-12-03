@@ -45,13 +45,6 @@ export function isString(v: unknown): v is string {
   return typeof v === 'string';
 }
 
-export function isInTuple<T extends string>(
-  val: string,
-  tuple: readonly T[]
-): val is T {
-  return tuple.includes(val as T);
-}
-
 /** Narrows an unknown value to a plain object of properties.
  *
  * Note that `typeof null` is `'object'`, so the null check is doing the real

@@ -26,11 +26,7 @@ export type Props = {
   jsonLd: JsonLdObj;
 };
 
-export const ProjectPage: NextPage<Props> = ({
-  project,
-  staticContent,
-  jsonLd,
-}) => {
+const ProjectPage: NextPage<Props> = ({ project, staticContent, jsonLd }) => {
   const featuredPicture =
     project.untransformedBody.length > 1 &&
     isEditorialImage(project.untransformedBody[0])

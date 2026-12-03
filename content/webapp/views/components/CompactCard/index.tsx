@@ -21,7 +21,7 @@ import StatusIndicator from '@weco/content/views/components/StatusIndicator';
 
 import ArticleCard, { Props as ArticleCardProps } from './CompactCard.Article';
 
-export type CompactCardProps = {
+type CompactCardProps = {
   variant?: 'default';
   url?: string;
   title: string;
@@ -49,7 +49,7 @@ type CompactArticleProps = ArticleCardProps & {
   variant: 'article';
 };
 
-export type Props = CompactCardProps | CompactArticleProps;
+type Props = CompactCardProps | CompactArticleProps;
 
 const BaseTitleWrapper = styled.h3.attrs({
   className: typography('heading', 'lg', 'strong', 'brand'),
