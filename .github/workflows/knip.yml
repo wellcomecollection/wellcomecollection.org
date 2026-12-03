@@ -1,6 +1,6 @@
 name: "Knip"
 on:
-  push:
+  pull_request:
 
 permissions:
   contents: read
