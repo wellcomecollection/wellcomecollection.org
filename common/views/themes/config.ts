@@ -17,9 +17,6 @@ import {
 type SpaceSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type SpaceProperty = HorizontalSpaceProperty | VerticalSpaceProperty;
 
-export type ColumnKey =
-  's' | 'm' | 'l' | 'xl' | 'shiftM' | 'shiftL' | 'shiftXl';
-
 // The design system's colour tokens (`designSystemTheme.color`) are nested
 // objects of tinted scales; we flatten them to a `.`-separated map (e.g.
 // `neutral.10`, `ui.blue.40`) so they can be named in `theme.color(...)`.

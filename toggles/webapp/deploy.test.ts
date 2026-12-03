@@ -1,4 +1,7 @@
+import { S3Client } from '@aws-sdk/client-s3';
+
 import {
+  deploy,
   withDefaultPhaseUnmodified,
   withDefaultValuesUnmodified,
 } from './deploy';
@@ -8,6 +11,25 @@ import {
   PublishedFeatureFlag,
   PublishedPhasedFlag,
 } from './toggles';
+
+jest.mock('./s3-utils');
+const mockTestOne = {
+  id: 'testOne',
+  title: 'Test one',
+  description: 'A test',
+  enrolment: 100,
+  split: 50,
+  paths: ['/works'],
+};
+const mockTests: unknown[] = [mockTestOne];
+// A getter, as jest hoists this above mockTests
+jest.mock('./tests', () => ({
+  __esModule: true,
+  get default() {
+    return mockTests;
+  },
+}));
+const s3 = jest.requireMock('./s3-utils');
 
 function getPublishedToggle(id: number): PublishedFeatureFlag {
   return {
@@ -286,5 +308,104 @@ describe('withDefaultPhaseUnmodified', () => {
 
     expect('dateCreated' in newRemote[0]).toBe(false);
     expect('dateActivated' in newRemote[0]).toBe(false);
+  });
+});
+
+describe('deploy', () => {
+  const client = {} as S3Client;
+  let writes: string[];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    writes = [];
+    jest.spyOn(console, 'info').mockImplementation(() => {});
+    s3.getTogglesObjectWithEtag.mockResolvedValue({
+      toggles: { featureFlags: [], phasedFlags: [], tests: [], modes: [] },
+      etag: '"t"',
+    });
+    s3.getTestsObject.mockResolvedValue({
+      file: { tests: [] },
+      etag: undefined,
+    });
+    s3.putTestsObject.mockImplementation(async () => {
+      writes.push('tests.json');
+    });
+    s3.invalidateTestsObject.mockImplementation(async () => {
+      writes.push('invalidate tests.json');
+    });
+    s3.putTogglesObject.mockImplementation(async () => {
+      writes.push('toggles.json');
+      return { $metadata: { httpStatusCode: 200 } };
+    });
+  });
+
+  it('records a new test in tests.json before listing it in toggles.json', async () => {
+    await deploy(client);
+    expect(writes).toEqual([
+      'tests.json',
+      'invalidate tests.json',
+      'toggles.json',
+    ]);
+    const [, tests] = s3.putTestsObject.mock.calls[0];
+    expect(tests.file.tests[0]).toMatchObject({
+      id: 'testOne',
+      state: 'ready',
+    });
+    expect(tests.etag).toBeUndefined();
+    const [, toggles, etag] = s3.putTogglesObject.mock.calls[0];
+    expect(toggles.tests).toEqual([
+      { id: 'testOne', title: 'Test one', paths: ['/works'], state: 'ready' },
+    ]);
+    // So a test command that wrote toggles.json since makes this fail
+    expect(etag).toBe('"t"');
+  });
+
+  it('leaves tests.json alone when nothing in it changes, but invalidates it again', async () => {
+    await deploy(client);
+    const [, deployed] = s3.putTestsObject.mock.calls[0];
+    s3.getTestsObject.mockResolvedValue({ file: deployed.file, etag: '"1"' });
+    writes = [];
+    await deploy(client);
+    expect(writes).toEqual(['invalidate tests.json', 'toggles.json']);
+  });
+
+  it('publishes tests.json on the first deploy even with no tests', async () => {
+    mockTests.length = 0;
+    try {
+      await deploy(client);
+    } finally {
+      mockTests.push(mockTestOne);
+    }
+    expect(writes).toEqual([
+      'tests.json',
+      'invalidate tests.json',
+      'toggles.json',
+    ]);
+    const [, tests] = s3.putTestsObject.mock.calls[0];
+    expect(tests).toEqual({ file: { tests: [] }, etag: undefined });
+  });
+
+  it('writes nothing when it refuses to drop a running test', async () => {
+    s3.getTestsObject.mockResolvedValue({
+      file: {
+        tests: [
+          {
+            id: 'otherTest',
+            title: 'Other test',
+            description: 'Gone from tests.ts',
+            enrolment: 100,
+            split: 50,
+            paths: ['/events'],
+            state: 'running',
+            running: { version: 1, enrolment: 100, split: 50 },
+            decision: null,
+            history: [],
+          },
+        ],
+      },
+      etag: '"1"',
+    });
+    await expect(deploy(client)).rejects.toThrow(/Finish it/);
+    expect(writes).toEqual([]);
   });
 });

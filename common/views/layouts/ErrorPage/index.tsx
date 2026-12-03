@@ -26,6 +26,7 @@ import SpacingComponent from '@weco/common/views/components/styled/SpacingCompon
 import SpacingSection from '@weco/common/views/components/styled/SpacingSection';
 import PageLayout from '@weco/common/views/layouts/PageLayout';
 import { personalFeatureFlagValue } from '@weco/toggles';
+import betaTests from '@weco/toggles/tests';
 import togglesList from '@weco/toggles/toggles';
 
 const MessageBar = styled(Space).attrs({
@@ -84,15 +85,16 @@ const TogglesMessage: FunctionComponent = () => {
       if (activeTogglesInBrowser.length > 0) {
         const flattenedTogglesList = [
           ...togglesList.featureFlags,
-          ...togglesList.tests,
           ...togglesList.modes,
           ...togglesList.phasedFlags,
+          ...betaTests,
         ];
         const activeToggleNames = activeTogglesInBrowser
           .map(id => {
             const toggle = Object.values(flattenedTogglesList).find(
               t => t.id === id
             );
+            // A cookie for a toggle that's been removed isn't worth listing
             if (!toggle) return undefined;
 
             const mode = togglesList.modes.find(m => m.id === id);
