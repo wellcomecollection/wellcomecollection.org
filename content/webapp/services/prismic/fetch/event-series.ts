@@ -27,5 +27,3 @@ export const fetchEventSeriesById = async (
     (await eventSeriesFetcher.getById(client, id));
   return eventDocumentById;
 };
-
-export const fetchEventSeries = eventSeriesFetcher.getByType;

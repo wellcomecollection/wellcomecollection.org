@@ -6,8 +6,6 @@ const fetchLinks = [];
 
 const seasonsFetcher = fetcher<RawSeasonsDocument>('seasons', fetchLinks);
 
-export const fetchSeasons = seasonsFetcher.getByType;
-
 export const fetchSeason = async (
   client: GetServerSidePropsPrismicClient,
   id: string

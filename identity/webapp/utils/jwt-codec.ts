@@ -1,6 +1,4 @@
-import { JwtPayload, sign, verify } from 'jsonwebtoken';
-
-import { getConfig } from '@weco/identity/config';
+import { JwtPayload, verify } from 'jsonwebtoken';
 
 // we need some jwt encoding to deal with passing data to an auth0 action
 // https://auth0.com/docs/customize/actions/flows-and-triggers/login-flow/redirect-with-actions#pass-data-back-to-auth0
@@ -26,45 +24,4 @@ export const decodeToken = (
   } catch {
     throw new Error('Invalid session_token in decode');
   }
-};
-
-// we then need to add our registration form data to the token along with other details
-// this token object includes iat, iss, sub, exp and ip (from auth0 incoming token)
-// we must also include the state, which validates our ability to finish the action with /continue
-// finally we must make sure to add aud (audience) as without this the token won't be accepted by auth0
-type JwtRequiredFields = [
-  'iat',
-  'iss',
-  'sub',
-  'exp',
-  'aud',
-  'state',
-  'https://wellcomecollection.org/terms_agreed',
-  'https://wellcomecollection.org/first_name',
-  'https://wellcomecollection.org/last_name',
-];
-export type RegistrationJwtPayload = Pick<
-  JwtPayload,
-  JwtRequiredFields[number]
->;
-
-export const generateNewToken = (
-  dataFromAuth0: JwtPayload,
-  state: string,
-  formData: RegistrationInputs
-): string => {
-  const payload: RegistrationJwtPayload = {
-    ...dataFromAuth0,
-    aud: 'https://wellcomecollection.org/account/registration',
-    state,
-    'https://wellcomecollection.org/terms_agreed': formData.termsAndConditions,
-    'https://wellcomecollection.org/first_name': formData.firstName,
-    'https://wellcomecollection.org/last_name': formData.lastName,
-  };
-
-  const token = sign(payload, getConfig().auth0.actionSecret, {
-    algorithm: 'HS256',
-  });
-
-  return token;
 };

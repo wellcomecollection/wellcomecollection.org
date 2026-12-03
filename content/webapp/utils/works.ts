@@ -113,26 +113,6 @@ export function getDownloadOptionsFromImageUrl(
   }
 }
 
-type StacksItemStatus = {
-  id: string;
-  label: string;
-  type: 'ItemStatus';
-};
-
-/**
- * Items from the catalogue API augmented with data from the stacks API, UI
- * interactions, and values derived from location/status.
- */
-export type PhysicalItemAugmented = {
-  locations: PhysicalLocation[];
-  dueDate?: string;
-  status?: StacksItemStatus;
-  checked?: boolean;
-  requestable?: boolean;
-  requested?: boolean;
-  requestSucceeded?: boolean;
-};
-
 /** Returns work's holdings, or an empty array if it has none. */
 export function getHoldings(work: Work): Holding[] {
   return work.holdings || [];

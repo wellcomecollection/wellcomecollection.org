@@ -51,15 +51,3 @@ export function transformPlacesFromRelationshipGroup(
 ): Place[] {
   return fields.map(transformPlaceFromRelationship).filter(isNotUndefined);
 }
-
-export function transformPlace(doc: RawPlacesDocument): Place {
-  return {
-    id: doc.id,
-    title: doc.data.title ? asTitle(doc.data.title) : '',
-    level: doc.data.level || 0,
-    capacity: doc.data.capacity ?? undefined,
-    information: doc.data.locationInformation
-      ? doc.data.locationInformation
-      : undefined,
-  };
-}

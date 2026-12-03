@@ -20,7 +20,3 @@ export const formatPlayerTime = (
     nonVisual: `${nonVisualMinutes(minutes)} ${seconds} seconds`,
   };
 };
-
-export const formatVolume = (vol: number): string => {
-  return `${Math.floor(vol * 100)}`;
-};

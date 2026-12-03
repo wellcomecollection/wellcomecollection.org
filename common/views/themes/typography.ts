@@ -118,16 +118,6 @@ export const typography = css`
     margin: 0;
   }
 
-  .more-link {
-    color: ${props => props.theme.color('accent.green')};
-    text-decoration: none;
-
-    &:hover,
-    &:focus {
-      text-decoration: underline;
-    }
-  }
-
   .spaced-text {
     p,
     ul,

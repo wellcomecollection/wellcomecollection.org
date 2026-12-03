@@ -131,28 +131,6 @@ export type RelatedGenericDoc = prismic.FilledContentRelationshipField<
   RawPagesDocumentData
 >;
 
-export const isPage = (
-  doc: prismic.FilledContentRelationshipField<
-    | 'pages'
-    | 'event-series'
-    | 'books'
-    | 'events'
-    | 'articles'
-    | 'exhibitions'
-    | 'card'
-    | 'seasons'
-    | 'guides',
-    'en-gb',
-    RawPagesDocumentData
-  >
-): doc is prismic.FilledContentRelationshipField<
-  'pages',
-  'en-gb',
-  RawPagesDocumentData
-> => {
-  return doc.type === 'pages';
-};
-
 // We need these for links in the `contentList` slice
 export const commonPrismicFieldsFetchLinks = [
   'pages',
@@ -168,29 +146,10 @@ export const commonPrismicFieldsFetchLinks = [
 
 // These fields are shared amongst a lot of types, but not all
 
-export type WithEventSeries = {
-  series: prismic.GroupField<{
-    series: prismic.ContentRelationshipField<
-      'series',
-      'en-gb',
-      InferDataInterface<RawEventSeriesDocument>
-    >;
-  }>;
-};
 export const eventSeriesFetchLinks: FetchLinks<RawEventSeriesDocument> = [
   'event-series.title',
   'event-series.promo',
 ];
-
-export type WithSeasons = {
-  seasons: prismic.GroupField<{
-    season: prismic.ContentRelationshipField<
-      'seasons',
-      'en-gb',
-      InferDataInterface<RawSeasonsDocument>
-    >;
-  }>;
-};
 
 export const seasonsFetchLinks: FetchLinks<RawSeasonsDocument> = [
   'seasons.title',
