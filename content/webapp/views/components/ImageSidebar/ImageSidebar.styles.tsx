@@ -16,7 +16,7 @@ export const SIDEBAR_COLUMNS = { default: 6, min: 3, max: 9 };
 
 // The narrowest the results grid gets, inside its padding, so on narrower
 // screens the sidebar can't reach 9 columns
-export const MIN_GRID_WIDTH = 200;
+const MIN_GRID_WIDTH = 200;
 
 /**
  * Full screen over everything below the `sm` breakpoint, sliding up from the

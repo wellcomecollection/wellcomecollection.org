@@ -19,7 +19,7 @@ export type DateTimeRange = {
   endDateTime: Date;
 };
 
-export type IsFullyBooked = {
+type IsFullyBooked = {
   inVenue: boolean;
   online: boolean;
 };
@@ -30,7 +30,7 @@ export type EventTime = {
 };
 
 // E.g. 'British sign language interpreted' | 'Audio described' | 'Speech-to-Text';
-export type InterpretationType = {
+type InterpretationType = {
   id: string;
   title: string;
   description?: prismic.RichTextField;

@@ -2,7 +2,7 @@ import { ChangeEvent, FunctionComponent } from 'react';
 
 import SelectContainer from './Select.Container';
 
-export type SelectOption = {
+type SelectOption = {
   value?: string;
   text: string;
 };

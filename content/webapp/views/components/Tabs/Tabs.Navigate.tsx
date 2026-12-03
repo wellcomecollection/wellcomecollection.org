@@ -13,7 +13,7 @@ import {
   TabsContainer,
 } from './Tabs.styles';
 
-export type NavigateSelectableTextLink = {
+type NavigateSelectableTextLink = {
   id: string;
   text: string;
   url: string | LinkProps;

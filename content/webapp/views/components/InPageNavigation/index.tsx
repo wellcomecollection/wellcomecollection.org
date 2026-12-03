@@ -25,7 +25,7 @@ import {
   Root,
 } from './InPageNavigation.styles';
 
-export type Props = {
+type Props = {
   links: Link[];
   sizeMap: SizeMap;
   isOnWhite?: boolean;

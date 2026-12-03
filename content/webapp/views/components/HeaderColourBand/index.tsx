@@ -22,7 +22,7 @@ const Band = styled(Space)<{
   ${props => props.$paddingBottomCss?.(props.theme)}
 `;
 
-export type Props = PropsWithChildren<{
+type Props = PropsWithChildren<{
   backgroundColor?: ThemeColor;
   paddingTopSize?: SpaceSize;
   paddingBottomCss?: (theme: DefaultTheme) => string;

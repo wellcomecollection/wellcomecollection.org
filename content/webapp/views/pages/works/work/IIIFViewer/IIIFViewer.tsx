@@ -45,7 +45,7 @@ import ViewerBottomBar from './ViewerBottomBar';
 import ViewerSidebar from './ViewerSidebar';
 import ViewerTopBar from './ViewerTopBar';
 
-export type IIIFViewerProps = {
+type IIIFViewerProps = {
   work: WorkBasic & Pick<Work, 'description'>;
   iiifImageLocation?: DigitalLocation;
   iiifPresentationLocation?: DigitalLocation;
