@@ -35,19 +35,19 @@ const runScript = (embedded = tests) => {
   >;
 };
 
-const IN_THREE_TESTS =
+const COOKIE_WITH_A_FINISHED_TEST =
   'testOne:2:variant|testTwo:1:outside|homeTest:1:control|finishedTest:1:variant';
 
 describe('the beta tests dataLayer script', () => {
   it('uses the latest test list when given one, as an error page embeds none', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS });
+    setCookies({ beta_tests: COOKIE_WITH_A_FINISHED_TEST });
     const valueFor = runScript([]);
     expect(valueFor('/works/abc123')).toBe('');
     expect(valueFor('/works/abc123', tests)).toBe('testOne.v2.variant');
   });
 
   it('reports the tests that cover the page, as id.vVERSION.COHORT', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS });
+    setCookies({ beta_tests: COOKIE_WITH_A_FINISHED_TEST });
     const valueFor = runScript();
     expect(valueFor('/works')).toBe('testOne.v2.variant');
     expect(valueFor('/works/abc123')).toBe('testOne.v2.variant');
@@ -56,7 +56,7 @@ describe('the beta tests dataLayer script', () => {
   });
 
   it('reports nothing on a page no test covers', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS });
+    setCookies({ beta_tests: COOKIE_WITH_A_FINISHED_TEST });
     const valueFor = runScript();
     // '/' covers only the home page, and /worksabc isn't under /works
     expect(valueFor('/events')).toBe('');
@@ -64,14 +64,14 @@ describe('the beta tests dataLayer script', () => {
   });
 
   it('pushes the value for the current page when it loads', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS });
+    setCookies({ beta_tests: COOKIE_WITH_A_FINISHED_TEST });
     window.history.replaceState({}, '', '/works/abc123');
     runScript();
     expect(testWindow.dataLayer).toEqual([{ toggles: 'testOne.v2.variant' }]);
   });
 
   it('pushes nothing when it loads on a page no test covers', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS });
+    setCookies({ beta_tests: COOKIE_WITH_A_FINISHED_TEST });
     window.history.replaceState({}, '', '/events');
     runScript();
     expect(testWindow.dataLayer).toEqual([]);
@@ -80,18 +80,27 @@ describe('the beta tests dataLayer script', () => {
   it.each(['true', 'false'])(
     'leaves out a test the browser has its own %s cookie for',
     value => {
-      setCookies({ beta_tests: IN_THREE_TESTS, toggle_testOne: value });
+      setCookies({
+        beta_tests: COOKIE_WITH_A_FINISHED_TEST,
+        toggle_testOne: value,
+      });
       expect(runScript()('/works')).toBe('');
     }
   );
 
   it('reports a test whose own cookie the request function ignores', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS, toggle_testOne: 'reset' });
+    setCookies({
+      beta_tests: COOKIE_WITH_A_FINISHED_TEST,
+      toggle_testOne: 'reset',
+    });
     expect(runScript()('/works')).toBe('testOne.v2.variant');
   });
 
   it('reports nothing on a kiosk', () => {
-    setCookies({ beta_tests: IN_THREE_TESTS, toggle_kioskMode: 'devMode' });
+    setCookies({
+      beta_tests: COOKIE_WITH_A_FINISHED_TEST,
+      toggle_kioskMode: 'devMode',
+    });
     expect(runScript()('/works')).toBe('');
   });
 
