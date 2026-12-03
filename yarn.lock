@@ -6988,7 +6988,7 @@ jest-docblock@30.5.0:
   dependencies:
     detect-newline "^3.1.0"
 
-jest-each@30.5.2:
+jest-each@30.5.2, jest-each@^30.5.2:
   version "30.5.2"
   resolved "https://registry.yarnpkg.com/jest-each/-/jest-each-30.5.2.tgz#fd905f1ce450ab08fdc8ea8ff2bf740db2380872"
   integrity sha512-GRrW+7fmmgmkvyfEBqc1QFdWnF1Ex5yG6Y6AWL4TTxnkWlKIT98dsKh3P3UuWm6v4XsQwVE6DEzXIPMzWJ3ZbA==
