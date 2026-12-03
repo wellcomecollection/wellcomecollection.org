@@ -17,7 +17,7 @@ import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import PlainList from '@weco/common/views/components/styled/PlainList';
 import { pageBackgroundColor, sizes } from '@weco/common/views/themes/config';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
-import { hexToRgb } from '@weco/content/utils/convert-colors';
+import { averageColorBackground } from '@weco/content/utils/convert-colors';
 import { toWorksImagesLink } from '@weco/content/views/components/ImageLink';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 
@@ -262,7 +262,6 @@ const CatalogueImageGalleryMasonry: FunctionComponent<Props> = ({
         {images.map((image, index) => {
           const isSelected = image.id === selectedImageId;
           const aspectRatio = displayAspectRatio(image);
-          const rgb = image.averageColor && hexToRgb(image.averageColor);
           const iiifUrl = image.locations[0].url;
           // Choosing the image that's open in the sidebar closes it
           const tooltip = isSelected
@@ -294,7 +293,7 @@ const CatalogueImageGalleryMasonry: FunctionComponent<Props> = ({
               >
                 <Thumbnail
                   style={{ aspectRatio }}
-                  $background={rgb && `rgb(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5)`}
+                  $background={averageColorBackground(image.averageColor)}
                 >
                   <img
                     src={convertIiifImageUri(iiifUrl, IMAGE_WIDTH)}
