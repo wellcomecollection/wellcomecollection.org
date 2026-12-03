@@ -6,7 +6,7 @@ import { chevron } from '@weco/common/icons';
 import { classNames, typography } from '@weco/common/utils/classnames';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Icon from '@weco/common/views/components/Icon';
-import { toWorkLink } from '@weco/content/views/components/WorkLink';
+import { toWorkLink } from '@weco/content/utils/links/work';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 import { TreeControl } from '@weco/content/views/pages/works/work/NestedList';
 import {

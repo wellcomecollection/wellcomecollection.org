@@ -1,31 +1,9 @@
-import NextLink, { LinkProps } from 'next/link';
-import {
-  AnchorHTMLAttributes,
-  FunctionComponent,
-  PropsWithChildren,
-} from 'react';
+import NextLink from 'next/link';
+import { FunctionComponent } from 'react';
 
-// We remove `href` because we contruct those ourselves
-// in the component.
-type Props = PropsWithChildren<{
-  id: string;
-}> &
-  Omit<LinkProps, 'href'> &
-  AnchorHTMLAttributes<HTMLAnchorElement>;
+import { toWorkLink, WorkLinkProps } from '@weco/content/utils/links/work';
 
-function toWorkLink(props: Props): LinkProps {
-  const { id, ...rest } = props;
-
-  return {
-    href: {
-      pathname: '/works/[workId]',
-      query: { workId: id },
-    },
-    ...rest,
-  };
-}
-
-const WorkLink: FunctionComponent<Props> = ({ children, ...props }) => {
+const WorkLink: FunctionComponent<WorkLinkProps> = ({ children, ...props }) => {
   const { id, ...rest } = props;
 
   // GTM tracking relies on this data-component, so flag any change to it
@@ -38,4 +16,3 @@ const WorkLink: FunctionComponent<Props> = ({ children, ...props }) => {
 };
 
 export default WorkLink;
-export { toWorkLink };

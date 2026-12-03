@@ -6,9 +6,9 @@ import { LicenseData } from '@weco/common/utils/licenses';
 import Button from '@weco/common/views/components/Buttons';
 import Space from '@weco/common/views/components/styled/Space';
 import { Work } from '@weco/content/services/wellcome/catalogue/types';
+import { toWorkLink } from '@weco/content/utils/links/work';
 import { conceptOrSearchLink, getGenreTags } from '@weco/content/utils/works';
 import Tags, { TagType } from '@weco/content/views/components/Tags';
-import { toWorkLink } from '@weco/content/views/components/WorkLink';
 
 import {
   DetailsButtons,
