@@ -176,12 +176,13 @@ export const getServerData = async (
 
   // Resolve toggle values from the cached config + user's cookies. Presets go
   // in as overrides too, so this render reflects them before the cookies land.
-  const { featureFlags, phasedFlags, tests, modes } = getTogglesFromContext(
-    togglesResp,
-    context,
-    { ...presetValues, ...overrides },
-    resetIds
-  );
+  const { featureFlags, phasedFlags, tests, betaTestPaths, modes } =
+    getTogglesFromContext(
+      togglesResp,
+      context,
+      { ...presetValues, ...overrides },
+      resetIds
+    );
 
   const presetCookies = togglePresetCookies(presets, context.req.headers.host);
   if (presetCookies.length > 0) {
@@ -199,7 +200,13 @@ export const getServerData = async (
   // Read cookie consent status (analytics, marketing)
   const consentStatus = getAllConsentStates(context);
 
-  const toggles: Toggles = { featureFlags, phasedFlags, tests, modes };
+  const toggles: Toggles = {
+    featureFlags,
+    phasedFlags,
+    tests,
+    betaTestPaths,
+    modes,
+  };
 
   const serverData = {
     toggles,
