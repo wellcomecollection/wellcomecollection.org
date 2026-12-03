@@ -24,6 +24,8 @@ function toArchiveCategoryLink({ slug }: ArchiveCategoryLinkProps): LinkProps {
 const ArchiveCategoryLink: FunctionComponent<
   LinkFrom<ArchiveCategoryLinkProps>
 > = ({ children, slug, ...props }) => {
+  // GTM tracking relies on this data-component, so flag any change to it
+  // for the analyst
   return (
     <NextLink
       data-component="archive-category-link"

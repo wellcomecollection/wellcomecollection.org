@@ -28,6 +28,8 @@ function toWorkLink(props: Props): LinkProps {
 const WorkLink: FunctionComponent<Props> = ({ children, ...props }) => {
   const { id, ...rest } = props;
 
+  // GTM tracking relies on this data-component, so flag any change to it
+  // for the analyst
   return (
     <NextLink data-component="work-link" {...toWorkLink(props)} {...rest}>
       {children}
