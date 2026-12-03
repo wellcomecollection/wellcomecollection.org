@@ -110,7 +110,11 @@ const Icon: FunctionComponent<Props> = ({
       $sizeOverride={brandIconSize ? undefined : sizeOverride}
       style={
         brandIconSize
-          ? { width: brandIconSize, height: brandIconSize }
+          ? {
+              width: brandIconSize,
+              height: brandIconSize,
+              boxSizing: 'content-box',
+            }
           : undefined
       }
     >
