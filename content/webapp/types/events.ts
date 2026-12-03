@@ -57,12 +57,6 @@ export type Audience = {
   description?: prismic.RichTextField;
 };
 
-export type DateRange = {
-  firstDate: Date;
-  lastDate: Date;
-  repeats: number;
-};
-
 export type EventSchedule = {
   event: Event;
   isNotLinked: boolean;
