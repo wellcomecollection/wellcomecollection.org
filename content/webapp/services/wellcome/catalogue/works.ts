@@ -378,6 +378,54 @@ export async function getArchiveCollectionContents(
     : undefined;
 }
 
+export type ArchiveCollectionAccessCounts = {
+  onlineCount: number;
+  requestableCount: number;
+};
+
+// Uses the availabilities "online" bucket rather than the view-online access
+// method, which also includes restricted and closed digital items.
+//
+// Summing the two request buckets could count a work with both kinds of item twice:
+// That only impacts 222 works catalogue-wide and no archives and manuscripts (December 2026).
+// An exact count would need a second API call filtered to both methods (since the filter would also skew the online count if added to this one).
+export async function getArchiveCollectionAccessCounts(
+  collectionRootId: string,
+  shouldUseStagingApi?: boolean,
+  pipelineCluster?: string | null
+): Promise<ArchiveCollectionAccessCounts | undefined> {
+  const response = await catalogueQuery<unknown, Work>('works', {
+    params: {
+      'collection.root': collectionRootId,
+      aggregations: [
+        'availabilities',
+        'items.locations.accessConditions.method',
+      ],
+    },
+    pageSize: 1,
+    shouldUseStagingApi,
+    pipelineCluster,
+  });
+
+  if (response.type === 'Error' || !response.aggregations) return undefined;
+
+  const bucketCount = (
+    buckets: { count: number; data: { id: string } }[] | undefined,
+    id: string
+  ) => buckets?.find(bucket => bucket.data.id === id)?.count ?? 0;
+
+  const availabilityBuckets = response.aggregations.availabilities.buckets;
+  const accessMethodBuckets =
+    response.aggregations['items.locations.accessConditions.method']?.buckets;
+
+  return {
+    onlineCount: bucketCount(availabilityBuckets, 'online'),
+    requestableCount:
+      bucketCount(accessMethodBuckets, 'online-request') +
+      bucketCount(accessMethodBuckets, 'manual-request'),
+  };
+}
+
 export async function getWorkItemsClientSide(
   workId: string,
   signal: AbortSignal | null

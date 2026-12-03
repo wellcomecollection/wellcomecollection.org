@@ -161,6 +161,15 @@ The team is strong on front-end but may benefit from extra explanation of backen
 
 When implementing backend code, explain the reasoning behind technical decisions, not just what the code does.
 
+## Commits
+
+Keep commits small and focused on one change, so `git blame` on any line points at a commit whose message explains why that line changed:
+- One logical change per commit. If a message needs "and" to describe two unrelated things, split it into two commits
+- Keep refactors, renames, moves and formatting in their own commits, separate from behaviour changes, so a line that only moved doesn't blame back to an unrelated feature
+- Don't sweep in incidental tidy-ups (lint fixes, reworded comments, reordered imports) on lines the change doesn't otherwise touch. Leave them, or put them in a separate commit
+- When a task covers several changes, split them into separate commits rather than one batch at the end, staging file by file (or hunk by hunk) where needed
+- The message says why the change was made, not just what the diff shows
+
 ## Pull Requests
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for general contribution guidelines and repository conventions.
