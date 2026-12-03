@@ -19,7 +19,7 @@ import ArchiveCollectionContents from './ArchiveCollection.Contents';
 import ArchiveCollectionHero from './ArchiveCollection.Hero';
 
 const GuidanceSection = styled(Space).attrs({
-  $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
+  $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
 })`
   background-color: ${props => props.theme.color('warmNeutral.300')};
 `;
