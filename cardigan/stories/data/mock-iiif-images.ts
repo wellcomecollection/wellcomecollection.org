@@ -1,11 +1,13 @@
+import { imagesBaseUrl } from '@weco/cardigan/stories/data/images';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
 
+// Local copies of iiif.wellcomecollection.org/image/<id>/full/250,/0/default.jpg
 const mockIIIFImagesUrls: string[] = [
-  'https://iiif.wellcomecollection.org/image/L0033444/full/250%2C/0/default.jpg',
-  'https://iiif.wellcomecollection.org/image/V0014957/full/250%2C/0/default.jpg',
-  'https://iiif.wellcomecollection.org/image/V0011886/full/250%2C/0/default.jpg',
-  'https://iiif.wellcomecollection.org/image/L0085865/full/250%2C/0/default.jpg',
-];
+  'L0033444',
+  'V0014957',
+  'V0011886',
+  'L0085865',
+].map(id => `${imagesBaseUrl}/iiif/${id}.jpg`);
 
 const mockImages: Image[] = [
   {
