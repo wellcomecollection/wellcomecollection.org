@@ -14,7 +14,7 @@ export const darkCloudImageUrl = (size: ImageSize) =>
   `${imagesBaseUrl}/darkcloud-promo-${size}.png`;
 export const bookImageUrl = `${imagesBaseUrl}/book.png`;
 export const readingRoomImageUrl = `${imagesBaseUrl}/reading-room-3200x1800.jpg`;
-export const readingRoomClockImageUrl = `${imagesBaseUrl}/reading-room-clock-3200x3200.jpg`;
+const readingRoomClockImageUrl = `${imagesBaseUrl}/reading-room-clock-3200x3200.jpg`;
 
 export const image = (
   contentUrl = readingRoomImageUrl,

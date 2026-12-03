@@ -255,7 +255,7 @@ export const organisation: OrganisationType = {
   sameAs: [],
 };
 
-export const article: TransformedPrismicArticle = {
+const article: TransformedPrismicArticle = {
   type: 'articles',
   id: 'YLoCLhAAACEAfyuO',
   uid: 'a-dark-cloud',
