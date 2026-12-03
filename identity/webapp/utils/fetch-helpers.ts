@@ -67,7 +67,7 @@ async function parseResponseData(response: Response): Promise<unknown> {
  * Wrapper around fetch that throws FetchError for non-2xx responses
  * Similar to axios behavior of throwing on error status codes
  */
-export async function fetchWithErrorHandling(
+async function fetchWithErrorHandling(
   url: RequestInfo | URL,
   options?: RequestInit & { validateStatus?: (status: number) => boolean }
 ): Promise<Response> {

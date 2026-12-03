@@ -1,9 +1,9 @@
 import { redactAccessTokensFromPayload } from '@weco/common/utils/redact-access-tokens';
 
-import apmConfig from './apmConfig';
+import { server as serverApmConfig } from './apmConfig';
 
 function initApm(serviceName: string): void {
-  const config = apmConfig.server(serviceName);
+  const config = serverApmConfig(serviceName);
   if (process.env.NODE_ENV !== 'test' && config.serverUrl) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const agent = require('elastic-apm-node').start(config);

@@ -42,9 +42,9 @@ export function emptyPrismicQuery<
   };
 }
 
-export function emptyDocumentWithoutUid<
-  T extends prismic.PrismicDocumentWithoutUID,
->(data: T['data']): prismic.PrismicDocumentWithoutUID<T['data']> {
+function emptyDocumentWithoutUid<T extends prismic.PrismicDocumentWithoutUID>(
+  data: T['data']
+): prismic.PrismicDocumentWithoutUID<T['data']> {
   return {
     uid: null,
     id: '',

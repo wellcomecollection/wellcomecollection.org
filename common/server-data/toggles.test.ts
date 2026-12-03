@@ -260,6 +260,37 @@ describe('getTogglesFromContext', () => {
     });
   });
 
+  describe('betaTestPaths', () => {
+    it('lists the unfinished tests and their paths', () => {
+      const togglesResp = {
+        ...defaultTogglesResp,
+        tests: [
+          {
+            id: 'runningTest',
+            title: 'Running',
+            paths: ['/works'],
+            state: 'running',
+          },
+          {
+            id: 'readyTest',
+            title: 'Ready',
+            paths: ['/events'],
+            state: 'ready',
+          },
+          // A toggles.json from before the test commands
+          { id: 'oldTest', title: 'Old' },
+        ],
+      } as unknown as TogglesResp;
+
+      const result = getTogglesFromContext(togglesResp, createContext());
+
+      expect(result.betaTestPaths).toEqual([
+        { id: 'runningTest', paths: ['/works'] },
+        { id: 'readyTest', paths: ['/events'] },
+      ]);
+    });
+  });
+
   describe('tests', () => {
     // getTogglesFromContext uses the test IDs dynamically, so we cast
     // the result to access arbitrary keys
@@ -267,7 +298,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -283,7 +314,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -299,7 +330,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -314,7 +345,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -599,7 +630,7 @@ describe('getTogglesFromContext', () => {
       const togglesResp = {
         ...defaultTogglesResp,
         tests: [
-          { id: 'sampleTest', title: 'Sample', type: 'test', range: [0, 100] },
+          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
         ],
       } as unknown as TogglesResp;
 
@@ -805,7 +836,9 @@ describe('parseTogglePresets', () => {
 describe('validTogglePresets', () => {
   const togglesResp: TogglesResp = {
     featureFlags: [stagingApiFlag],
-    tests: [{ id: 'someTest', title: 'Some test', range: [0, 100] }],
+    tests: [
+      { id: 'someTest', title: 'Some test', paths: ['/'], state: 'ready' },
+    ],
     modes: [
       {
         id: 'kioskMode',

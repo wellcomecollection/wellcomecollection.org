@@ -29,7 +29,7 @@ type DataProps = {
   };
 };
 
-export const highlightToursMap = {
+const highlightToursMap = {
   audio: 'audio-without-descriptions',
   bsl: 'bsl',
   text: 'captions-and-transcripts',

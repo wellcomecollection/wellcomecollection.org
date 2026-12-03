@@ -167,5 +167,3 @@ export const ThumbnailsPaginator = () => {
     </StyledPaginatorButtons>
   );
 };
-
-export default ThumbnailsPaginator;

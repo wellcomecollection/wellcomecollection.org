@@ -2,8 +2,8 @@ import { Meta, StoryObj } from '@storybook/react';
 import { ComponentProps } from 'react';
 
 import { mockIIIFImagesUrls } from '@weco/cardigan/stories/data/mock-iiif-images';
-import ImageGridCard from '@weco/common/views/components/ImageGridCard';
 import { ConceptImagesArray } from '@weco/content/hooks/useConceptImageUrls';
+import ImageGridCard from '@weco/content/views/components/ImageGridCard';
 
 type StoryProps = ComponentProps<typeof ImageGridCard> & {
   imageCount: number;
@@ -22,6 +22,9 @@ const meta: Meta<StoryProps> = {
     },
   },
   parameters: {
+    // Images fade in over 0.7s after a re-render triggered by onLoad, which
+    // Chromatic's wait-for-images doesn't cover
+    chromatic: { delay: 1000 },
     gridSizes: {
       s: [12],
       m: [6],

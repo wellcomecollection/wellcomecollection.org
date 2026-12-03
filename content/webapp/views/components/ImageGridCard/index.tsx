@@ -120,7 +120,7 @@ const Meta = styled(Space).attrs({
   margin-bottom: 0;
 `;
 
-export type ImageGridCardProps = {
+type ImageGridCardProps = {
   images: ConceptImagesArray;
   title: string;
   description?: string;

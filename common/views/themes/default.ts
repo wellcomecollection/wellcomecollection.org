@@ -82,7 +82,7 @@ const GlobalStyle = createGlobalStyle`
 // Static theme instance for backward compatibility
 // Used by: TypeScript type definitions (styled.d.ts), test utilities, and Storybook configuration
 export default themeValues;
-export { GlobalStyle, cls };
+export { GlobalStyle };
 
 // Export ThemeInterface for styled-components type augmentation
 // Used by workspace styled.d.ts files to augment DefaultTheme

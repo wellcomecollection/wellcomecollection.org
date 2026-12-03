@@ -17,9 +17,6 @@ import {
 type SpaceSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type SpaceProperty = HorizontalSpaceProperty | VerticalSpaceProperty;
 
-export type ColumnKey =
-  's' | 'm' | 'l' | 'xl' | 'shiftM' | 'shiftL' | 'shiftXl';
-
 // The design system's colour tokens (`designSystemTheme.color`) are nested
 // objects of tinted scales; we flatten them to a `.`-separated map (e.g.
 // `neutral.10`, `ui.blue.40`) so they can be named in `theme.color(...)`.
@@ -360,13 +357,13 @@ export const brandButtonColors: Record<
 export type Size = keyof typeof sizes;
 
 // Factory functions that create media query helpers with specific sizes
-export const createMedia =
+const createMedia =
   (activeSizes: typeof sizes) =>
   (sizeLabel: Size, minOrMaxWidth: 'min-width' | 'max-width' = 'min-width') =>
   (styles: TemplateStringsArray | string): string =>
     `@media (${minOrMaxWidth}: ${activeSizes[sizeLabel]}) {${styles}}`;
 
-export const createMediaBetween =
+const createMediaBetween =
   (activeSizes: typeof sizes) =>
   (minBreakpoint: Breakpoint, maxBreakpoint: Breakpoint) =>
   (styles: string): string => {

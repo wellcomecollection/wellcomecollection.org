@@ -24,6 +24,13 @@ export const hexToRgb = (hex: string): RGB => {
     b: x & 0xff,
   };
 };
+
+export const averageColorBackground = (hex?: string): string | undefined => {
+  if (!hex) return undefined;
+  const { r, g, b } = hexToRgb(hex);
+  return `rgb(${r}, ${g}, ${b}, 0.5)`;
+};
+
 export const rgbToHex = (rgb: RGB): string =>
   Object.values(rgb).reduce((hex, x) => {
     const n = x.toString(16);

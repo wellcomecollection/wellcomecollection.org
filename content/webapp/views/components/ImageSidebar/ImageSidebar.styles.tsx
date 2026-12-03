@@ -16,7 +16,7 @@ export const SIDEBAR_COLUMNS = { default: 6, min: 3, max: 9 };
 
 // The narrowest the results grid gets, inside its padding, so on narrower
 // screens the sidebar can't reach 9 columns
-export const MIN_GRID_WIDTH = 200;
+const MIN_GRID_WIDTH = 200;
 
 /**
  * Full screen over everything below the `sm` breakpoint, sliding up from the
@@ -203,6 +203,9 @@ export const LoadingWrapper = styled.div`
   height: 350px;
 `;
 
+export const THUMBNAIL_MAX_HEIGHT_VH = 70;
+export const THUMBNAIL_ASPECT_RATIO_PROPERTY = '--thumbnail-aspect-ratio';
+
 export const ThumbnailPanel = styled(Space).attrs({
   $v: { size: 'md', properties: ['margin-bottom'] },
 })`
@@ -226,6 +229,32 @@ export const ThumbnailLink = styled(NextLink)`
     max-height: 100%;
 
     /* Safari doesn't respond to max-height/width like the other browsers, we need this to ensure it's not warped. */
+    object-fit: contain;
+  }
+`;
+
+export const LargeThumbnailPanel = styled(Space).attrs({
+  $v: { size: 'md', properties: ['margin-bottom'] },
+})`
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  background-color: ${props => props.theme.color(mediaBackgroundColor)};
+`;
+
+export const LargeThumbnailLink = styled(NextLink)<{ $background?: string }>`
+  display: block;
+  width: min(
+    100%,
+    ${THUMBNAIL_MAX_HEIGHT_VH}vh * var(${THUMBNAIL_ASPECT_RATIO_PROPERTY})
+  );
+  aspect-ratio: var(${THUMBNAIL_ASPECT_RATIO_PROPERTY});
+  background-color: ${props => props.$background || 'transparent'};
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
   }
 `;

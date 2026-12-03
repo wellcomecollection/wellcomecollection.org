@@ -136,7 +136,7 @@ export function convertIiifImageUri(
   }
 }
 
-export function convertPrismicImageUri(
+function convertPrismicImageUri(
   originalUri: string,
   requiredSize: number | 'full'
 ): string {

@@ -3,6 +3,7 @@ import styled from 'styled-components';
 
 import { subjectCategories } from '@weco/common/data/hardcoded-ids';
 import { typography } from '@weco/common/utils/classnames';
+import { convertImageUri } from '@weco/common/utils/convert-image-uri';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import PlainList from '@weco/common/views/components/styled/PlainList';
 
@@ -92,13 +93,22 @@ const CardLink = styled(NextLink)`
   }
 `;
 
+const IMAGE_WIDTHS = [120, 240, 360, 480];
+
+// From measuring the cards: about 29% of the window below `sm` (up to 219px),
+// 16% to `md`, 14% to `lg`, then the container stops growing at about 120px
+const IMAGE_SIZES =
+  '(min-width: 1440px) 120px, (min-width: 1024px) 14vw, (min-width: 768px) 17vw, 29vw';
+
 const SubCategoryListItem = ({
   path,
   title,
+  image,
   index,
 }: {
   path: string;
   title: string;
+  image: string;
   index: number;
 }) => {
   const basePath = '/collections/subjects';
@@ -115,7 +125,11 @@ const SubCategoryListItem = ({
       >
         <ImageContainer>
           <SubjectImage
-            src="https://api.images.cat/150/150/958cc734-06e2-433d-a82d-cbb32b02f3e5"
+            src={convertImageUri(image, IMAGE_WIDTHS[1])}
+            srcSet={IMAGE_WIDTHS.map(
+              width => `${convertImageUri(image, width)} ${width}w`
+            ).join(', ')}
+            sizes={IMAGE_SIZES}
             alt=""
           />
         </ImageContainer>
@@ -129,11 +143,12 @@ const SubjectsMenu = () => {
   return (
     <nav aria-label="Subject sub-categories">
       <SubCategoriesList data-component="thematic-subjects-menu">
-        {subjectCategories.map(({ path, title }, index) => (
+        {subjectCategories.map(({ path, title, image }, index) => (
           <SubCategoryListItem
             key={path}
             path={path}
             title={title}
+            image={image}
             index={index}
           />
         ))}

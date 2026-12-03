@@ -79,7 +79,7 @@ export function transformArticleToArticleBasic(article: Article): ArticleBasic {
   }))(article);
 }
 
-export const isArticle = (
+const isArticle = (
   doc: RawArticlesDocument | RawWebcomicsDocument
 ): doc is RawArticlesDocument => {
   return 'seasons' in doc.data;

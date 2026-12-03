@@ -1,10 +1,5 @@
 import type { AgentConfigOptions, ApmBase } from '@elastic/apm-rum';
-import {
-  createContext,
-  FunctionComponent,
-  PropsWithChildren,
-  useContext,
-} from 'react';
+import { createContext, FunctionComponent, PropsWithChildren } from 'react';
 
 import useApmRum from './useApmRum';
 
@@ -12,12 +7,7 @@ type ApmContextData = {
   apm?: ApmBase;
 };
 
-export const ApmContext = createContext<ApmContextData>({});
-
-export function useApmContext(): ApmContextData {
-  const contextState = useContext(ApmContext);
-  return contextState;
-}
+const ApmContext = createContext<ApmContextData>({});
 
 // The client APM config depends on env vars that are only set at runtime (they
 // differ between stage and prod, which share a build), so _document writes it

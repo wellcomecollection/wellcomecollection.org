@@ -24,7 +24,6 @@ import { Guide } from '@weco/content/types/guides';
 import { Page } from '@weco/content/types/pages';
 import { Project } from '@weco/content/types/projects';
 import { Season } from '@weco/content/types/seasons';
-import { Series } from '@weco/content/types/series';
 import { VisualStory } from '@weco/content/types/visual-stories';
 
 // Guide from schema.org
@@ -172,19 +171,6 @@ export function eventLdContentApi(event: EventContentApi): JsonLdObj[] {
         { type: 'Event' }
       );
     });
-}
-
-export function articleSeriesLd(series: Series): JsonLdObj {
-  return objToJsonLd(
-    {
-      headline: series.title,
-      contributor: contributorLd(series.contributors),
-      image: series.promo?.image?.contentUrl,
-      publisher: orgLd(wellcomeCollectionGallery),
-      url: `https://wellcomecollection.org/series/${series.id}`,
-    },
-    { type: 'Series' }
-  );
 }
 
 export function visualStoryLd(visualStory: VisualStory): JsonLdObj {

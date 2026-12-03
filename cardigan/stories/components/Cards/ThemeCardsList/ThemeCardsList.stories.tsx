@@ -2,9 +2,9 @@ import { Meta, StoryObj } from '@storybook/react';
 import { ComponentProps } from 'react';
 
 import { mockIIIFImagesUrls } from '@weco/cardigan/stories/data/mock-iiif-images';
-import ImageGridCard from '@weco/common/views/components/ImageGridCard';
 import { gridSize12 } from '@weco/common/views/components/Layout';
 import { ConceptImagesArray } from '@weco/content/hooks/useConceptImageUrls';
+import ImageGridCard from '@weco/content/views/components/ImageGridCard';
 import ScrollContainer from '@weco/content/views/components/ScrollContainer';
 import { ListItem } from '@weco/content/views/components/ScrollContainer/ScrollContainer.styles';
 
@@ -39,6 +39,11 @@ type StoryProps = ComponentProps<typeof ScrollContainer> & {
 const meta: Meta<StoryProps> = {
   title: 'Components/Cards/ThemeCardsList',
   component: ScrollContainer,
+  parameters: {
+    // ImageGridCard's images fade in over 0.7s after a re-render triggered by
+    // onLoad, which Chromatic's wait-for-images doesn't cover
+    chromatic: { delay: 1000 },
+  },
   args: {
     useShim: false,
     cols: 4,

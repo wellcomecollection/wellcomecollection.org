@@ -9,7 +9,7 @@ import Icon from '@weco/common/views/components/Icon';
 import TaslMarkup, { MarkupProps } from './Tasl.Markup';
 import { InfoContainer, StyledTasl, TaslButton, TaslIcon } from './Tasl.styles';
 
-export type Props = MarkupProps & {
+type Props = MarkupProps & {
   positionTop?: boolean;
 };
 

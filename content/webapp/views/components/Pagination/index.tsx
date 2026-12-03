@@ -10,7 +10,7 @@ import Icon from '@weco/common/views/components/Icon';
 import { designSystemColor } from '@weco/common/views/themes/config';
 import useUrlHash from '@weco/content/hooks/useUrlHash';
 
-export type Props = {
+type Props = {
   totalPages: number;
   ariaLabel: string;
   isOnDark?: boolean;
@@ -116,7 +116,7 @@ const ChevronWrapper = styled(Link)<{
   }}
 `;
 
-export const Pagination: FunctionComponent<Props> = ({
+const Pagination: FunctionComponent<Props> = ({
   totalPages,
   ariaLabel,
   isOnDark,

@@ -96,7 +96,7 @@ Both webapps run Next.js behind a custom Koa server (see `content/webapp/app.ts`
 
 Three categories, all defined in `toggles/webapp/toggles.ts`:
 - **Feature flags** (`experimental` / `permanent` / `stage`) — boolean, with a `defaultValue`. Add one by appending to `featureFlags` with `initialValue: false`, then `yarn deploy` from `toggles/webapp` to publish to S3/the dashboard.
-- **A/B tests** — cohort assignment happens in the Lambda@Edge layer (`cache/edge_lambdas/src/toggler.ts`), not in the webapp.
+- **Beta tests**: defined in `toggles/webapp/tests.ts` and started and finished by command (see `toggles/README.md`). Cohort assignment happens in CloudFront Functions (`cache/edge_lambdas/cloudfront_functions`), not in the webapp.
 - **Modes** — like a feature flag but the value is a selected option string rather than a boolean, activated via a cookie holding the chosen option's `id`. Defined in the `modes` array (e.g. `kioskMode` for Reading Room / Tenderness & Rage devices, `cataloguePipeline` for routing catalogue API queries to a specific Elasticsearch cluster via an `elasticCluster` param).
 
 Access patterns:
@@ -161,9 +161,24 @@ The team is strong on front-end but may benefit from extra explanation of backen
 
 When implementing backend code, explain the reasoning behind technical decisions, not just what the code does.
 
+## Commits
+
+Keep commits small and focused on one change, so `git blame` on any line points at a commit whose message explains why that line changed:
+- One logical change per commit. If a message needs "and" to describe two unrelated things, split it into two commits
+- Keep refactors, renames, moves and formatting in their own commits, separate from behaviour changes, so a line that only moved doesn't blame back to an unrelated feature
+- Don't sweep in incidental tidy-ups (lint fixes, reworded comments, reordered imports) on lines the change doesn't otherwise touch. Leave them, or put them in a separate commit
+- When a task covers several changes, split them into separate commits rather than one batch at the end, staging file by file (or hunk by hunk) where needed
+- The message says why the change was made, not just what the diff shows
+
 ## Pull Requests
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for general contribution guidelines and repository conventions.
+
+Keep PRs small and write them for the reviewer, so each one is quick to read and easy to reason about. This is guidance, not a rule: every extra PR is more notifications and overhead for the team, so don't split for the sake of it. When a split looks worthwhile, suggest it and let the human decide, rather than splitting on your own:
+- Aim for one purpose per PR. A small related fix can ride along, but unrelated changes are usually better as their own PR
+- When the work grows past what someone can review in one sitting, stop and propose how to split it (e.g. refactor first, then the behaviour change; or one PR per phase of a feature) rather than carrying on
+- If prep work (renames, moves, extracting a shared helper) would bury the main change, consider putting it in its own PR first
+- Tidy-ups that would distract from the main change are better raised as follow-ups
 
 Our PR template ([.github/pull_request_template.md](.github/pull_request_template.md)) asks for:
 - **What does this change?** - Detail the problem, why the change is needed, and how it solves it

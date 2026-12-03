@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
+import { ListedBetaTest } from '@weco/toggles';
 
 import Group from './toggles.Group';
 import {
@@ -34,21 +35,13 @@ const RadioLabel = styled.label`
   }
 `;
 
-export type AbTest = {
-  id: string;
-  title: string;
-  range: [number, number];
-  defaultValue: boolean;
-  description: string;
-  type: 'stage';
-};
 const ABTests = ({
   filteredAbTests,
   toggleStates,
   setToggleStates,
   onReset,
 }: {
-  filteredAbTests: AbTest[];
+  filteredAbTests: ListedBetaTest[];
   toggleStates: ToggleStates;
   setToggleStates: React.Dispatch<React.SetStateAction<ToggleStates>>;
   onReset: () => void;
@@ -97,13 +90,11 @@ const ABTests = ({
                       color: tokens.colors.text.secondary,
                     }}
                   >
-                    ({toggle.range[0]} - {toggle.range[1]})
+                    ({toggle.paths.join(', ')})
                   </span>
                 </span>{' '}
                 <ToggleStarButton toggleId={toggle.id} title={toggle.title} />
               </ToggleTitle>
-
-              <p>{toggle.description}</p>
 
               <RadioGroup aria-labelledby={`toggle-${toggle.id}`}>
                 <RadioLabel>

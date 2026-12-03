@@ -14,7 +14,7 @@ const Figure = styled.figure`
   }
 `;
 
-export type Props = {
+type Props = {
   id: number | string;
   embedUrl: string;
   caption?: prismic.RichTextField;

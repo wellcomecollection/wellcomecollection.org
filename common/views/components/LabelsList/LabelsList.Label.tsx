@@ -56,7 +56,7 @@ const LabelContainer = styled(Space).attrs({
 // Format labels (Display, Workshop, Book extract…)
 export const formatLabelColor: LabelColor = 'pink.30';
 
-export type Props = {
+type Props = {
   label: LabelType;
   defaultLabelColor?: LabelColor;
 };

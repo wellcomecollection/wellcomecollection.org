@@ -29,7 +29,7 @@ import { SiblingsGroup } from '@weco/content/types/siblings-group';
 
 import { fetcher, GetServerSidePropsPrismicClient } from '.';
 
-export const fetchLinks = [
+const fetchLinks = [
   ...commonPrismicFieldsFetchLinks,
   ...articlesFetchLinks,
   ...pagesFetchLinks,

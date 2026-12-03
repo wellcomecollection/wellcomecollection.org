@@ -8,7 +8,7 @@ import { GenericContentFields } from './generic-content-fields';
 import { Link } from './link';
 import { Season } from './seasons';
 
-export type BasePage = GenericContentFields<PagesDocumentDataBodySlice> & {
+type BasePage = GenericContentFields<PagesDocumentDataBodySlice> & {
   introText?: prismic.RichTextField;
   uid: string;
   seasons: Season[];

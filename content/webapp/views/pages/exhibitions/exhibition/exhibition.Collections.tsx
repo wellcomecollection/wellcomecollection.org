@@ -12,7 +12,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import { components } from '@weco/common/views/slices';
 import MoreLink from '@weco/content/views/components/MoreLink';
 
-export const Wrapper = styled(Space).attrs({
+const Wrapper = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
   as: 'section',
 })`
