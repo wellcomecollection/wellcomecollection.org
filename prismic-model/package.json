@@ -20,7 +20,6 @@
     "@aws-sdk/client-secrets-manager": "^3.1179.0",
     "@aws-sdk/client-sts": "^3.1179.0",
     "@prismicio/client": "^7.23.0",
-    "@types/form-data": "^2.5.0",
     "@types/node": "^24.10.0",
     "@types/yargs": "^17.0.5",
     "@weco/common": "1.0.0",

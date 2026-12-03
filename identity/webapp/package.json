@@ -1,7 +1,6 @@
 {
   "name": "@weco/identity",
   "version": "0.1.0",
-  "main": "index.js",
   "repository": {
     "url": "git@github.com:/wellcomecollection/identity.git",
     "directory": "packages/apps/account-management"
@@ -32,6 +31,8 @@
     "styled-components": "^6.4.2"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^7.0.1"
+    "@testing-library/jest-dom": "^7.0.1",
+    "@wellcometrust/wellcome-icons": "2.0.0",
+    "tabbable": "^6.4.0"
   }
 }

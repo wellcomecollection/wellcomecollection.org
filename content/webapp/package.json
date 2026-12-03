@@ -15,11 +15,16 @@
     "@koa/router": "^15.6.0",
     "@prismicio/client": "^7.23.0",
     "@prismicio/react": "3.5.0",
+    "@slicemachine/adapter-next": "^0.3.36",
     "@vimeo/player": "^2.25.1",
     "@weco/common": "1.0.0",
     "@weco/toggles": "1.0.0",
+    "@wellcometrust/wellcome-design-system": "2.1.0",
+    "cookies-next": "^4.1.1",
+    "focus-trap-react": "^11.0.3",
     "google-maps": "^4.3.3",
     "koa": "^3.3.0",
+    "lodash.debounce": "^4.0.8",
     "lodash.flattendeep": "^4.4.0",
     "lodash.throttle": "^4.1.1",
     "next": "16.4.6",
@@ -28,6 +33,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-photo-album": "^2.0.0",
+    "react-transition-group": "^4.4.5",
     "react-window": "^1.8.8",
     "reading-time": "^1.5.0",
     "rss": "^1.2.2",
@@ -36,6 +42,9 @@
   },
   "devDependencies": {
     "@types/openseadragon": "^4.1.0",
-    "@types/rss": "^0.0.32"
+    "@types/rss": "^0.0.32",
+    "@wellcometrust/wellcome-icons": "2.0.0",
+    "tabbable": "^6.4.0",
+    "uuid": "^11.1.1"
   }
 }
