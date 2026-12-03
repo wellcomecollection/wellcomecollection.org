@@ -330,3 +330,34 @@ export const MessageClose = styled.button`
   line-height: 1.2;
   cursor: pointer;
 `;
+
+/** The title and id on one line, sharing a baseline */
+export const TitleAndId = styled.span`
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: ${tokens.spacing.sm};
+`;
+
+export const ToggleId = styled.span`
+  font-family: ${tokens.typography.fontFamilyMono};
+  font-size: ${tokens.typography.fontSize.xsmall};
+  color: ${tokens.colors.text.secondary};
+`;
+
+export const ResetLink = styled.button`
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: ${tokens.typography.fontFamily};
+  font-size: inherit;
+  font-weight: 600;
+  color: ${tokens.colors.info.text};
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: ${tokens.focus.outline};
+    box-shadow: ${tokens.focus.boxShadow};
+  }
+`;
