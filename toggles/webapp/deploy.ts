@@ -2,8 +2,21 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { info } from 'console';
 
 import { TogglesResp } from '.';
+import {
+  checkFinishedIdsFree,
+  listedTests,
+  validateDefinitions,
+  withDefinitions,
+} from './beta-test-definitions';
 import { dateActivatedFor, dateCreatedFor } from './lifecycleDates';
-import { getTogglesObject, putTogglesObject } from './s3-utils';
+import {
+  getTestsObject,
+  getTogglesObjectWithEtag,
+  invalidateTestsObject,
+  putTestsObject,
+  putTogglesObject,
+} from './s3-utils';
+import tests, { BetaTestDefinition } from './tests';
 import localToggles, {
   FeatureFlagDefinition,
   PhasedFlagDefinition,
@@ -130,11 +143,13 @@ export const withDefaultPhaseUnmodified = (
 };
 
 export async function deploy(client: S3Client): Promise<void> {
+  // Widened, as an empty `as const` list has items of type never
+  const localTests: readonly BetaTestDefinition[] = tests;
   // Check for duplicate IDs across feature flags, phased flags, tests, and modes
   const allIds = [
     ...localToggles.featureFlags.map(f => f.id),
     ...localToggles.phasedFlags.map((f: PhasedFlagDefinition) => f.id),
-    ...localToggles.tests.map(t => t.id),
+    ...localTests.map(t => t.id),
     ...localToggles.modes.map(m => m.id),
   ];
   const duplicates = allIds.filter((id, index) => allIds.indexOf(id) !== index);
@@ -145,7 +160,8 @@ export async function deploy(client: S3Client): Promise<void> {
     );
   }
 
-  const remoteToggles = await getTogglesObject(client);
+  const { toggles: remoteToggles, etag: togglesEtag } =
+    await getTogglesObjectWithEtag(client);
   const remoteFeatureFlags = remoteToggles.featureFlags ?? [];
   const remotePhasedFlags = remoteToggles.phasedFlags ?? [];
 
@@ -156,38 +172,44 @@ export async function deploy(client: S3Client): Promise<void> {
     ...localToggles.phasedFlags,
   ]);
 
-  // We don't bother looking at the `.tests` during deployments as the `defaultValue`s
-  // don't do anything as values are randomly assigned.
-  // We should probably look at the structure of features vs tests.
+  validateDefinitions(localTests, localToggles);
+  const published = await getTestsObject(client);
+  checkFinishedIdsFree(published.file, [
+    ...localToggles.featureFlags.map(f => f.id),
+    ...localToggles.phasedFlags.map((f: PhasedFlagDefinition) => f.id),
+    ...localToggles.modes.map(m => m.id),
+  ]);
+  const testsToDeploy = withDefinitions(
+    published.file,
+    localTests,
+    new Date().toISOString()
+  );
+
   const toggles: TogglesResp = {
     featureFlags: featureFlagsToDeploy,
     phasedFlags: phasedFlagsToDeploy,
-    tests: localToggles.tests,
+    tests: listedTests(testsToDeploy),
     // Spread to convert from readonly (due to `as const` in the config, which
     // gives us literal ModeId types) to a mutable array for the response type.
     modes: [...localToggles.modes],
   };
 
-  // GA4 now limits event parameter values to 100 characters: https://support.google.com/analytics/answer/9267744?hl=en
-  // So instead of sending the whole toggles JSON blob we send a concatenated string of only the toggle names (preceeded with a ! if the toggle is false).
-  const potentialToggleString = toggles.tests
-    .map(toggle => `!${toggle.id}`) // replicating the condition of all toggles being false gives the longest possible string.
-    .join(',');
-
-  // We throw an error here if this string could exceed 100 characters, i.e. if all test toggle values were false.
-  // This is a bit of a hack due to GA limiting the amount of characters we can send.
-  // If it turns into a problem we may need to revisit, but I'm hoping this is a practical solution.
-  if (potentialToggleString.length > 100) {
-    throw new Error(
-      `The combined test toggle ids have too many characters to be sent to Google Analytics.\n
-      The maximum is 100 characters, we would be sending ${potentialToggleString.length} characters.\n
-      Check if any toggles are no longer required and can be removed and/or shorten the new id.\n`
-    );
+  // tests.json first, so toggles.json never lists a test it doesn't record.
+  // Written when missing too, so the first deploy publishes it with no tests.
+  if (
+    published.etag === undefined ||
+    JSON.stringify(testsToDeploy) !== JSON.stringify(published.file)
+  ) {
+    await putTestsObject(client, { file: testsToDeploy, etag: published.etag });
   }
+  // Every deploy, so a repeat run retries an invalidation that failed
+  await invalidateTestsObject();
 
+  // Fails if a test command has changed toggles.json since it was read
   const { $metadata: putObjectResponseMetadata } = await putTogglesObject(
     client,
-    toggles
+    toggles,
+    togglesEtag
   );
 
   if (putObjectResponseMetadata.httpStatusCode === 200) {
