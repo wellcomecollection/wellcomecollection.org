@@ -121,7 +121,7 @@ export type Props = {
   location: ValidLocations;
 };
 
-export type ValidLocations = 'header' | 'search' | 'page';
+type ValidLocations = 'header' | 'search' | 'page';
 
 const SearchBar: FunctionComponent<Props> = ({
   inputValue,

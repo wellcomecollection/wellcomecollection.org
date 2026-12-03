@@ -47,8 +47,6 @@ type Props = {
   shouldHideRelatedStories: boolean;
 };
 
-export type ExhibitionOf = (ExhibitionType | EventBasic)[];
-
 const DateInfo = ({
   endDate,
   startDate,

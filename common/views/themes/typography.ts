@@ -19,7 +19,7 @@ import { pageBackgroundColor } from '@weco/common/views/themes/config';
 export const bodyStrongFontWeight =
   designSystemTheme.typography.body.strong?.lg?.fontWeight ?? 'bold';
 
-export const typographyMixin = (
+const typographyMixin = (
   category: 'body' | 'caption' | 'display' | 'label' | 'heading',
   size: TypographySizeKey,
   weight: 'regular' | 'strong',

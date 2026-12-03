@@ -183,7 +183,7 @@ export type ArchiveLabels = {
 };
 
 /** Whether work is available online. */
-export const isAvailableOnline = (work: Work): boolean =>
+const isAvailableOnline = (work: Work): boolean =>
   (work.availabilities ?? []).some(({ id }) => id === 'online');
 
 /**

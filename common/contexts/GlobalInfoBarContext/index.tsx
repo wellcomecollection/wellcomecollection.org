@@ -40,5 +40,4 @@ const GlobalInfoBarContextProvider: FunctionComponent<PropsWithChildren> = ({
   );
 };
 
-export default GlobalInfoBarContext;
 export { GlobalInfoBarContextProvider, useGlobalInfoBarContext };

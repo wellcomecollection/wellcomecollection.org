@@ -130,12 +130,6 @@ const AnimatedLink = styled(NextLink)<AnimatedUnderlineProps>`
   }
 `;
 
-export const Anchor = styled.a.attrs({
-  className: typography('body', 'md', 'strong'),
-})`
-  color: ${props => props.theme.color('black')};
-`;
-
 type InPageNavAnimatedLinkProps = {
   $isActive?: boolean;
   $hasStuck: boolean;

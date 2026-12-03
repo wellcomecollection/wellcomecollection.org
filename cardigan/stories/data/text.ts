@@ -36,13 +36,6 @@ export const prismicRichTextMultiline: PrismicRichTextField = [
   },
 ];
 
-export const text = (): PrismicRichTextField[] =>
-  Array(2).fill({
-    type: 'paragraph',
-    text: 'Sed sit amet finibus velit. Sed ornare eu enim eget varius. Integer molestie ultrices leo non malesuada. Mauris quis dui vitae erat congue maximus. Nullam fringilla at ante vitae convallis.',
-    spans: [],
-  });
-
 export const smallText = (): PrismicRichTextField => [
   {
     type: 'paragraph',

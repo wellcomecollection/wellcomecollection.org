@@ -221,7 +221,7 @@ type Props = {
   currentPathname?: string;
 };
 
-export const KioskNavigation: FunctionComponent<Props> = memo(
+const KioskNavigation: FunctionComponent<Props> = memo(
   ({ pageId, pageType, currentPathname }) => {
     const { kioskMode } = useModes();
     const { isReadingRoomKiosk, kioskHomepageUrl } = useKiosk();

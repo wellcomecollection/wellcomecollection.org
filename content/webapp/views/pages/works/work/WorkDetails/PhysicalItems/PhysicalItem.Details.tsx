@@ -60,7 +60,7 @@ const DetailHeading = styled.h3.attrs({
   margin-bottom: 0;
 `;
 
-export type Props = {
+type Props = {
   item: PhysicalItem;
   work: Work;
   accessDataIsStale: boolean;

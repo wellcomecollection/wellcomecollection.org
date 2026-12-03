@@ -84,7 +84,7 @@ export type TextAndIconsItem = {
   icons: ImageType[];
 };
 
-export type Props = {
+type Props = {
   item: TextAndImageItem | TextAndIconsItem;
 };
 

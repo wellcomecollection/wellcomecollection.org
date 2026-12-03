@@ -34,7 +34,7 @@ export function dedupeAndPluraliseRoles(roles: string[]): string[] {
   return pluralised;
 }
 
-export function getContributorsTitle(
+function getContributorsTitle(
   roles: string[],
   titlePrefix = 'About the'
 ): string {

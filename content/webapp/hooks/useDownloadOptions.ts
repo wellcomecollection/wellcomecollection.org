@@ -28,7 +28,7 @@ import useTransformedIIIFImage from './useTransformedIIIFImage';
  * type - iiifImageLocation covers that case, passed from the /images.tsx
  * page's getServerSideProps.
  */
-export function useDownloadOptions(
+function useDownloadOptions(
   iiifImageLocation?: DigitalLocation
 ): DownloadOption[] {
   const { work, currentCanvas, transformedManifest } = useItemViewerContext();

@@ -53,7 +53,7 @@ export type UndefinableToOptional<T> = Flatten<
  * e.g. Flatten<{ a: string } & { b: string }>
  * { a: string, b: string }
  */
-export type Flatten<T> = {
+type Flatten<T> = {
   [P in keyof T]: T[P];
 };
 
@@ -68,14 +68,3 @@ export type Flatten<T> = {
 export type ElementFromComponent<C extends FunctionComponent> = ReactElement<
   ComponentProps<C>
 >;
-
-/**
- * {@link https://stackoverflow.com/questions/41285211/overriding-interface-property-type-defined-in-typescript-d-ts-file}
- *
- * type Old = { title: string }
- * type New = { title?: string }
- * type T = Old & New // { title: string } <= undesired
- * Override<Old, New> // { title?: string } <= desired
- *
- */
-export type Override<T, R> = Omit<T, keyof R> & R;

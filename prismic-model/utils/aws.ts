@@ -6,7 +6,7 @@ import { AssumeRoleCommand, STSClient } from '@aws-sdk/client-sts';
 
 import { region } from '@weco/prismic-model/config';
 
-export const awsAccounts = {
+const awsAccounts = {
   platform: { account: '760097843905' },
   workflow: { account: '299497370133' },
   storage: { account: '975596993436' },

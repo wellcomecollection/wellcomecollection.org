@@ -13,7 +13,7 @@ import {
   UserInfo,
 } from '@weco/common/model/user';
 
-export type State = 'initial' | 'loading' | 'signedin' | 'signedout' | 'failed';
+type State = 'initial' | 'loading' | 'signedin' | 'signedout' | 'failed';
 
 export type UserContextProps = {
   user?: UserInfo;

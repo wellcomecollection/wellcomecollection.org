@@ -35,7 +35,7 @@ import {
   InferDataInterface,
   isFilledLinkToDocumentWithData,
 } from '@weco/common/services/prismic/types';
-export type InferCustomType<T> =
+type InferCustomType<T> =
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   T extends prismic.PrismicDocument<infer _Data, infer CustomType>
     ? CustomType

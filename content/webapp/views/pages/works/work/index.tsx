@@ -66,7 +66,7 @@ export type Props = {
   guidanceItems?: (Guide | Page)[];
 };
 
-export const WorkPage: NextPage<Props> = ({
+const WorkPage: NextPage<Props> = ({
   work,
   apiUrl,
   archiveCategorySlug,

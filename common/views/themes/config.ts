@@ -357,13 +357,13 @@ export const brandButtonColors: Record<
 export type Size = keyof typeof sizes;
 
 // Factory functions that create media query helpers with specific sizes
-export const createMedia =
+const createMedia =
   (activeSizes: typeof sizes) =>
   (sizeLabel: Size, minOrMaxWidth: 'min-width' | 'max-width' = 'min-width') =>
   (styles: TemplateStringsArray | string): string =>
     `@media (${minOrMaxWidth}: ${activeSizes[sizeLabel]}) {${styles}}`;
 
-export const createMediaBetween =
+const createMediaBetween =
   (activeSizes: typeof sizes) =>
   (minBreakpoint: Breakpoint, maxBreakpoint: Breakpoint) =>
   (styles: string): string => {

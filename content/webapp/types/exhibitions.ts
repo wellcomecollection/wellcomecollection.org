@@ -19,7 +19,7 @@ import { Season } from './seasons';
 import { Series } from './series';
 
 // e.g. 'Permanent'
-export type ExhibitionFormat = {
+type ExhibitionFormat = {
   id: string;
   title: string;
   description?: string;

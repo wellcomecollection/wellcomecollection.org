@@ -1,4 +1,5 @@
 import type { PublishedBetaTest } from './beta-test-definitions';
+import type { StoreEntry } from './beta-test-store';
 import type { BetaTestDefinition } from './tests';
 
 // Fixtures use made-up flags, which the real flag types would reject
@@ -39,4 +40,15 @@ export const running = (
     { at: ADDED, change: 'added' },
     { at: ADDED, change: 'started', version: 1, enrolment, split: 50 },
   ],
+});
+
+export const entry = (
+  id: string,
+  paths: string[] = ['/works']
+): StoreEntry => ({
+  id,
+  version: 1,
+  enrolment: 100,
+  split: 50,
+  paths,
 });
