@@ -4,7 +4,6 @@ import type {
   ContentResource,
   Manifest,
   MetadataItem,
-  Range,
   ResourceType,
   SearchService,
   Service,
@@ -56,10 +55,6 @@ export type DownloadOption = {
 
 export type ItemsStatus =
   'allStandard' | 'noStandard' | 'mixedStandardAndNonStandard';
-
-export type TransformedRange = Omit<Range, 'items'> & {
-  items: (TransformedRange | TransformedCanvas)[];
-};
 
 export type Auth = {
   externalAccessService: TransformedAuthService | undefined;
