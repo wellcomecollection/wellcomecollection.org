@@ -5,11 +5,11 @@ import { fetchIIIFPresentationManifest } from '@weco/content/services/iiif/fetch
 import { transformManifest } from '@weco/content/services/iiif/transformers/manifest';
 import { Image, Work } from '@weco/content/services/wellcome/catalogue/types';
 import { getWorkClientSide } from '@weco/content/services/wellcome/catalogue/works';
+import { toWorksImagesLink } from '@weco/content/utils/links/image';
 import {
   getDigitalLocationOfType,
   getProductionDates,
 } from '@weco/content/utils/works';
-import { toWorksImagesLink } from '@weco/content/views/components/ImageLink';
 import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
 
 /**
