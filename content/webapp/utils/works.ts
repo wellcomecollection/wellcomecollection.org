@@ -27,7 +27,7 @@ import {
   TransformedManifest,
 } from '@weco/content/types/manifest';
 import { toConceptLink } from '@weco/content/utils/links/concept';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import { TagType } from '@weco/content/views/components/Tags';
 
 /**

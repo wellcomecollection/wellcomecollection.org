@@ -10,8 +10,8 @@ import {
   WorkBasic,
 } from '@weco/content/services/wellcome/catalogue/types';
 import { getWorks } from '@weco/content/services/wellcome/catalogue/works';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import MoreLink from '@weco/content/views/components/MoreLink';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
 import Tabs from '@weco/content/views/components/Tabs';
 import WorksSearchResults from '@weco/content/views/components/WorksSearchResults';
 

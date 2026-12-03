@@ -11,7 +11,7 @@ import {
   emptyImagesProps,
   ImagesProps,
   toQuery,
-} from '@weco/content/views/components/SearchPagesLink/Images';
+} from '@weco/content/utils/links/search/images';
 
 import { catalogueQuery, looksLikeCanonicalId, notFound } from '.';
 import { CatalogueImagesApiProps, CatalogueResultsList, Image } from './types';

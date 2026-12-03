@@ -6,9 +6,9 @@ import { Container } from '@weco/common/views/components/styled/Container';
 import { Grid, GridCell } from '@weco/common/views/components/styled/Grid';
 import Space from '@weco/common/views/components/styled/Space';
 import type { ArchiveCategory } from '@weco/content/services/wellcome/catalogue/archiveCategories';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import ArchiveCategoryCard from '@weco/content/views/components/ArchiveCategoryCard';
 import MoreLink from '@weco/content/views/components/MoreLink';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
 
 const Title = styled.h2.attrs({
   className: typography('heading', 'xl', 'strong', 'sans'),
