@@ -99,7 +99,7 @@ export async function invalidateTestsObject(): Promise<void> {
 
 /** Clears toggles.json, reporting a failure as invalidateTestsObject does. */
 export async function invalidateTogglesObject(): Promise<void> {
-  await invalidateReporting(key);
+  await invalidateReporting(TOGGLES_OBJECT_KEY);
 }
 
 async function invalidateReporting(objectKey: string): Promise<void> {
