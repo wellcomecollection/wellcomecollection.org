@@ -4,12 +4,9 @@ import { PropsWithChildren } from 'react';
 
 import { parseCsv, quoteVal } from './csv';
 import { isInTuple, isNotUndefined } from './type-guards';
-import { OptionalToUndefined, UndefinableToOptional } from './utility-types';
+import { UndefinableToOptional } from './utility-types';
 
 export type QueryParam = ParsedUrlQuery[string];
-export type QueryTo<Props> = (
-  query: ParsedUrlQuery
-) => OptionalToUndefined<Props>;
 export type LinkFrom<Props> = PropsWithChildren<Props> &
   Omit<LinkProps, 'href'>;
 
