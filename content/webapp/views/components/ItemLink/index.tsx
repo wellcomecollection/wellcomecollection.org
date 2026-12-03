@@ -67,4 +67,4 @@ function toWorksItemLink({ workId, props }: ToLinkProps): LinkProps {
   };
 }
 
-export { toWorksItemLink, fromQuery, emptyItemProps };
+export { toWorksItemLink, fromQuery };
