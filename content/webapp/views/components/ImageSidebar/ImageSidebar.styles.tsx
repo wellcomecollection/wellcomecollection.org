@@ -238,7 +238,13 @@ export const LargeThumbnailPanel = styled(Space).attrs({
 })`
   display: flex;
   justify-content: center;
-  padding: 10px;
+  ${props =>
+    props.theme.makeSpacePropertyValues('sm', [
+      'padding-top',
+      'padding-right',
+      'padding-bottom',
+      'padding-left',
+    ])}
   background-color: ${props => props.theme.color(mediaBackgroundColor)};
 `;
 
