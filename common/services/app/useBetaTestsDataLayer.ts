@@ -41,8 +41,9 @@ const useBetaTestsDataLayer = (betaTestPaths?: BetaTestPaths): void => {
       }
     };
 
-    // Before the history changes, so GTM's history change trigger sees the
-    // new page's value, then again with the new page's own test paths
+    // Two listeners. beforeHistoryChange runs before the URL changes, so GTM's
+    // history change trigger already has the new page's value. routeChangeComplete
+    // runs again once the new page's own test paths have arrived.
     router.events.on('beforeHistoryChange', publish);
     router.events.on('routeChangeComplete', publish);
     return () => {
