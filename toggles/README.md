@@ -73,16 +73,85 @@ To add a new mode:
 - Add a new entry to the `modes` array with its `options`.
 - Log in to AWS and run `yarn deploy`. This will make it available on the [toggles dashboard](https://dash.wellcomecollection.org/toggles/).
 
-### 4. A/B tests
+### 4. Beta tests
 
-This is to serve different content to different cohorts of people randomly based on a toggle.
-A/B tests don't have a `defaultValue` — values are randomly assigned to users.
+A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. The webapp finds out a visitor's group from the test's `toggle_{id}` cookie, which is `true` for the variant and `false` for the control.
 
-The implementation for A/B testing is contained within the [cache directory of this repo](../cache).
-You can read more about it there.
+Some words used below:
 
-We replicate the tests in [the Lambda@Edge](../cache/edge_lambdas/src/toggler.ts) here to allow
-people to explicitly set which cohort they would like to be in.
+- Variant: the new version a test shows.
+- Control: the current version, shown to the rest of a test's visitors for comparison.
+- Ramp: starting a test at a lower enrolment, then raising it to the planned one.
+- Canary: a test on stage that changes nothing, so a check can confirm visitors are being assigned.
+- ETag: S3's version tag for a file. A write that sends it (If-Match) fails if someone else has written since it was read.
+- Invalidate: tell CloudFront to drop its cached copy of a file, so visitors get the new one.
+
+To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. The test is then ready: nobody is in it yet, but you can preview it. Each entry has:
+
+- `paths`: the pages it applies to, and the pages under them. `/works` covers every work page. `/` covers only the home page.
+- `enrolment`: the percentage of visitors who have accepted analytics cookies who are in the test.
+- `split`: the percentage of those visitors who get the new version (the variant). The rest get the current version (the control).
+- `flag` and `value`, if the new version is a feature flag turned on or a phase of a phased flag. Visitors in the variant then get that value.
+
+`enrolment` and `split` can't be edited in `tests.ts` while the test runs.
+
+To preview a ready test, set its own cookie, `toggle_ID=true` for the variant or `false` for the control. That only affects code that reads the test directly. A test with a `flag` only sets the flag once the test is running, so before then, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
+
+Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
+
+The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
+
+Start and finish a test from `toggles/webapp`. Each command takes `--env=stage` or `--env=prod` and takes effect in about a minute, with no deploy.
+
+```
+yarn startTest --id=newTags --env=prod [--ramp=5]
+yarn rampTest --id=newTags --env=prod
+yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Variant slows the works page"
+yarn finishTest --id=newTags --env=prod --decision=ship|drop|revise
+yarn showTests [--all]
+```
+
+- `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
+- `changeTest` is for exceptions, and needs a reason.
+- `finishTest` stops the test, so nobody is assigned any more and everyone gets what is public. `--decision` records what you decided: `ship` (release it), `drop` (don't release it) or `revise` (try a changed version as a new test). Finishing with `drop` is also the quick way to roll back a broken variant.
+- `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
+
+On prod, each command makes three changes, in this order:
+
+1. Records the change in [`tests.json`](https://toggles.wellcomecollection.org/tests.json), the public record of every test.
+2. Updates the list of unfinished tests in `toggles.json`.
+3. Writes the running tests to the store.
+
+If one fails, run the same command again. It only redoes the steps that didn't happen.
+
+Stage keeps no record, and only its store changes. The stage store holds a canary, a test that changes nothing on any page, so a check on stage can confirm that visitors are being assigned. It also holds any test you start there with `--env=stage`, and `finishTest --env=stage` clears that test again.
+
+What deploying and starting a test do on prod. How the functions then assign visitors is in the [cache README](../cache/README.md#beta-test-functions).
+
+```mermaid
+sequenceDiagram
+    actor D as Developer
+    participant TJ as tests.json
+    participant TG as toggles.json
+    participant KVS as Prod KeyValueStore
+    participant RQ as Request function
+    D->>D: yarn deploy
+    D->>TJ: Publish the new test as ready (If-Match)
+    D->>TG: List it as ready (If-Match)
+    D->>D: yarn startTest --id=newTags --env=prod
+    D->>TG: Read, with ETag
+    D->>KVS: Read tests key, with ETag
+    D->>TJ: Read, with ETag
+    Note over D,KVS: Each write fails if someone wrote since the read. tests.json is read last, so a run that finds its change already recorded can't write an older state back. A repeat run only redoes the writes that didn't happen.
+    D->>TJ: Record the change (If-Match), then invalidate
+    D->>TG: Update the unfinished tests (If-Match), then invalidate
+    D->>KVS: Write the running tests (If-Match)
+    Note over KVS,RQ: About a minute to reach every edge
+    RQ->>KVS: Next request reads the new tests
+    Note over D,KVS: On stage, only the stage store is written, and it keeps the canary
+```
+
+`yarn deploy` refuses to run if the definition of a ready or running test has been deleted, if a running test's percentages, paths, flag or value have changed, or if a finished test's definition has changed beyond its title, description and links. A finished test stays finished, so test a revised feature as a new test with a new id. Its definition can stay in `tests.ts` until the code that reads it is removed.
 
 ## Overriding toggles for yourself
 
@@ -92,7 +161,7 @@ Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` coo
 | ----------- | ---------------------------------------------- | --------------------------- |
 | Phased flag | A phase id, or `off` once a phase is public    | The public phase            |
 | Mode        | An option id                                   | Inactive                    |
-| A/B test    | `true` (test group) or `false` (control group) | Randomly assigned           |
+| Beta test   | `true` (variant) or `false` (control)          | Assigned by the test        |
 
 Feature flags depend on their type and on whether they're public (`defaultValue: true`). What you see for each cookie value:
 

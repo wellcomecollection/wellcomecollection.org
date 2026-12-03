@@ -2,13 +2,13 @@ import { getCookie, getCookies } from 'cookies-next';
 import { useCallback, useEffect, useState } from 'react';
 
 import {
+  ListedBetaTest,
   ModeDefinition,
   personalFeatureFlagValue,
   personalPhaseValue,
   PublishedPhasedFlag,
 } from '@weco/toggles';
 
-import { AbTest } from '../toggles.ABTests';
 import {
   FeatureFlag,
   MAX_STARRED_TOGGLES,
@@ -32,7 +32,7 @@ export const useTogglesData = (
   const [phasedFlagStates, setPhasedFlagStates] = useState<
     Record<string, string>
   >({});
-  const [abTests, setAbTests] = useState<AbTest[]>([]);
+  const [abTests, setAbTests] = useState<ListedBetaTest[]>([]);
   const [modes, setModes] = useState<ModeDefinition[]>([]);
   const [modeStates, setModeStates] = useState<Record<string, string>>({});
   const [starredIds, setStarredIds] = useState<string[]>([]);
@@ -44,7 +44,7 @@ export const useTogglesData = (
         const flags: FeatureFlag[] = json.featureFlags ?? [];
         const phasedFlagDefinitions: PublishedPhasedFlag[] =
           json.phasedFlags ?? [];
-        const tests: AbTest[] = json.tests ?? [];
+        const tests: ListedBetaTest[] = json.tests ?? [];
         const modeDefinitions: ModeDefinition[] = json.modes ?? [];
 
         setFeatureFlags(flags);
