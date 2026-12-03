@@ -3,7 +3,7 @@
 const path = require('path');
 
 module.exports = {
-  setupFilesAfterEnv: ['<rootDir>test/setupTests.ts'],
+  setupFilesAfterEnv: ['<rootDir>/test/setupTests.ts'],
   testPathIgnorePatterns: ['lib'],
   testEnvironment: 'jest-environment-jsdom',
   // Transform `@wellcometrust/wellcome-design-system`, `@wellcometrust/wellcome-icons`, `@prismicio`, and `esm-env` because they ship ESM syntax
