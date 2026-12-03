@@ -1,0 +1,21 @@
+name: "Knip"
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  knip:
+    name: knip
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: install Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    # Reports unused files, exports, types and dependencies, and dependencies
+    # a workspace uses without listing. Config is in knip.jsonc
+    - name: yarn knip
+      run: yarn install && yarn knip
