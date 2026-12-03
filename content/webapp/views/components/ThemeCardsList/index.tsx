@@ -2,7 +2,6 @@ import { FunctionComponent, useEffect, useRef, useState } from 'react';
 
 import { useFeatureFlags, useModes } from '@weco/common/server-data/Context';
 import { DataGtmProps } from '@weco/common/utils/gtm';
-import ImageGridCard from '@weco/common/views/components/ImageGridCard';
 import { gridSize12 } from '@weco/common/views/components/Layout';
 import { SizeMap } from '@weco/common/views/components/styled/Grid';
 import LL from '@weco/common/views/components/styled/LL';
@@ -13,6 +12,7 @@ import {
   ConceptType,
 } from '@weco/content/services/wellcome/catalogue/types';
 import { toConceptLink } from '@weco/content/views/components/ConceptLink';
+import ImageGridCard from '@weco/content/views/components/ImageGridCard';
 import ScrollContainer from '@weco/content/views/components/ScrollContainer';
 
 import { Description, ListItem, Title } from './ThemeCardsList.styles';
