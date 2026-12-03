@@ -11,6 +11,7 @@ export type WorkAggregations = {
   'subjects.label'?: WellcomeAggregation<UnidentifiedBucketData>;
   'contributors.agent.label'?: WellcomeAggregation<UnidentifiedBucketData>;
   'archive.category'?: WellcomeAggregation;
+  'items.locations.accessConditions.method'?: WellcomeAggregation;
   type: 'Aggregations';
 };
 

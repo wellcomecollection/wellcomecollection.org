@@ -41,10 +41,11 @@ export function checkVariantAhead(
 }
 
 /**
- * Checks a new public value for a flag against the running tests that vary
- * it. Throws if it moves past a test's variant, which would hold that
- * variant's visitors back, and returns a note when it reaches the variant,
- * which leaves the test nothing to compare.
+ * Checks a new public value for a flag against the running tests that use
+ * it. Throws if the new value is later than a test's variant, because visitors
+ * in the variant would then get an older version than everyone else. Returns a
+ * note if it's the same as the variant, because then the test has nothing left
+ * to compare.
  */
 export function checkPublicValue(
   file: TestsFile,
