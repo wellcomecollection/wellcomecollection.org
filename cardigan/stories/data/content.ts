@@ -86,10 +86,6 @@ export const bannerCardItem: Season = {
   },
 };
 
-export const videoEmbed = {
-  embedUrl: 'https://www.youtube.com/embed/l0A8-DmX0Z0?feature=oembed',
-};
-
 export const event: Event = {
   type: 'events',
   id: 'x123',

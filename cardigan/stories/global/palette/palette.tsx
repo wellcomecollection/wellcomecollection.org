@@ -152,12 +152,6 @@ const buildPaletteColors = (
   return paletteColors;
 };
 
-const meta = {
-  title: 'Global/Palette',
-};
-
-export default meta;
-
 export const Palette = () => {
   const theme = useTheme();
   const paletteColors = buildPaletteColors(theme.colors);

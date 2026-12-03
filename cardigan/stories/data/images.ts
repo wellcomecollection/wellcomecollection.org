@@ -3,9 +3,6 @@ import { LicenseType } from '@weco/common/model/license';
 import { Picture } from '@weco/common/model/picture';
 import { ContentApiImage } from '@weco/content/services/wellcome/content/types/api';
 import { CaptionedImageProps } from '@weco/content/views/components/CaptionedImage';
-import { Props as ImageGalleryProps } from '@weco/content/views/components/ImageGallery';
-
-import { singleLineOfText } from './text';
 
 type ImageSize = '1600x900' | '3200x1500' | '3200x1800' | '3200x3200';
 
@@ -95,18 +92,6 @@ export const captionedImage = (extraProps?: string): CaptionedImageProps => ({
   ],
   hasRoundedCorners: false,
 });
-
-export const imageGallery = (): ImageGalleryProps & { id: number } => {
-  const items = Array(4).fill(captionedImage());
-
-  return {
-    id: 123,
-    title: singleLineOfText(),
-    items,
-    isStandalone: false,
-    isFrames: false,
-  };
-};
 
 export const imageWithCrops = {
   contentUrl: florenceWinterfloodImageUrl('1600x900'),
