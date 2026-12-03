@@ -24,13 +24,6 @@ export type PublishedFeatureFlag = ToggleBase &
     defaultValue: boolean;
   };
 
-export type ABTest = {
-  id: string;
-  title: string;
-  type: 'test';
-  range: [number, number];
-};
-
 export type ModeOption = {
   id: string;
   label: string;
@@ -254,10 +247,22 @@ const toggleConfig = {
         },
       ],
     },
+    {
+      id: 'betaCheckPhases',
+      title: 'Beta test check phases',
+      description:
+        'A phased flag nothing on the site reads, varied by the betaPhaseCheck beta test so the test mechanism can be checked without changing anything visitors see.',
+      type: 'experimental',
+      phases: [
+        { id: 'phase1', label: 'Phase 1', description: 'Changes nothing.' },
+        {
+          id: 'phase2',
+          label: 'Phase 2',
+          description: 'Changes nothing, even more.',
+        },
+      ],
+    },
   ] as const,
-  // We have to include a reference to any test toggles here as well as in the cache dir
-  // because they are deployed separately and consequently can't share a source of truth
-  tests: [] as ABTest[],
   // Modes are toggles whose value is a selected option string rather than a boolean.
   // They are activated via a cookie containing the option value.
   modes: [

@@ -38,7 +38,7 @@ const ThumbnailLink = styled(NextLink)`
   width: auto;
 `;
 
-export const Thumbnails = () => {
+const Thumbnails = () => {
   const { work, query, transformedManifest } = useItemViewerContext();
   const { isKiosk, isTendernessAndRageKiosk } = useKiosk();
   const navigationCanvases = getCanvasesForPage({

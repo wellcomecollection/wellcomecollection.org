@@ -1,6 +1,9 @@
-import { ModeDefinition, PublishedPhasedFlag } from '@weco/toggles';
+import {
+  ListedBetaTest,
+  ModeDefinition,
+  PublishedPhasedFlag,
+} from '@weco/toggles';
 
-import { AbTest } from '../toggles.ABTests';
 import { FeatureFlag } from '../toggles.helpers';
 
 // Permanent flags useful to everyone, listed before the Digital team ones.
@@ -13,7 +16,7 @@ const GENERAL_FEATURE_FLAG_IDS = [
 type Toggles = {
   featureFlags: FeatureFlag[];
   phasedFlags: PublishedPhasedFlag[];
-  abTests: AbTest[];
+  abTests: ListedBetaTest[];
   modes: ModeDefinition[];
 };
 
@@ -71,11 +74,10 @@ export const filterToggles = (
         );
       })
     : phasedFlags;
-  const filteredAbTests: AbTest[] = searchQuery
+  const filteredAbTests: ListedBetaTest[] = searchQuery
     ? abTests.filter(
         t =>
           t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          t.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
           t.id.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : abTests;

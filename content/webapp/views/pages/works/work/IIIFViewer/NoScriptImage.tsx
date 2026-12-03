@@ -9,7 +9,7 @@ import { getCanvasesForPage } from '@weco/content/views/pages/works/work/work.he
 import { DelayVisibility } from '.';
 import IIIFViewerImage from './IIIFViewerImage';
 import { CanvasPaginator, ThumbnailsPaginator } from './Paginators';
-import { Thumbnails } from './Thumbnails';
+import Thumbnails from './Thumbnails';
 
 const NoScriptImageWrapper = styled.div`
   img {
@@ -31,7 +31,7 @@ type Props = {
   canvasOcr: string | undefined;
 };
 
-export const NoScriptImage = ({ urlTemplate, canvasOcr }: Props) => {
+const NoScriptImage = ({ urlTemplate, canvasOcr }: Props) => {
   const { work, query, transformedManifest } = useItemViewerContext();
 
   const srcSet =

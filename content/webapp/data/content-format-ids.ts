@@ -8,18 +8,9 @@ export const ArticleFormatIds = {
   ShortFilm: 'ZBH6PRQAAIrrFirA',
 };
 
-export const GuideFormatIds = {
-  HowTo: 'YC_GIhMAACAADdCN',
-  Topic: 'YC_GQRMAACIADdEh',
-  LearningResource: 'YC_GrhMAACMADdMc',
-  ExhibitionGuide: 'YC_GfxMAACEADdI9',
-};
-
 export const ExhibitionFormatIds = {
   PermanentExhibition: 'Wvw6wSAAAAuy63fP',
 };
 
 export type ArticleFormatId =
   (typeof ArticleFormatIds)[keyof typeof ArticleFormatIds];
-export type GuideFormatId =
-  (typeof GuideFormatIds)[keyof typeof GuideFormatIds];

@@ -327,15 +327,6 @@ const event = async (
   await gotoWithoutCache(`${baseUrl}/events/${id}`, page);
 };
 
-const visualStory = async (
-  id: string,
-  context: BrowserContext,
-  page: Page
-): Promise<void> => {
-  await context.addCookies(requiredCookies);
-  await gotoWithoutCache(`${baseUrl}/visual-stories/${id}`, page);
-};
-
 const digitalGuide = async (
   path: string,
   context: BrowserContext,
@@ -413,7 +404,6 @@ export {
   apiToolbarPage,
   search,
   singleImageItem,
-  visualStory,
   whatsOn,
   newOnline,
   itemWithBornDigitalDownloads,

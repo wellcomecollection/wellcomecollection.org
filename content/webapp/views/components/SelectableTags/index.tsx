@@ -35,9 +35,7 @@ export const SelectableTagsWrapper = styled.div.attrs({
   `}
 `;
 
-export const StyledInputCSS = css<
-  AnimatedUnderlineProps & { $isSelected: boolean }
->`
+const StyledInputCSS = css<AnimatedUnderlineProps & { $isSelected: boolean }>`
   ${AnimatedUnderlineCSS}
 
   display: inline-block;
@@ -88,7 +86,7 @@ const InputField = styled.input`
   }
 `;
 
-export const SelectableTags: FunctionComponent<SelectableTagsProps> = ({
+const SelectableTags: FunctionComponent<SelectableTagsProps> = ({
   tags,
   selectedTags,
   isMultiSelect,

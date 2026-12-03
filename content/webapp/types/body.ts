@@ -47,7 +47,7 @@ export function isEditorialImage(
   return !!slice && slice.slice_type === 'editorialImage';
 }
 
-export type ContentListItems =
+type ContentListItems =
   | Page
   | EventSeries
   | Book

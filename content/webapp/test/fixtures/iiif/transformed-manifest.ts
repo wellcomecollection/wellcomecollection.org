@@ -56,7 +56,7 @@ export function createMockAuth(overrides: Partial<Auth> = {}): Auth {
 
 // The restricted-login access service id the viewer inspects to decide whether
 // a painting (and therefore the canvas) is restricted.
-export const restrictedLoginId =
+const restrictedLoginId =
   'https://iiif.wellcomecollection.org/auth/v2/access/restrictedlogin';
 
 // A painting item carrying the restricted-login access service, so

@@ -27,8 +27,7 @@ const BrowsableThemeCategories = [
   'Subjects',
   'Types and techniques',
 ] as const;
-export type BrowsableThemeCategoriesType =
-  (typeof BrowsableThemeCategories)[number];
+type BrowsableThemeCategoriesType = (typeof BrowsableThemeCategories)[number];
 
 // All valid theme categories (includes 'Featured' which doesn't have a browse page)
 const ValidThemeCategories = ['Featured', ...BrowsableThemeCategories] as const;

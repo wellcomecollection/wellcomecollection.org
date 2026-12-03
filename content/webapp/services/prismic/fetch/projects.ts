@@ -8,7 +8,7 @@ import {
 
 import { fetcher, GetServerSidePropsPrismicClient } from '.';
 
-export const fetchLinks = [
+const fetchLinks = [
   ...commonPrismicFieldsFetchLinks,
   ...contributorFetchLinks,
   ...projectFormatsFetchLinks,

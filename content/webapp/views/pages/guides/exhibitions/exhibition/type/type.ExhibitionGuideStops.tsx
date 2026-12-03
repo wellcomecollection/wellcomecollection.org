@@ -16,7 +16,7 @@ import GridFactory, {
 } from '@weco/content/views/components/Body/GridFactory';
 import ExhibitionCaptions from '@weco/content/views/components/ExhibitionCaptions';
 
-export const Stop = styled(Space).attrs({
+const Stop = styled(Space).attrs({
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
 })<{ $backgroundColor?: PaletteColor }>`
@@ -37,7 +37,7 @@ type VideoPlayerProps = {
   titleProps: { role: string; 'aria-level': number };
 };
 
-export const VideoPlayer: FunctionComponent<VideoPlayerProps> = ({
+const VideoPlayer: FunctionComponent<VideoPlayerProps> = ({
   title,
   videoUrl,
   videoProvider,
@@ -66,7 +66,7 @@ type Props = {
   type: ExhibitionGuideType;
 };
 
-export const Stops: FunctionComponent<Props> = ({ stops, type }) => {
+const Stops: FunctionComponent<Props> = ({ stops, type }) => {
   return (
     <GridFactory
       overrideGridSizes={

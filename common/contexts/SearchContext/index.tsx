@@ -60,5 +60,3 @@ export const SearchContextProvider: FunctionComponent<PropsWithChildren> = ({
     </SearchContext.Provider>
   );
 };
-
-export default SearchContext;

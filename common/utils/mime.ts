@@ -1,4 +1,4 @@
-export const mimeTypes = {
+const mimeTypes = {
   'application/pdf': ['pdf'],
   'audio/mp3': ['mp3'],
   'image/jpeg': ['jpeg', 'jpg'],

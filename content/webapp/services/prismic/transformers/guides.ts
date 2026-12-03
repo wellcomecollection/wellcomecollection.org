@@ -1,14 +1,10 @@
 import { SiteSection } from '@weco/common/model/site-section';
-import {
-  GuideFormatsDocument as RawGuideFormatsDocument,
-  GuidesDocument as RawGuidesDocument,
-} from '@weco/common/prismicio-types';
+import { GuidesDocument as RawGuidesDocument } from '@weco/common/prismicio-types';
 import { transformTimestamp } from '@weco/common/services/prismic/transformers';
 import { links as headerLinks } from '@weco/common/views/components/Header';
-import { Format } from '@weco/content/types/format';
 import { Guide } from '@weco/content/types/guides';
 
-import { asHtml, asTitle, transformFormat, transformGenericFields } from '.';
+import { transformFormat, transformGenericFields } from '.';
 import { transformOnThisPage } from './pages';
 
 export function transformGuide(document: RawGuidesDocument): Guide {
@@ -33,15 +29,5 @@ export function transformGuide(document: RawGuidesDocument): Guide {
       ? transformTimestamp(data.datePublished)
       : undefined,
     siteSection,
-  };
-}
-
-export function transformGuideFormat(
-  document: RawGuideFormatsDocument
-): Format {
-  return {
-    id: document.id,
-    title: asTitle(document.data.title),
-    description: asHtml(document.data.description),
   };
 }

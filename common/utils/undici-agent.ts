@@ -25,9 +25,7 @@
 let agentKeepAlive: import('undici').Dispatcher | null = null;
 let agentPromise: Promise<import('undici').Dispatcher | null> | null = null;
 
-export async function getUndiciAgent(): Promise<
-  import('undici').Dispatcher | null
-> {
+async function getUndiciAgent(): Promise<import('undici').Dispatcher | null> {
   // Only load undici on the server side
   if (typeof window === 'undefined') {
     // If we're already initializing, return the existing promise

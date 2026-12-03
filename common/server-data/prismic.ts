@@ -86,7 +86,7 @@ export type SimplifiedPrismicData = {
   tendernessAndRageContent: TendernessAndRageContent;
 };
 
-export const handler: Handler<SimplifiedPrismicData, SimplifiedPrismicData> = {
+const handler: Handler<SimplifiedPrismicData, SimplifiedPrismicData> = {
   defaultValue,
   fetch: async () => {
     const rawData = await fetchPrismicValues();

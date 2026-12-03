@@ -71,12 +71,5 @@ const Layout: FunctionComponent<Props> = ({ gridSizes, children }) => (
   </Grid>
 );
 
-export {
-  ContaineredLayout,
-  gridSize12,
-  gridSize10,
-  gridSize8,
-  gridSize6,
-  getGridSizes,
-};
+export { ContaineredLayout, gridSize12, gridSize10, gridSize8, getGridSizes };
 export default Layout;

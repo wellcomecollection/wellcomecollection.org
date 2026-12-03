@@ -7,7 +7,7 @@ import {
 } from '@weco/common/views/components/Buttons';
 import { brandButtonColors } from '@weco/common/views/themes/config';
 
-export const ViewerButton = styled.button.attrs({
+const ViewerButton = styled.button.attrs({
   className: typography('body', 'md', 'strong'),
 })<{ $isDark?: boolean; $isTertiary?: boolean }>`
   line-height: 1.5;

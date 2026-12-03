@@ -14,7 +14,7 @@ import * as dateUtils from '@weco/common/utils/dates';
  * Any code running in this test will be told that the current date is 30 October 2021.
  *
  */
-export function mockToday({ as: overrideDate }: { as: Date }) {
+function mockToday({ as: overrideDate }: { as: Date }) {
   jest.spyOn(dateUtils, 'today').mockImplementation(() => overrideDate);
 
   // Implementation note: although `isFuture()` and `isPast()` both use the `today()`

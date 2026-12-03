@@ -6,13 +6,17 @@
   "scripts": {
     "test": "jest",
     "deploy": "tsx ./scripts/deploy",
-    "setDefaultValueFor": "tsx ./scripts/setDefaultValueFor"
+    "setDefaultValueFor": "tsx ./scripts/setDefaultValueFor",
+    "startTest": "tsx ./scripts/beta-test-commands start",
+    "rampTest": "tsx ./scripts/beta-test-commands ramp",
+    "changeTest": "tsx ./scripts/beta-test-commands change",
+    "finishTest": "tsx ./scripts/beta-test-commands finish",
+    "showTests": "tsx ./scripts/beta-test-commands show"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
     "@aws-sdk/client-sts": "^3.1179.0",
     "@babel/preset-typescript": "^7.28.5",
-    "@types/aws-lambda": "^8.10.115",
     "@types/node": "^24.10.0",
     "@types/yargs": "^17.0.5",
     "jest": "^30.5.0",
@@ -20,6 +24,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-cloudfront": "^3.1179.0",
+    "@aws-sdk/client-cloudfront-keyvaluestore": "3.1179.0",
+    "@aws-sdk/signature-v4a": "^3.1138.0",
     "yargs": "^18.2.0"
   }
 }
