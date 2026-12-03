@@ -7,7 +7,7 @@ type ApmContextData = {
   apm?: ApmBase;
 };
 
-export const ApmContext = createContext<ApmContextData>({});
+const ApmContext = createContext<ApmContextData>({});
 
 // The client APM config depends on env vars that are only set at runtime (they
 // differ between stage and prod, which share a build), so _document writes it

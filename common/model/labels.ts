@@ -9,7 +9,7 @@ export type LabelColor =
   | 'white'
   | 'transparent';
 
-export type TextColor = DesignSystemColor | 'yellow' | 'black' | 'white';
+type TextColor = DesignSystemColor | 'yellow' | 'black' | 'white';
 
 export type Label = {
   text: string;

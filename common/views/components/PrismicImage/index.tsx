@@ -19,7 +19,7 @@ const StyledImage = styled(Image)<{ $desaturate: boolean }>`
 `;
 
 export type BreakpointSizes = Partial<Record<Breakpoint, number>>;
-export type Props = {
+type Props = {
   image: ImageType;
   sizes?: BreakpointSizes;
   imgSizes?: string;

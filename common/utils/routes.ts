@@ -57,7 +57,7 @@ export function toCsv(param: QueryParam): string[] {
   });
 }
 
-export function toCsvFromQuotedCsv(param: QueryParam): string[] {
+function toCsvFromQuotedCsv(param: QueryParam): string[] {
   return paramParser(param, {
     empty: () => [],
     string: p => parseCsv(p),
@@ -102,7 +102,7 @@ export function toMaybeString(param: QueryParam): undefined | string {
   });
 }
 
-export function toBoolean(param: QueryParam): boolean {
+function toBoolean(param: QueryParam): boolean {
   return paramParser(param, {
     empty: () => false,
     string: p => p === 'true',

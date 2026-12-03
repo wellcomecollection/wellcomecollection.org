@@ -17,14 +17,14 @@ import {
   ThemeColor,
 } from '@weco/common/views/themes/config';
 
-export const WobblyEdgeWrapper = styled.div`
+const WobblyEdgeWrapper = styled.div`
   position: relative;
 `;
 
 // This edge is deliberately random. We don't want Chromatic shout when
 // there's inevitably a visual difference between builds.
 // https://www.chromatic.com/docs/ignoring-elements#ignore-dom-elements
-export const Edge = styled.div.attrs<{ 'data-chromatic'?: 'ignore' }>({
+const Edge = styled.div.attrs<{ 'data-chromatic'?: 'ignore' }>({
   'data-chromatic': 'ignore',
 })<{
   $backgroundColor: ThemeColor;

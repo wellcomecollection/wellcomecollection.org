@@ -20,7 +20,7 @@ type HistoryContextType = {
 
 const HistoryContext = createContext<HistoryContextType | null>(null);
 
-export const NAVIGATION_HISTORY_STORAGE_KEY = 'kiosk-navigation-history';
+const NAVIGATION_HISTORY_STORAGE_KEY = 'kiosk-navigation-history';
 
 // Normalize a path by removing shouldScrollToCanvas query param
 // This ensures we don't create duplicate history entries for the same page
