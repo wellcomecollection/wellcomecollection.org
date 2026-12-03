@@ -5,6 +5,7 @@ import {
   sameValue,
   TestsFile,
 } from './beta-test-definitions';
+import { checkVariantAhead } from './beta-test-flags';
 import {
   applyCommand,
   applyStageCommand,
@@ -57,6 +58,9 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   if (input.command === 'start') {
     const started = entries.find(e => e.id === input.id) as StoreEntry;
     if (updated !== file) checkGaLength(started, prodStoreValue(file));
+    // Not only on the first start: if a start was recorded but the store write
+    // failed, the flag may have gone public since, so a repeat run checks again
+    checkVariantAhead(started, toggles);
   }
   checkStoreValue(entries);
 
@@ -101,6 +105,12 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
 
   const store = await deps.openStore('stage');
   const { entries: current, etag } = await store.read();
+  const isStart = input.command === 'start';
+  const isInStageStore = current.some(e => e.id === test.id);
+  // A repeat start leaves the store as it is, so only a new start needs the check
+  if (isStart && !isInStageStore) {
+    checkVariantAhead(test, (await deps.getToggles()).toggles);
+  }
   const entries = withStageCanary(applyStageCommand(current, test, input));
   checkStoreValue(entries);
 
