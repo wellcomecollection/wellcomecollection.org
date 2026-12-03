@@ -332,8 +332,8 @@ export const MessageClose = styled.button`
 `;
 
 /** The title and id on one line, sharing a baseline */
-export const TitleAndId = styled.span`
-  display: inline-flex;
+export const TitleAndId = styled.div`
+  display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: ${tokens.spacing.sm};

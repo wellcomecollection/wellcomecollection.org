@@ -258,7 +258,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                     <ResetLink
                       type="button"
                       onClick={reset}
-                      aria-label={`Reset ${flag.title} to the public view`}
+                      aria-label={`Reset to default for ${flag.title}`}
                     >
                       Reset to default
                     </ResetLink>
