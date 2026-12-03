@@ -28,7 +28,7 @@ import { sizes } from '@weco/common/views/themes/config';
 import useImageDetails from '@weco/content/hooks/useImageDetails';
 import { readUrlHash } from '@weco/content/hooks/useUrlHash';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
-import { hexToRgb } from '@weco/content/utils/convert-colors';
+import { averageColorBackground } from '@weco/content/utils/convert-colors';
 import { removeDisplayMarkupTags } from '@weco/content/utils/string';
 import IIIFImage from '@weco/content/views/components/IIIFImage';
 import VisuallySimilarImagesFromApi from '@weco/content/views/components/VisuallySimilarImages';
@@ -145,7 +145,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
   const isFullScreen = useIsSidebarFullScreen();
   const isOpen = expandedImage !== undefined;
   const { imageSidebarPhases } = usePhasedFlags();
-  const { masonryImages: showMasonryImages = false } = useFeatureFlags();
+  const { masonryImages: showMasonryImages } = useFeatureFlags();
   const showImageSidebarPhase2 = phaseIsAtLeast(imageSidebarPhases, 'phase2');
   const showImageSidebarPhase3 = phaseIsAtLeast(imageSidebarPhases, 'phase3');
   const showImageSidebarPhase4 = phaseIsAtLeast(imageSidebarPhases, 'phase4');
@@ -196,10 +196,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
   } = useImageDetails(images, shownImage);
 
   const aspectRatio = shownImage?.aspectRatio || 1;
-  const averageRgb =
-    shownImage?.averageColor && hexToRgb(shownImage.averageColor);
-  const thumbnailBackground =
-    averageRgb && `rgb(${averageRgb.r}, ${averageRgb.g}, ${averageRgb.b}, 0.5)`;
+  const thumbnailBackground = averageColorBackground(shownImage?.averageColor);
 
   useEffect(() => {
     if (expandedImage && scrollerRef.current) scrollerRef.current.scrollTop = 0;
