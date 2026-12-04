@@ -67,7 +67,7 @@ export const TreeControl = styled.span<TreeControlStyledProps>`
   z-index: 1;
 
   ${props => {
-    const { controlWidth, controlHeight, circleWidth, circleHeight, iconSize } =
+    const { controlWidth, controlHeight, circleWidth, circleHeight } =
       getControlDimensions(props.$isCompact);
 
     return css`
@@ -82,11 +82,6 @@ export const TreeControl = styled.span<TreeControlStyledProps>`
         width: ${circleWidth}px;
         top: calc((${controlHeight}px - ${circleHeight}px) / 2);
         left: calc((${controlWidth}px - ${circleWidth}px) / 2);
-      }
-
-      .icon {
-        top: ${(controlHeight - iconSize) / 2}px;
-        left: ${(controlWidth - iconSize) / 2}px;
       }
     `;
   }}
@@ -115,6 +110,8 @@ export const TreeControl = styled.span<TreeControlStyledProps>`
 
   .icon {
     position: absolute;
+    inset: 0;
+    margin: auto;
     z-index: 1;
     color: ${props =>
       props.$isDarkMode ? props.theme.color('white') : 'inherit'};
