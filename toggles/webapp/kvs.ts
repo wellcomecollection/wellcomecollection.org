@@ -12,7 +12,7 @@ import {
 // The store API is signed with SigV4A, which the client can't do on its own
 import '@aws-sdk/signature-v4a';
 
-import type { StoreEntry } from './beta-test-store';
+import type { StoreEntry } from './beta-tests/store';
 
 export type Environment = 'stage' | 'prod';
 export const ENVIRONMENTS: readonly Environment[] = ['stage', 'prod'];

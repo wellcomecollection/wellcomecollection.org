@@ -1,9 +1,6 @@
-import {
-  Percentages,
-  STAGE_CANARY_ID,
-  TestsFile,
-} from './beta-test-definitions';
-import type { BetaTestDefinition } from './tests';
+import type { BetaTestDefinition } from '@weco/toggles/tests';
+
+import { Percentages, STAGE_CANARY_ID, TestsFile } from './definitions';
 
 // One entry in the "tests" key of a KeyValueStore, as the request function
 // reads it (cache/edge_lambdas/cloudfront_functions/beta-tests-request.ts)

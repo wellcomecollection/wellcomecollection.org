@@ -2,7 +2,7 @@ import { S3Client } from '@aws-sdk/client-s3';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
-import { checkPublicValue } from './beta-test-flags';
+import { checkPublicValue } from './beta-tests/flags';
 import { dateActivatedFor } from './lifecycleDates';
 import { getTests, getToggles, putTogglesObject } from './s3-utils';
 
