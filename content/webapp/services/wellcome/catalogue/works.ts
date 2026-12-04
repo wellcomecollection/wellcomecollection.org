@@ -239,7 +239,7 @@ export async function getArchiveWorks(
 // The shape ArchiveCard (content/webapp/views/components/ArchiveCard) needs -
 // computed here, server-side, from the full catalogue Work so the page
 // component doesn't have to know about contributors/production/etc.
-type ArchiveCategoryWorkCard = {
+export type ArchiveCategoryWorkCard = {
   id: string;
   title: string;
   label?: string;
