@@ -4,7 +4,6 @@ We use CloudFront for the cache of wellcomecollection.org.
 
 - [lambda@edge](#lambdaedge)
   - [Redirector](#redirector)
-  - [Toggler (A/B testing)](#toggler-ab-testing)
 - [Beta test functions](#beta-test-functions)
 - [WAF IP Set Updaters](#waf-ip-set-updaters)
 
@@ -77,37 +76,6 @@ For that, you'll need to change the edge lambda versions in our [locals file](./
 You can find that version number in the Lambda AWS app.
 
 Once that has been merged and built, you'll need to reapply Terraform.
-
-### [Toggler](./edge_lambdas/src/toggler.test.ts) (A/B testing)
-
-Randomly assign people into A/B buckets against a `key` that is then available to our webapps.
-
-We do this by setting a `toggle_{key}=true|false` that is then read via the standard toggles method.
-
-```mermaid
-sequenceDiagram
-participant End_user
-participant CloudFront
-participant Lambda_origin_request
-participant Lambda_origin_response
-participant Origin
-End_user->>CloudFront: request
-CloudFront->>Lambda_origin_request: request
-alt is in test
-    Lambda_origin_request->>Origin: send default client cookies
-else should be in test
-    Lambda_origin_request->>Origin: append toggle_x cookie header
-    Lambda_origin_request->>Origin: append x-toggled header
-end
-Origin->>Lambda_origin_response: response
-alt has x-toggled header
-    Lambda_origin_response->>End_user: send Set-cookie header to x-toggled
-end
-```
-
-`toggler` runs @ the `origin-request` and `origin-response` of [the lambda@edgfe lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/lambda-edge.html).
-
-No beta tests run through the toggler now, and it's being replaced by the [beta test functions](#beta-test-functions). New tests are beta tests, defined and started as the [toggles README](../toggles/README.md#4-beta-tests) describes.
 
 ## WAF IP Set Updaters
 
