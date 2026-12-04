@@ -7,7 +7,6 @@ import {
 } from 'aws-lambda';
 
 import { getRedirect } from './redirector';
-import * as abTesting from './toggler';
 
 // Note: Lambda handlers must accept both event and context parameters, even if unused.
 // AWS Lambda runtime always provides context (containing request ID, remaining time, etc.)
@@ -23,18 +22,15 @@ export const request = async (
     return redirectResponse;
   }
 
-  const request = event.Records[0].cf.request;
-  abTesting.request(event);
-  return request;
+  return event.Records[0].cf.request;
 };
 
+// No distribution uses this since the toggler went. It goes with the
+// cf_edge_lambda_response function, once that's detached everywhere.
 export const response = async (
   event: CloudFrontResponseEvent,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   context: Context
 ): Promise<CloudFrontResponseResult> => {
-  const response = event.Records[0].cf.response;
-
-  abTesting.response(event);
-  return response;
+  return event.Records[0].cf.response;
 };
