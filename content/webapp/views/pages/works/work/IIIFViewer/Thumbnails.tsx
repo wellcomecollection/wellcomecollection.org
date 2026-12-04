@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 import { useKiosk } from '@weco/common/contexts/KioskContext';
 import { useItemViewerContext } from '@weco/content/contexts/ItemViewerContext';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import {
   getCanvasesForPage,
   queryParamToArrayIndex,

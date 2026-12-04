@@ -5,9 +5,9 @@ import { ReturnedResults } from '@weco/common/utils/search';
 import Space from '@weco/common/views/components/styled/Space';
 import { themeValues } from '@weco/common/views/themes/config';
 import { Image as ImageType } from '@weco/content/services/wellcome/catalogue/types';
+import { toSearchImagesLink } from '@weco/content/utils/links/search/images';
 import CatalogueImageGallery from '@weco/content/views/components/CatalogueImageGallery';
 import MoreLink from '@weco/content/views/components/MoreLink';
-import { toSearchImagesLink } from '@weco/content/views/components/SearchPagesLink/Images';
 
 const ThemeImagesWrapper = styled.div`
   background-color: ${props => props.theme.color('neutral.700')};

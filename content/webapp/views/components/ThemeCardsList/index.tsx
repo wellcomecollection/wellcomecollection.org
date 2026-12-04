@@ -11,7 +11,7 @@ import {
   Concept,
   ConceptType,
 } from '@weco/content/services/wellcome/catalogue/types';
-import { toConceptLink } from '@weco/content/views/components/ConceptLink';
+import { toConceptLink } from '@weco/content/utils/links/concept';
 import ImageGridCard from '@weco/content/views/components/ImageGridCard';
 import ScrollContainer from '@weco/content/views/components/ScrollContainer';
 

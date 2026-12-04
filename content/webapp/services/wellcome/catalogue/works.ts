@@ -14,7 +14,7 @@ import {
   emptyWorksProps,
   toQuery,
   WorksProps,
-} from '@weco/content/views/components/SearchPagesLink/Works';
+} from '@weco/content/utils/links/search/works';
 
 import { catalogueQuery, looksLikeCanonicalId, notFound } from '.';
 import {

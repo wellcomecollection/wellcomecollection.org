@@ -1,4 +1,4 @@
-import { fromQuery } from './Works';
+import { fromQuery } from './works';
 
 describe('WorksLink', () => {
   describe('fromQuery', () => {
