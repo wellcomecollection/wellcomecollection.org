@@ -39,8 +39,7 @@ module "e2e_wc_org_cloudfront_distribution" {
   certificate_arn = module.e2e_cert.arn
 
   lambda_arns = {
-    request  = aws_lambda_function.edge_lambda_request.qualified_arn
-    response = aws_lambda_function.edge_lambda_response.qualified_arn
+    request = aws_lambda_function.edge_lambda_request.qualified_arn
   }
 
   cache_policies    = module.cloudfront_policies.cache_policies

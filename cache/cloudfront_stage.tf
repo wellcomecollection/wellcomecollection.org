@@ -17,8 +17,7 @@ module "stage_wc_org_cloudfront_distribution" {
 
   certificate_arn = local.wellcome_cdn_cert_arn
   lambda_arns = {
-    request  = aws_lambda_function.edge_lambda_request.qualified_arn
-    response = aws_lambda_function.edge_lambda_response.qualified_arn
+    request = aws_lambda_function.edge_lambda_request.qualified_arn
   }
   function_arns = {
     request  = aws_cloudfront_function.beta_tests_request["stage"].arn

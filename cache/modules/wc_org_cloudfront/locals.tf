@@ -12,16 +12,20 @@ locals {
   # This eliminates the need for CloudFront cache invalidation before test runs
   cache_policy_name = var.namespace == "e2e" ? "Managed-CachingDisabled" : "weco-apps"
 
-  lambda_associations = [
-    {
-      event_type = "origin-request"
-      lambda_arn = var.lambda_arns.request
-    },
-    {
-      event_type = "origin-response"
-      lambda_arn = var.lambda_arns.response
-    }
-  ]
+  lambda_associations = concat(
+    [
+      {
+        event_type = "origin-request"
+        lambda_arn = var.lambda_arns.request
+      }
+    ],
+    var.lambda_arns.response == null ? [] : [
+      {
+        event_type = "origin-response"
+        lambda_arn = var.lambda_arns.response
+      }
+    ]
+  )
 
   # Beta test assignment (RFC 094), on the behaviours that serve pages
   function_associations = var.function_arns == null ? [] : [
