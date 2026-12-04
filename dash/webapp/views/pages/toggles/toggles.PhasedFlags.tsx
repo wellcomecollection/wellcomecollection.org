@@ -14,12 +14,13 @@ import StatusBadge from './ListOfToggles/ListOfToggles.StatusBadge';
 import ToggleDates from './ListOfToggles/ListOfToggles.ToggleDates';
 import Group from './toggles.Group';
 import { deleteCookieCustom, setCookieCustom } from './toggles.helpers';
-import ResetIcon from './toggles.ResetIcon';
 import ToggleStarButton from './toggles.StarButton';
 import {
-  ResetButton,
+  ResetLink,
+  TitleAndId,
   ToggleBadge,
   ToggleHeadingRow,
+  ToggleId,
   ToggleInfo,
   ToggleList,
   ToggleListItem,
@@ -131,16 +132,15 @@ const PhaseDescription = styled.span`
   color: ${tokens.colors.text.secondary};
 `;
 
+// Flat, and a notch darker than the selected row it can sit on
 const PublicTag = styled.span`
-  margin-left: ${tokens.spacing.sm};
-  padding: 0 7px;
-  border: 1px solid ${tokens.colors.success.main};
-  border-radius: 999px;
+  margin-left: calc(${tokens.spacing.sm} + ${tokens.spacing.xs});
+  padding: 1px 8px;
+  border-radius: ${tokens.borderRadius.small};
+  background: ${tokens.colors.success.tint};
   color: ${tokens.colors.success.text};
-  font-size: ${tokens.typography.fontSize.xsmall};
+  font-size: ${tokens.typography.fontSize.small};
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   vertical-align: 1px;
 `;
 
@@ -205,15 +205,18 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
             <ToggleRow>
               <ToggleInfo>
                 <ToggleHeadingRow>
-                  <ToggleDates
-                    dateCreated={flag.dateCreated}
-                    dateActivated={flag.dateActivated}
-                    activatedLabel="Latest phase public"
-                  >
-                    <ToggleTitle as="h4" style={{ display: 'inline' }}>
-                      <span id={`heading-${flag.id}`}>{flag.title}</span>
-                    </ToggleTitle>
-                  </ToggleDates>
+                  <TitleAndId>
+                    <ToggleDates
+                      dateCreated={flag.dateCreated}
+                      dateActivated={flag.dateActivated}
+                      activatedLabel="Latest phase public"
+                    >
+                      <ToggleTitle as="h4" style={{ display: 'inline' }}>
+                        <span id={`heading-${flag.id}`}>{flag.title}</span>
+                      </ToggleTitle>
+                    </ToggleDates>
+                    <ToggleId>{flag.id}</ToggleId>
+                  </TitleAndId>
                   <CopyLinkIcon
                     toggleId={flag.id}
                     title={flag.title}
@@ -227,16 +230,6 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                       inactiveLabel="Not yet public"
                     />
                   </ToggleBadge>
-                  {hasOverride && (
-                    <ResetButton
-                      type="button"
-                      onClick={reset}
-                      aria-label={`Reset ${flag.title} to the public view`}
-                    >
-                      <ResetIcon />
-                      Reset
-                    </ResetButton>
-                  )}
                 </ToggleHeadingRow>
 
                 <p
@@ -257,6 +250,18 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                     >
                       Documentation
                     </a>
+                  </p>
+                )}
+
+                {hasOverride && (
+                  <p style={{ margin: `${tokens.spacing.xs} 0` }}>
+                    <ResetLink
+                      type="button"
+                      onClick={reset}
+                      aria-label={`Reset to default for ${flag.title}`}
+                    >
+                      Reset to default
+                    </ResetLink>
                   </p>
                 )}
               </ToggleInfo>
