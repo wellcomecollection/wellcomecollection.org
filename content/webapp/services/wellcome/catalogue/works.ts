@@ -11,6 +11,11 @@ import {
 } from '@weco/content/services/wellcome';
 import { toIsoDateString } from '@weco/content/services/wellcome/catalogue/index';
 import {
+  getRelatedArchivesQueryIds,
+  rankRelatedArchives,
+} from '@weco/content/utils/related-archives';
+import { isArchiveCollectionRoot } from '@weco/content/utils/works';
+import {
   emptyWorksProps,
   toQuery,
   WorksProps,
@@ -335,6 +340,57 @@ export async function fetchArchiveCategoryWorks({
     pageSize: result.pageSize,
     requestUrl: result._requestUrl,
   };
+}
+
+const RELATED_ARCHIVES_PAGE_SIZE = 100;
+
+export async function getRelatedArchives({
+  work,
+  shouldUseStagingApi,
+  pipelineCluster,
+}: {
+  work: Work;
+  shouldUseStagingApi?: boolean;
+  pipelineCluster?: string | null;
+}): Promise<ArchiveCategoryWorkCard[]> {
+  const { contributorId, subjectIds } = getRelatedArchivesQueryIds(work);
+
+  const queryArchiveRoots = (filter: Record<string, string>) =>
+    catalogueQuery<unknown, Work>('works', {
+      shouldUseStagingApi,
+      pipelineCluster,
+      pageSize: RELATED_ARCHIVES_PAGE_SIZE,
+      params: {
+        ...filter,
+        'collection.isRoot': 'true',
+        workType: 'h,hdig',
+        include: 'contributors,production,subjects,identifiers,collection',
+      },
+    });
+
+  const [contributorResults, subjectResults] = await Promise.all([
+    contributorId
+      ? queryArchiveRoots({ 'contributors.agent': contributorId })
+      : undefined,
+    subjectIds.length > 0
+      ? queryArchiveRoots({ subjects: subjectIds.join(',') })
+      : undefined,
+  ]);
+
+  // A failed query (already logged) counts as no matches, so the other one
+  // can still fill the tab
+  const resultsOf = (response: typeof contributorResults) =>
+    response?.type === 'ResultList' ? response.results : [];
+
+  return rankRelatedArchives({
+    currentWorkId: work.id,
+    contributorId,
+    subjectIds,
+    works: [
+      ...resultsOf(contributorResults),
+      ...resultsOf(subjectResults),
+    ].filter(isArchiveCollectionRoot),
+  }).map(toArchiveCategoryWorkCard);
 }
 
 export const ARCHIVE_COLLECTION_CONTENTS_PAGE_SIZE = 50;
