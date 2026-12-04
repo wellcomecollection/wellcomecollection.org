@@ -1,12 +1,13 @@
+import type { BetaTestDefinition } from '@weco/toggles/tests';
+
 import {
   BetaTestDecision,
   isPercentage,
   Percentages,
   PublishedBetaTest,
   TestsFile,
-} from './beta-test-definitions';
-import { StoreEntry, storeEntry } from './beta-test-store';
-import type { BetaTestDefinition } from './tests';
+} from './definitions';
+import { StoreEntry, storeEntry } from './store';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 

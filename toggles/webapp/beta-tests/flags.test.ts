@@ -1,6 +1,6 @@
-import { NOW, running } from './beta-test-fixtures';
-import { checkPublicValue, checkVariantAhead } from './beta-test-flags';
-import { applyCommand } from './beta-test-state';
+import { NOW, running } from './fixtures';
+import { checkPublicValue, checkVariantAhead } from './flags';
+import { applyCommand } from './state';
 
 describe('checkVariantAhead', () => {
   const phases = [{ id: 'phase1' }, { id: 'phase2' }, { id: 'phase3' }];

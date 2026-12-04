@@ -1,4 +1,4 @@
-import type { BetaTestDefinition } from './tests';
+import type { BetaTestDefinition } from '@weco/toggles/tests';
 
 // The stage canary's test id, which no definition can use. Matches
 // cache/beta_tests.tf.

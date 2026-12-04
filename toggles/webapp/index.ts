@@ -1,4 +1,4 @@
-import type { ListedBetaTest } from './beta-test-definitions';
+import type { ListedBetaTest } from './beta-tests/definitions';
 import type betaTests from './tests';
 import toggleConfig, {
   ModeDefinition,

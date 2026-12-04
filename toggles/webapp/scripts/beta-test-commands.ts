@@ -2,12 +2,12 @@ import { S3Client } from '@aws-sdk/client-s3';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
-import { describeTests, runCommand } from '@weco/toggles/beta-test-commands';
+import { describeTests, runCommand } from '@weco/toggles/beta-tests/commands';
 import {
   BetaTestDecision,
   DECISIONS,
-} from '@weco/toggles/beta-test-definitions';
-import { CommandInput } from '@weco/toggles/beta-test-state';
+} from '@weco/toggles/beta-tests/definitions';
+import { CommandInput } from '@weco/toggles/beta-tests/state';
 import { region } from '@weco/toggles/config';
 import { Environment, ENVIRONMENTS, openStore } from '@weco/toggles/kvs';
 import {

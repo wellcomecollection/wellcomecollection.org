@@ -1,11 +1,14 @@
-import type { TogglesResp } from '.';
+import type { TogglesResp } from '@weco/toggles';
+import type { Environment, Store } from '@weco/toggles/kvs';
+import type { TestsObject } from '@weco/toggles/s3-utils';
+
 import {
   listedTests,
   PublishedBetaTest,
   sameValue,
   TestsFile,
-} from './beta-test-definitions';
-import { checkVariantAhead } from './beta-test-flags';
+} from './definitions';
+import { checkVariantAhead } from './flags';
 import {
   applyCommand,
   applyStageCommand,
@@ -13,16 +16,14 @@ import {
   DAY_MS,
   dueDate,
   reachedPlanAt,
-} from './beta-test-state';
+} from './state';
 import {
   checkGaLength,
   checkStoreValue,
   prodStoreValue,
   StoreEntry,
   withStageCanary,
-} from './beta-test-store';
-import type { Environment, Store } from './kvs';
-import type { TestsObject } from './s3-utils';
+} from './store';
 
 export type CommandDeps = {
   getTests: () => Promise<TestsObject>;

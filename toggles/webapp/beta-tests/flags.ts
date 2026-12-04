@@ -1,4 +1,4 @@
-import type { TestsFile } from './beta-test-definitions';
+import type { TestsFile } from './definitions';
 
 type PublicFlags = {
   featureFlags: readonly { id: string; defaultValue: boolean }[];
