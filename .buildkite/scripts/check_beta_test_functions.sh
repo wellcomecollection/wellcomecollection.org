@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 <<DOC
-Check the beta test functions are live and assigning visitors on stage.
+Check the beta test functions are live, and on stage that they assign visitors.
 
-    check_beta_test_functions.sh https://www-stage.wellcomecollection.org
+    check_beta_test_functions.sh https://www-stage.wellcomecollection.org stage
+    check_beta_test_functions.sh https://wellcomecollection.org prod
 
 Waits until responses carry the version that deploy_beta_test_functions.sh
 published for both functions, since a newly published function takes a few
-minutes to reach every edge location. It then checks that a visitor who has
-accepted analytics cookies is assigned to the canary test in the stage
-KeyValueStore, and that a visitor who hasn't is not.
+minutes to reach every edge location. On stage it then checks that a visitor
+who has accepted analytics cookies is assigned to the canary test in the stage
+KeyValueStore. Prod has no canary, and what it assigns depends on the tests
+running, so there it only checks the functions are live. On both, a visitor
+who hasn't accepted analytics cookies must get no beta test cookie.
 
 The functions catch their own errors and serve pages unchanged, so the
 end-to-end tests still pass when a function is broken, and this check fails.
@@ -19,6 +22,7 @@ set -o nounset
 set -o pipefail
 
 BASE_URL="$1"
+ENVIRONMENT="$2"
 CONSENTED='CookieControl=%7B%22optionalCookies%22%3A%7B%22analytics%22%3A%22accepted%22%7D%7D'
 TIMEOUT_SECONDS=900
 
@@ -54,14 +58,16 @@ until both_live "$(headers)"; do
 done
 echo "Beta test functions at $VERSION are live on $BASE_URL"
 
-consented_headers="$(headers --cookie "$CONSENTED")"
-if ! both_live "$consented_headers"; then
-  echo "The consenting visitor's response didn't come from both functions at $VERSION"
-  exit 1
-fi
-if ! grep -qiE '^set-cookie: beta_tests=([^;]*\|)?betaTestsCanary:' <<< "$consented_headers"; then
-  echo "A consenting visitor wasn't assigned to the canary test"
-  exit 1
+if [[ "$ENVIRONMENT" == "stage" ]]; then
+  consented_headers="$(headers --cookie "$CONSENTED")"
+  if ! both_live "$consented_headers"; then
+    echo "The consenting visitor's response didn't come from both functions at $VERSION"
+    exit 1
+  fi
+  if ! grep -qiE '^set-cookie: beta_tests=([^;]*\|)?betaTestsCanary:' <<< "$consented_headers"; then
+    echo "A consenting visitor wasn't assigned to the canary test"
+    exit 1
+  fi
 fi
 
 if grep -qiE '^set-cookie: beta_(tests|bucket)=' <<< "$(headers)"; then
@@ -69,4 +75,4 @@ if grep -qiE '^set-cookie: beta_(tests|bucket)=' <<< "$(headers)"; then
   exit 1
 fi
 
-echo "Beta test assignment is working on $BASE_URL"
+echo "The beta test functions are working on $BASE_URL"
