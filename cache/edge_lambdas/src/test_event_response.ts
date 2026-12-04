@@ -34,12 +34,6 @@ const response: CloudFrontResponseEvent = {
                 value: 'toggle_outro=true; toggle_noutro=false;',
               },
             ],
-            'x-toggled': [
-              {
-                key: 'X-toggled',
-                value: 'toggle_outro=true;',
-              },
-            ],
           },
         },
         response: {
