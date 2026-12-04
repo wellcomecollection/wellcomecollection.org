@@ -70,7 +70,9 @@ if [[ "$ENVIRONMENT" == "stage" ]]; then
   fi
 fi
 
-if grep -qiE '^set-cookie: beta_(tests|bucket)=' <<< "$(headers)"; then
+# Captured first, so a failed request stops the script rather than passing
+unconsented_headers="$(headers)"
+if grep -qiE '^set-cookie: beta_(tests|bucket)=' <<< "$unconsented_headers"; then
   echo "A visitor without consent was given a beta test cookie"
   exit 1
 fi
