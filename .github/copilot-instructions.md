@@ -75,6 +75,8 @@ Before creating new utilities, helpers, or services:
 3. If you find duplication, refactor to use a shared utility instead of creating a new one
 4. When removing dependencies, clean up unused imports and delete obsolete files
 
+Don't export something only its own file uses, and delete code once nothing imports it; `yarn knip` checks this in CI. Only add to `knip.jsonc` for genuine entry points or generated code, not to silence a finding.
+
 Key locations for shared code:
 - `common/utils/` - shared utilities
 - `common/services/` - shared services (API clients, etc.)
