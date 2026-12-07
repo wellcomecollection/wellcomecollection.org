@@ -21,6 +21,7 @@ type Props = {
 
 const EventsByMonth: FunctionComponent<Props> = ({ events, links }) => {
   const { isEnhanced } = useAppContext();
+
   // Group the events into the per-month tabs that we render on the
   // What's On page, e.g. a group for May, June, July, ...
   const monthsWithEvents = useMemo(

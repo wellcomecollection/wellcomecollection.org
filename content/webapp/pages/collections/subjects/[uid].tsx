@@ -143,6 +143,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
       (slice: PagesDocumentDataBodySlice) =>
         slice.slice_type === 'themeCardsList'
     ) as RawThemeCardsListSlice | undefined;
+
     /** */
 
     /**
@@ -298,6 +299,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
       }),
       displayLabels,
     };
+
     /** */
 
     /**
@@ -329,6 +331,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
         }
       }
     }
+
     /** */
 
     return {

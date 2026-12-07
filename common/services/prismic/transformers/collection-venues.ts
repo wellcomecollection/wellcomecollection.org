@@ -32,6 +32,7 @@ export function createRegularDay(
     dayField[0]?.endDateTime && transformTimestamp(dayField[0]?.endDateTime);
 
   const isClosed = !start;
+
   // If there is no start time from prismic, then we set both opens and closes to 00:00.
   // This is necessary for the json-ld schema data, so Google knows when the venues are closed.
   // See https://developers.google.com/search/docs/advanced/structured-data/local-business#business-hours (All-day hours tab)

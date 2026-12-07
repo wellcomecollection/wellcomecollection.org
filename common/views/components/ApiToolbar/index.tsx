@@ -90,6 +90,7 @@ function getAnchorLinkUrls() {
   const getAllHeadingIds = [...document.querySelectorAll('h2, h3, h4')].map(
     item => item.id
   );
+
   // This function extracts any data-toolbar-anchor divs with the view to extracting the id values
   // This can be used across the codebase (where data-toolbar-anchor is used) but at the moment is only used in audio & BSL guides
   // Please note: an audio/BSL guide must contain and audio or video file with an accompanying title or no id will exist
@@ -110,6 +111,7 @@ function getAnchorLinkUrls() {
 
   const csvAsSingleColumn =
     extractedHeadingIdURLs.join('\n') + extractedAudioBSLURLs.join('\n');
+
   // Push the list of urls to the clipboard
   if (navigator && navigator.clipboard && navigator.clipboard.writeText)
     return navigator.clipboard.writeText(csvAsSingleColumn).then(() => {

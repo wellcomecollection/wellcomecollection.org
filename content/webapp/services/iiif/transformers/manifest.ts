@@ -36,6 +36,7 @@ export function transformManifest(
   const collectionManifestsCount = manifests.length;
   const transformedCanvases = getTransformedCanvases(manifestV3);
   const canvasCount = transformedCanvases.length;
+
   // Auth services from IIIF Auth API 2.0:
   // https://iiif.io/api/auth/2.0/
   const authAccessServices = getAuthAccessServices(manifestV3);
@@ -66,6 +67,7 @@ export function transformManifest(
   );
 
   const itemsStatus = getItemsStatus(manifestV3);
+
   // Manifests can have a placeholderCanvas: https://iiif.io/api/presentation/3.0/#placeholdercanvas
   // "...that provides additional content for use before the main content of the resource.."
   // We use this to provide a poster image for video content.

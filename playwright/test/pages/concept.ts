@@ -46,6 +46,7 @@ export class ConceptPage {
     this.imagesTabGroup = page.getByRole('tablist', {
       name: 'images',
     });
+
     // Define labels based on concept type to match makeConceptConfig
     const labels = this.getLabelsForConceptType(this.conceptTypeLabel);
 

@@ -14,6 +14,7 @@ test('(1) | The user can find addressable site content', async ({
 }) => {
   await search(context, page);
   await searchQuerySubmitAndWait('opening times', page);
+
   // In page link (not the one in the footer) goes to the opening times page
   await page.getByRole('link', { name: 'Opening times Find out' }).click();
   await slowExpect(page).toHaveURL(`${baseUrl}/visit-us/opening-times`);

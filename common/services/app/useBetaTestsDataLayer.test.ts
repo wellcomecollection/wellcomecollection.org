@@ -37,6 +37,7 @@ const WORKS_TEST: BetaTestPaths = [{ id: 'testOne', paths: ['/works'] }];
 describe('useBetaTestsDataLayer', () => {
   beforeEach(() => {
     testWindow.dataLayer = [];
+
     // Like the script: the latest list if given, else the one it was loaded with
     testWindow[BETA_TESTS_VALUE_FUNCTION] = (pathname, latestTests) =>
       (latestTests ?? WORKS_TEST).some(test =>
@@ -58,6 +59,7 @@ describe('useBetaTestsDataLayer', () => {
 
   it('pushes only when the value changes', () => {
     renderHook(() => useBetaTestsDataLayer(WORKS_TEST));
+
     // No test covers these, and the value was never set
     navigate('/search/images?page=2');
     navigate('/search/images?page=3');

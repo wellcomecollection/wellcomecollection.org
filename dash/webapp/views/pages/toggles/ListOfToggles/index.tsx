@@ -88,10 +88,12 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
       <ToggleList role="list">
         {featureFlags.map(toggle => {
           const isPublicOn = toggle.defaultValue === true;
+
           // An experimental flag can be turned off for yourself once it's
           // public, to see the version from before it was released
           const isExperimental = toggle.type === 'experimental';
           const isLockedOn = isPublicOn && !isExperimental;
+
           // Whether this browser has a personal setting to reset, which isn't
           // always visible in the switch (e.g. `off` on a flag that isn't public)
           const personalSetting = isExperimental

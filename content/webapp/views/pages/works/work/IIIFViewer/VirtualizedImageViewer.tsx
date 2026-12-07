@@ -154,6 +154,7 @@ const VirtualizedImageViewer: FunctionComponent = () => {
 
   const [viewerScrollOffset, setViewerScrollOffset] = useState(0);
   const firstRenderRef = useRef(true);
+
   // The offset the last onScroll callback reported, used by handleOnScroll to
   // tell a user gesture from react-window's own callbacks.
   const lastScrollOffset = useRef<number | undefined>(undefined);

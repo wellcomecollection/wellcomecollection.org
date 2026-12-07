@@ -170,6 +170,7 @@ export default async (
     getFolioUserIdFromToken(sessionToken, secret),
     sub
   );
+
   // Only where v2 doesn't exist, since v1 can't serve these users
   if (api.version === 1 && isAuth0StoredUser(sub)) {
     res.redirect(302, '/account/error');

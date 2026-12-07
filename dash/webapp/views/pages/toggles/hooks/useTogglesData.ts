@@ -109,6 +109,7 @@ export const useTogglesData = (
           ...tests.map(t => t.id),
           ...modeDefinitions.map(m => m.id),
         ]);
+
         // getCookie rather than cookies[...] - client-side getCookies()
         // returns raw values, but setCookie URL-encodes the commas, so a
         // multi-star list would come back as one unrecognised id and get

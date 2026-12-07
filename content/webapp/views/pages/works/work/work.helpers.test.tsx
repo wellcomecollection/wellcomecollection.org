@@ -60,6 +60,7 @@ describe('getCurrentCanvas', () => {
     const transformedManifest = createMockManifest({
       canvases: [canvasA, canvasB],
     });
+
     // Only one of the two canvases has a structure position - incomplete, so
     // the (misleading) mapping below must be ignored entirely.
     const canvasIndexById = { b: 1 };
@@ -76,6 +77,7 @@ describe('getCurrentCanvas', () => {
   it('uses structure order over array order when the structure is complete', () => {
     const canvasA = createMockCanvas({ id: 'a' });
     const canvasB = createMockCanvas({ id: 'b' });
+
     // Array order is [a, b], but the structure displays b before a.
     const transformedManifest = createMockManifest({
       canvases: [canvasA, canvasB],
@@ -104,6 +106,7 @@ describe('getCurrentCanvas', () => {
     const transformedManifest = createMockManifest({
       canvases: [canvasA, canvasB],
     });
+
     // "Complete" (same count as canvases), but its index values (5, 7) don't
     // include 1 - and 1 is still in-bounds for the array, so a correct
     // fallback must return canvasA specifically, not just undefined either way.
