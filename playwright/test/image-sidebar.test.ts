@@ -925,6 +925,7 @@ test.describe('Desktop', () => {
       await expect(
         sidebar(page).getByRole('heading', { level: 2 })
       ).toBeVisible();
+      await page.waitForTimeout(1000);
       await expect(sidebar(page)).not.toBeFocused();
       await expect(sidebar(page).locator(':focus')).toHaveCount(0);
     });
