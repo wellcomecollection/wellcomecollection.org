@@ -175,7 +175,8 @@ const ImageSidebar: FunctionComponent<Props> = ({
     isFromUrlChange,
     closeButtonRef,
     sidebarRef,
-    isFullScreen
+    isFullScreen,
+    linkedImageId.current
   );
 
   const takeArrowKeyFocus = useArrowKeySteps({

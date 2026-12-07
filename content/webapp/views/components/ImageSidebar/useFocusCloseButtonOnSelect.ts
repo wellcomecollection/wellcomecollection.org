@@ -1,7 +1,6 @@
 import { RefObject, useEffect, useRef } from 'react';
 
 import { ACTIVE_COOKIE_BANNER_ID } from '@weco/common/services/app/civic-uk';
-import { readUrlHash } from '@weco/content/hooks/useUrlHash';
 
 // How long after an image is chosen the browser may still focus its thumbnail
 const THUMBNAIL_FOCUS_WINDOW_MS = 500;
@@ -23,11 +22,10 @@ const useFocusCloseButtonOnSelect = (
   isFromUrlChange: boolean,
   closeButtonRef: RefObject<HTMLElement | null>,
   panelRef: RefObject<HTMLElement | null>,
-  isFullScreen: boolean
+  isFullScreen: boolean,
+  linkedImageId: string | undefined
 ) => {
-  const pageLoadImageId = useRef(
-    typeof window === 'undefined' ? undefined : readUrlHash()
-  );
+  const pageLoadImageId = useRef(linkedImageId);
 
   const isFullScreenRef = useRef(isFullScreen);
   useEffect(() => {
