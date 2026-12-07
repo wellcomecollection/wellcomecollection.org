@@ -19,8 +19,7 @@ variable "assets_origin" {
 
 variable "lambda_arns" {
   type = object({
-    request  = string
-    response = optional(string)
+    request = string
   })
 }
 
