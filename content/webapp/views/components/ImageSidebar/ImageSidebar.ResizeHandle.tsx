@@ -90,6 +90,17 @@ type Measured = ReturnType<typeof measureColumns>;
 const clampColumns = (columns: number, maxColumns: number) =>
   Math.min(maxColumns, Math.max(SIDEBAR_COLUMNS.min, columns));
 
+const PRESET_COLUMNS = [
+  SIDEBAR_COLUMNS.min,
+  SIDEBAR_COLUMNS.default,
+  SIDEBAR_COLUMNS.max,
+];
+
+const nextPresetColumns = (shownColumns: number, maxColumns: number) =>
+  PRESET_COLUMNS.map(preset => clampColumns(preset, maxColumns)).find(
+    preset => preset > shownColumns
+  ) ?? SIDEBAR_COLUMNS.min;
+
 type Props = {
   ref?: Ref<HTMLDivElement>;
   sidebarRef: RefObject<HTMLElement | null>;
@@ -329,6 +340,15 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     };
   };
 
+  const onDoubleClick = () => {
+    flushKeyboardResize();
+    const next = roundColumns(
+      nextPresetColumns(shownColumns, measured.maxColumns)
+    );
+    setColumns(next);
+    trackResize(shownColumns, next);
+  };
+
   // The run of presses is over once the key is up and nothing follows it
   const onKeyUp = () => {
     const pending = keyboardResize.current;
@@ -360,6 +380,7 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onLostPointerCapture={endDrag}
+      onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       // Nothing will say when the keys come up once the handle loses focus
