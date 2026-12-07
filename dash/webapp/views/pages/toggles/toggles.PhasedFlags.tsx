@@ -19,6 +19,7 @@ import {
   ResetLink,
   TitleAndId,
   ToggleBadge,
+  ToggleHead,
   ToggleHeadingRow,
   ToggleId,
   ToggleInfo,
@@ -210,68 +211,70 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         return (
           <ToggleListItem key={flag.id} id={`toggle-${flag.id}`}>
             <ToggleRow>
-              <ToggleInfo>
-                <ToggleHeadingRow>
-                  <TitleAndId>
-                    <ToggleDates
-                      dateCreated={flag.dateCreated}
-                      dateActivated={flag.dateActivated}
-                      activatedLabel="Latest phase public"
-                    >
-                      <ToggleTitle as="h4" style={{ display: 'inline' }}>
-                        <span id={`heading-${flag.id}`}>{flag.title}</span>
-                      </ToggleTitle>
-                    </ToggleDates>
-                    <ToggleId>{flag.id}</ToggleId>
-                  </TitleAndId>
-                  <CopyLinkIcon
-                    toggleId={flag.id}
-                    title={flag.title}
-                    anchor={`toggle-${flag.id}`}
-                  />
-                  <ToggleStarButton toggleId={flag.id} title={flag.title} />
-                  <ToggleBadge>
-                    <StatusBadge
-                      active={flag.defaultPhase !== null}
-                      activeLabel={`Public: ${publicPhase?.label ?? flag.defaultPhase}`}
-                      inactiveLabel="Not yet public"
+              <ToggleHead>
+                <ToggleInfo>
+                  <ToggleHeadingRow>
+                    <TitleAndId>
+                      <ToggleDates
+                        dateCreated={flag.dateCreated}
+                        dateActivated={flag.dateActivated}
+                        activatedLabel="Latest phase public"
+                      >
+                        <ToggleTitle as="h4" style={{ display: 'inline' }}>
+                          <span id={`heading-${flag.id}`}>{flag.title}</span>
+                        </ToggleTitle>
+                      </ToggleDates>
+                      <ToggleId>{flag.id}</ToggleId>
+                    </TitleAndId>
+                    <CopyLinkIcon
+                      toggleId={flag.id}
+                      title={flag.title}
+                      anchor={`toggle-${flag.id}`}
                     />
-                  </ToggleBadge>
-                </ToggleHeadingRow>
+                    <ToggleStarButton toggleId={flag.id} title={flag.title} />
+                  </ToggleHeadingRow>
 
-                <p
-                  style={{
-                    margin: `${tokens.spacing.xs} 0`,
-                    color: tokens.colors.text.secondary,
-                  }}
-                >
-                  {flag.description}
-                </p>
-
-                {flag.documentationLink && (
-                  <p style={{ margin: `${tokens.spacing.xs} 0` }}>
-                    <a
-                      href={flag.documentationLink}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Documentation
-                    </a>
+                  <p
+                    style={{
+                      margin: `${tokens.spacing.xs} 0`,
+                      color: tokens.colors.text.secondary,
+                    }}
+                  >
+                    {flag.description}
                   </p>
-                )}
 
-                {hasOverride && (
-                  <p style={{ margin: `${tokens.spacing.xs} 0` }}>
-                    <ResetLink
-                      type="button"
-                      onClick={reset}
-                      aria-label={`Reset to default for ${flag.title}`}
-                    >
-                      Reset to default
-                    </ResetLink>
-                  </p>
-                )}
-              </ToggleInfo>
+                  {flag.documentationLink && (
+                    <p style={{ margin: `${tokens.spacing.xs} 0` }}>
+                      <a
+                        href={flag.documentationLink}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Documentation
+                      </a>
+                    </p>
+                  )}
+
+                  {hasOverride && (
+                    <p style={{ margin: `${tokens.spacing.xs} 0` }}>
+                      <ResetLink
+                        type="button"
+                        onClick={reset}
+                        aria-label={`Reset to default for ${flag.title}`}
+                      >
+                        Reset to default
+                      </ResetLink>
+                    </p>
+                  )}
+                </ToggleInfo>
+                <ToggleBadge>
+                  <StatusBadge
+                    active={flag.defaultPhase !== null}
+                    activeLabel={`Public: ${publicPhase?.label ?? flag.defaultPhase}`}
+                    inactiveLabel="Not yet public"
+                  />
+                </ToggleBadge>
+              </ToggleHead>
 
               <PhaseList aria-labelledby={`heading-${flag.id}`}>
                 {steps.map(step => {

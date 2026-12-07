@@ -18,6 +18,7 @@ import {
   TitleAndId,
   ToggleBadge,
   ToggleControls,
+  ToggleHead,
   ToggleHeadingRow,
   ToggleId,
   ToggleInfo,
@@ -109,62 +110,64 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
           return (
             <ToggleListItem key={toggle.id} id={`toggle-${toggle.id}`}>
               <ToggleRow>
-                <ToggleInfo>
-                  <ToggleHeadingRow>
-                    <TitleAndId>
-                      <ToggleDates
-                        dateCreated={toggle.dateCreated}
-                        dateActivated={toggle.dateActivated}
-                      >
-                        <ToggleTitle
-                          as="h4"
-                          style={{ display: 'inline' }}
-                          aria-labelledby={`heading-${toggle.id}`}
+                <ToggleHead>
+                  <ToggleInfo>
+                    <ToggleHeadingRow>
+                      <TitleAndId>
+                        <ToggleDates
+                          dateCreated={toggle.dateCreated}
+                          dateActivated={toggle.dateActivated}
                         >
-                          <span id={`heading-${toggle.id}`}>
-                            {toggle.title}
-                          </span>
-                        </ToggleTitle>
-                      </ToggleDates>
-                      <ToggleId>{toggle.id}</ToggleId>
-                    </TitleAndId>
-                    <CopyLinkIcon toggleId={toggle.id} title={toggle.title} />
-                    <ToggleStarButton
-                      toggleId={toggle.id}
-                      title={toggle.title}
-                    />
-                    <ToggleBadge>
-                      <StatusBadge
-                        active={toggle.defaultValue}
-                        activeLabel="Public"
-                        inactiveLabel={
-                          isExperimental ? 'Not yet public' : 'Internal'
-                        }
+                          <ToggleTitle
+                            as="h4"
+                            style={{ display: 'inline' }}
+                            aria-labelledby={`heading-${toggle.id}`}
+                          >
+                            <span id={`heading-${toggle.id}`}>
+                              {toggle.title}
+                            </span>
+                          </ToggleTitle>
+                        </ToggleDates>
+                        <ToggleId>{toggle.id}</ToggleId>
+                      </TitleAndId>
+                      <CopyLinkIcon toggleId={toggle.id} title={toggle.title} />
+                      <ToggleStarButton
+                        toggleId={toggle.id}
+                        title={toggle.title}
                       />
-                    </ToggleBadge>
-                  </ToggleHeadingRow>
+                    </ToggleHeadingRow>
 
-                  <p
-                    style={{
-                      margin: `${tokens.spacing.xs} 0`,
-                      color: tokens.colors.text.secondary,
-                    }}
-                  >
-                    {toggle.description}
-                  </p>
-
-                  {toggle.documentationLink && (
-                    <p style={{ margin: `${tokens.spacing.xs} 0` }}>
-                      <a
-                        href={toggle.documentationLink}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Documentation
-                      </a>
+                    <p
+                      style={{
+                        margin: `${tokens.spacing.xs} 0`,
+                        color: tokens.colors.text.secondary,
+                      }}
+                    >
+                      {toggle.description}
                     </p>
-                  )}
-                </ToggleInfo>
+
+                    {toggle.documentationLink && (
+                      <p style={{ margin: `${tokens.spacing.xs} 0` }}>
+                        <a
+                          href={toggle.documentationLink}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Documentation
+                        </a>
+                      </p>
+                    )}
+                  </ToggleInfo>
+                  <ToggleBadge>
+                    <StatusBadge
+                      active={toggle.defaultValue}
+                      activeLabel="Public"
+                      inactiveLabel={
+                        isExperimental ? 'Not yet public' : 'Internal'
+                      }
+                    />
+                  </ToggleBadge>
+                </ToggleHead>
 
                 <ToggleControls>
                   <ToggleSwitch
