@@ -3,11 +3,9 @@ import type { Context as KoaContext } from 'koa';
 import { pauseLogin } from '@weco/identity/utils/login-pause';
 
 const mockFeatureFlags = jest.fn();
-jest.mock('@weco/common/server-data', () => ({
-  getCachedToggles: async () => ({}),
-}));
-jest.mock('@weco/common/server-data/toggles', () => ({
-  getTogglesFromContext: () => ({ featureFlags: mockFeatureFlags() }),
+jest.mock('@weco/identity/utils/feature-flags', () => ({
+  isFeatureFlagOn: async (_req: unknown, id: string) =>
+    Boolean(mockFeatureFlags()[id]),
 }));
 
 const makeCtx = () =>
