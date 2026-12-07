@@ -192,6 +192,13 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
           setPhasedFlagStates(prev => ({ ...prev, [flag.id]: stepId }));
         };
         const reset = () => {
+          // The reset link disappears once used, so keep focus in the phases:
+          // on the public phase, or the first one when none is public yet
+          document
+            .getElementById(
+              `phase-${flag.id}-${flag.defaultPhase ?? steps[0].id}`
+            )
+            ?.focus();
           deleteCookieCustom(flag.id);
           setPhasedFlagStates(prev => {
             const next = { ...prev };
@@ -289,6 +296,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                         )}
                       </span>
                       <input
+                        id={`phase-${flag.id}-${step.id}`}
                         type="radio"
                         name={`phase-${flag.id}`}
                         checked={isSelected}
