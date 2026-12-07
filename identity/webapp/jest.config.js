@@ -1,7 +1,9 @@
 const nextJest = require('next/jest');
 const path = require('path');
 
-const createJestConfig = nextJest({ dir: __dirname });
+// No `dir`: given one, next/jest also loads that app's .env files into the
+// tests, which locally hold real credentials.
+const createJestConfig = nextJest();
 
 // These ship ESM syntax, which Jest can't parse unless it's transformed.
 // next/jest appends custom transformIgnorePatterns to its own `/node_modules/`
