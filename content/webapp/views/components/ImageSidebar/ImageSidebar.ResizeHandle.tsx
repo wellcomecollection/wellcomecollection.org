@@ -150,6 +150,8 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     }
   >(undefined);
 
+  const lastPointerDragged = useRef(false);
+
   // The arrow keys commit a column each, so presses are collected and recorded
   // once the person stops
   const keyboardResize = useRef<{
@@ -230,6 +232,8 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
   }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    lastPointerDragged.current = false;
+
     // One drag at a time, even with a mouse and a touch screen
     if (drag.current || !event.isPrimary || event.button !== 0) return;
 
@@ -307,6 +311,8 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     if (!current) return;
     if (!current.hasMoved) return;
 
+    lastPointerDragged.current = true;
+
     // To a hundredth, so the arrow keys then move to the nearest whole column
     const rounded = roundColumns(current.columns);
     setSidebarColumns(rounded);
@@ -341,6 +347,8 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
   };
 
   const onDoubleClick = () => {
+    if (lastPointerDragged.current) return;
+
     flushKeyboardResize();
     const next = roundColumns(
       nextPresetColumns(shownColumns, measured.maxColumns)
