@@ -17,7 +17,7 @@ import {
 import { installMockIntersectionObserver } from '@weco/content/test/fixtures/intersection-observer';
 import { TransformedManifest } from '@weco/content/types/manifest';
 
-import IIIFViewer from '.';
+import IIIFViewer from './IIIFViewer';
 
 // IIIFViewer builds ItemViewerContext itself from props and the URL query, then
 // renders the whole viewer tree. We stub the browser-only bits (openseadragon)
