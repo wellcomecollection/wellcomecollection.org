@@ -1,7 +1,7 @@
-import { TestsFile } from './beta-test-definitions';
-import { entry, NOW, ready, running } from './beta-test-fixtures';
-import { applyCommand, applyStageCommand } from './beta-test-state';
-import { STAGE_CANARY } from './beta-test-store';
+import { TestsFile } from './definitions';
+import { entry, NOW, ready, running } from './fixtures';
+import { applyCommand, applyStageCommand } from './state';
+import { STAGE_CANARY } from './store';
 
 describe('applyCommand', () => {
   const start = (file: TestsFile, ramp?: number) =>

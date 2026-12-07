@@ -408,8 +408,8 @@ export function getTogglesFromContext(
   }, {} as Tests);
 
   // Ready tests too, as a test started on stage stays ready in toggles.json.
-  // A toggles.json from before the test commands has no paths, so the filter
-  // can go once yarn deploy has published one with them.
+  // A test without paths (an old or hand-edited toggles.json) is skipped, as
+  // an undefined value here would fail every page's serialisation.
   const betaTestPaths = togglesResp.tests
     .filter(test => Array.isArray(test.paths))
     .map(({ id, paths }) => ({ id, paths }));
