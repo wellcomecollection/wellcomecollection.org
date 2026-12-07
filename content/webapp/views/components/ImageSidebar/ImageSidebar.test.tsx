@@ -12,6 +12,19 @@ import { PhaseValue } from '@weco/toggles';
 import ImageSidebar, { StepHandler } from '.';
 import { TRANSITION_MS } from './ImageSidebar.styles';
 
+// SWC compiles exports to read-only getters, which jest.spyOn can't replace,
+// so this mocks the module with a plain, writable copy. The spread drops the
+// non-enumerable `__esModule` flag; without it, the test's `import * as` wraps
+// the copy in a new object, and spies on that never reach the component.
+jest.mock('@weco/common/contexts/AppContext', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/contexts/AppContext'),
+}));
+jest.mock('@weco/common/server-data/Context', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/server-data/Context'),
+}));
+
 jest.mock('@weco/content/services/wellcome/catalogue/works', () => ({
   getWorkClientSide: jest.fn(),
 }));
