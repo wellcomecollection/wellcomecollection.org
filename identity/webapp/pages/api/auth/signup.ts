@@ -14,7 +14,7 @@ export default async (
 ): Promise<void> => {
   // Every sign-up link, including /signup, comes through here
   if (await isSignupDisabled(req)) {
-    res.redirect(`${IDENTITY_BASE_PATH}/signup-paused`);
+    res.redirect(`${IDENTITY_BASE_PATH}/paused`);
     return;
   }
 

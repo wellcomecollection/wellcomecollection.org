@@ -42,6 +42,6 @@ describe('/api/auth/signup', () => {
     const res = makeResponse();
     await handler(makeRequest(), res);
 
-    expect(res.redirect).toHaveBeenCalledWith('/account/signup-paused');
+    expect(res.redirect).toHaveBeenCalledWith('/account/paused');
   });
 });
