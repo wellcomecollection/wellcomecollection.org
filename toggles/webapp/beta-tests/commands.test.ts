@@ -1,9 +1,10 @@
-import type { TogglesResp } from '.';
-import { CommandDeps, describeTests, runCommand } from './beta-test-commands';
-import { TestsFile } from './beta-test-definitions';
-import { NOW } from './beta-test-fixtures';
-import { STAGE_CANARY, StoreEntry } from './beta-test-store';
-import type { Environment } from './kvs';
+import type { TogglesResp } from '@weco/toggles';
+import type { Environment } from '@weco/toggles/kvs';
+
+import { CommandDeps, describeTests, runCommand } from './commands';
+import { TestsFile } from './definitions';
+import { NOW } from './fixtures';
+import { STAGE_CANARY, StoreEntry } from './store';
 
 const readyFile = (): TestsFile => ({
   tests: [

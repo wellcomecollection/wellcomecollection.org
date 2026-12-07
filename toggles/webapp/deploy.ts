@@ -7,7 +7,7 @@ import {
   listedTests,
   validateDefinitions,
   withDefinitions,
-} from './beta-test-definitions';
+} from './beta-tests/definitions';
 import { dateActivatedFor, dateCreatedFor } from './lifecycleDates';
 import {
   getTests,
