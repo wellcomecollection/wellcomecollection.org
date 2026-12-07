@@ -79,19 +79,9 @@ const createConfig =
       // Next 16 defaults to Turbopack, which ignores this hook entirely, so
       // callers (next build --webpack, and the webpack:true option passed to
       // the programmatic next() in content/identity's app.ts) force webpack
-      // explicitly so this still runs. Migrating the two plugins below to
+      // explicitly so this still runs. Migrating the plugin below to
       // Turbopack config (resolveAlias) is tracked as a follow-up.
       webpack: (config, { isServer, webpack }) => {
-        // moment-timezone ships its full historical timezone dataset by
-        // default, which is large and mostly unused. Swap in our own trimmed
-        // version instead, to keep the app's bundle size down.
-        config.plugins.push(
-          new webpack.NormalModuleReplacementPlugin(
-            /moment-timezone\/data\/packed\/latest\.json/,
-            path.join(__dirname, 'timezones.json')
-          )
-        );
-
         // Exclude undici from client-side bundles
         // undici is a Node.js-only package and should only be used server-side
         if (!isServer) {
