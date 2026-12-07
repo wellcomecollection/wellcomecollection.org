@@ -36,7 +36,9 @@ const PausedPage: NextPage<{ reason: PauseReason }> = ({ reason }) => {
                 </p>
               )}
               <p>
-                If you have any questions, contact Library Enquiries at{' '}
+                {reason === 'login'
+                  ? 'If you want to order collection items to view in the next few days, please email Library Enquiries at '
+                  : 'If you have any questions, contact Library Enquiries at '}
                 <a href="mailto:library@wellcomecollection.org">
                   library@wellcomecollection.org
                 </a>
