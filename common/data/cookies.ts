@@ -130,7 +130,7 @@ export const cookiesTableCopy = {
     ],
     [
       'Wellcome Collection beta tests',
-      `With your permission, we sometimes show a share of visitors a new version of a page before we release it to everyone, so we can see whether it works better. The beta_bucket and beta_tests cookies remember which version you see, so it stays the same between visits. They last six months.`,
+      `With your permission, we sometimes show a share of visitors a new version of a page before we release it to everyone, so we can see whether it works better.<br />beta_tests: which tests you are in, and which version you see.<br />beta_bucket: a random number that keeps you in the same version of each test.<br />Both last six months.`,
     ],
   ],
   '[marketing_cookies_table]': [
