@@ -76,25 +76,6 @@ const createConfig =
         allowedDevOrigins: ['www-dev.wellcomecollection.org'],
       }),
 
-      // Next 16 defaults to Turbopack, which ignores this hook entirely, so
-      // callers (next build --webpack, and the webpack:true option passed to
-      // the programmatic next() in content/identity's app.ts) force webpack
-      // explicitly so this still runs. Migrating the plugin below to
-      // Turbopack config (resolveAlias) is tracked as a follow-up.
-      webpack: (config, { isServer, webpack }) => {
-        // Exclude undici from client-side bundles
-        // undici is a Node.js-only package and should only be used server-side
-        if (!isServer) {
-          config.plugins.push(
-            new webpack.IgnorePlugin({
-              resourceRegExp: /^undici$/,
-            })
-          );
-        }
-
-        return config;
-      },
-
       // common's code is plain TS/JSX, not pre-compiled. Without this, each
       // app's build would treat common as an ordinary installed package and
       // skip compiling it, which would break.
