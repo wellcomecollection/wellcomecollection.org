@@ -3,36 +3,41 @@ import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
 
-const BadgeContainer = styled.div<{ $active: boolean }>`
+// Flat and square-cornered, so it doesn't read as a button
+const Badge = styled.span<{ $active: boolean }>`
   display: inline-flex;
   align-items: center;
-  gap: ${tokens.spacing.sm};
-  padding: ${tokens.spacing.xs} ${tokens.spacing.sm};
-  border-radius: ${tokens.borderRadius.medium};
-  background-color: ${props =>
+  gap: ${tokens.spacing.xs};
+  padding: 3px 9px;
+  border-radius: ${tokens.borderRadius.small};
+  background: ${props =>
     props.$active
       ? tokens.colors.success.light
-      : tokens.colors.background.paper};
-  border: ${props =>
-    props.$active
-      ? `4px double ${tokens.colors.success.main}`
-      : `1px solid ${tokens.colors.text.disabled}`};
+      : tokens.colors.background.section};
   font-size: ${tokens.typography.fontSize.small};
   font-weight: 600;
   color: ${props =>
     props.$active ? tokens.colors.success.text : tokens.colors.text.secondary};
 `;
 
-const StatusDot = styled.span<{ $active: boolean }>`
-  width: 8px;
-  height: 8px;
-  border-radius: ${tokens.borderRadius.full};
-  background-color: ${props =>
-    props.$active
-      ? tokens.colors.status.active
-      : tokens.colors.status.inactive};
-  flex-shrink: 0;
-`;
+// A filled circle when active and an empty one when not, so the state shows in
+// the shape as well as the colour
+const Dot: FunctionComponent<{ $active: boolean }> = ({ $active }) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+    {$active ? (
+      <circle cx="7" cy="7" r="6" fill="currentColor" />
+    ) : (
+      <circle
+        cx="7"
+        cy="7"
+        r="5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    )}
+  </svg>
+);
 
 type StatusBadgeProps = {
   active: boolean;
@@ -46,10 +51,10 @@ const StatusBadge: FunctionComponent<StatusBadgeProps> = ({
   inactiveLabel = 'Off',
 }) => {
   return (
-    <BadgeContainer $active={active}>
-      <StatusDot $active={active} aria-hidden="true" />
+    <Badge $active={active}>
+      <Dot $active={active} />
       <span>{active ? activeLabel : inactiveLabel}</span>
-    </BadgeContainer>
+    </Badge>
   );
 };
 

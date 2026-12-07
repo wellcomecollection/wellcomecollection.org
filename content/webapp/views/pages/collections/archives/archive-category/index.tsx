@@ -8,7 +8,7 @@ import type {
   ArchiveCategoryWorksSortField,
   SortOrder,
 } from '@weco/content/services/wellcome/catalogue/works';
-import { toArchiveCategoryLink } from '@weco/content/views/components/ArchiveCategoryLink';
+import { toArchiveCategoryLink } from '@weco/content/utils/links/archive-category';
 import CollectionsHeader from '@weco/content/views/components/CollectionsHeader';
 
 import OtherArchiveCategories from './archive-category.OtherArchiveCategories';

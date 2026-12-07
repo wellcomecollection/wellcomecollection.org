@@ -91,6 +91,10 @@ module "prod_wc_org_cloudfront_distribution" {
   # Two crawlers fill geo-rate-limit-APAC's shared budget most of the day;
   # their own budgets leave it for readers.
   enable_apac_crawler_budgets = true
+
+  # Counting only, to measure /concepts/ waves against the limit before any
+  # challenge (platform-infrastructure#730).
+  concepts_budget_action = "count"
 }
 
 data "aws_lambda_function" "versioned_edge_lambda_request" {

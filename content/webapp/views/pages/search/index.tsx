@@ -21,11 +21,11 @@ import {
   ContentResultsList,
 } from '@weco/content/services/wellcome/content/types/api';
 import { Query } from '@weco/content/types/search';
+import { toSearchImagesLink } from '@weco/content/utils/links/search/images';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import CatalogueImageGallery from '@weco/content/views/components/CatalogueImageGallery';
 import ContentSearchResult from '@weco/content/views/components/ContentSearchResult';
 import Pagination from '@weco/content/views/components/Pagination';
-import { toSearchImagesLink } from '@weco/content/views/components/SearchPagesLink/Images';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
 import { withSearchLayout } from '@weco/content/views/layouts/SearchPageLayout';
 
 import {

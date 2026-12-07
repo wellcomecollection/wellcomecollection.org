@@ -11,7 +11,7 @@ import {
 } from '@weco/common/icons';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Icon from '@weco/common/views/components/Icon';
-import { toWorkLink } from '@weco/content/views/components/WorkLink';
+import { toWorkLink } from '@weco/content/utils/links/work';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 import {
   getWorkLevelLabel,

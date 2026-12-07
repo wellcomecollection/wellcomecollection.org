@@ -1,13 +1,9 @@
-import NextLink from 'next/link';
 import { ParsedUrlQuery } from 'querystring';
-import { FunctionComponent } from 'react';
 
 import { LinkProps } from '@weco/common/model/link-props';
 import {
-  decodeQuery,
   encodeQuery,
   FromCodecMap,
-  LinkFrom,
   maybeNumberCodec,
   stringCodec,
 } from '@weco/common/utils/routes';
@@ -24,11 +20,7 @@ const codecMap = {
   resultPosition: maybeNumberCodec,
 };
 
-export type ImageProps = FromCodecMap<typeof codecMap>;
-
-const fromQuery: (params: ParsedUrlQuery) => ImageProps = params => {
-  return decodeQuery<ImageProps>(params, codecMap);
-};
+type ImageProps = FromCodecMap<typeof codecMap>;
 
 const toQuery: (props: ImageProps) => ParsedUrlQuery = props => {
   return encodeQuery<ImageProps>(props, codecMap);
@@ -52,15 +44,4 @@ function toWorksImagesLink(partialProps: Partial<ImageProps>): LinkProps {
   };
 }
 
-type Props = LinkFrom<ImageProps>;
-
-const ImageLink: FunctionComponent<Props> = ({ children, ...props }: Props) => {
-  return (
-    <NextLink data-component="image-link" {...toWorksImagesLink(props)}>
-      {children}
-    </NextLink>
-  );
-};
-
-export default ImageLink;
-export { toWorksImagesLink, fromQuery, emptyImageProps };
+export { toWorksImagesLink };

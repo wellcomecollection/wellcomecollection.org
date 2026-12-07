@@ -6,7 +6,7 @@ locals {
   service_env_names = ["stage", "prod"]
 
   # Where the v2 identity API exists (folio_v2_workspaces in the identity repo)
-  v2_env_names = ["stage"]
+  v2_env_names = ["stage", "prod"]
 
   service_env = { for env_name in local.service_env_names : env_name => {
     env_vars = merge({

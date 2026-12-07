@@ -3,8 +3,8 @@ import worksAggregations from '@weco/content/services/wellcome/catalogue/fixture
 import {
   fromQuery as fromImagesQuery,
   ImagesProps,
-} from '@weco/content/views/components/SearchPagesLink/Images';
-import { fromQuery as fromWorksQuery } from '@weco/content/views/components/SearchPagesLink/Works';
+} from '@weco/content/utils/links/search/images';
+import { fromQuery as fromWorksQuery } from '@weco/content/utils/links/search/works';
 
 import { CheckboxFilter, imagesFilters, worksFilters } from './filters';
 

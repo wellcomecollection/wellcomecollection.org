@@ -75,6 +75,8 @@ Before creating new utilities, helpers, or services:
 3. If you find duplication, refactor to use a shared utility instead of creating a new one
 4. When removing dependencies, clean up unused imports and delete obsolete files
 
+Don't export something only its own file uses, and delete code once nothing imports it; `yarn knip` checks this in CI. Only add to `knip.jsonc` for genuine entry points or generated code, not to silence a finding.
+
 Key locations for shared code:
 - `common/utils/` - shared utilities
 - `common/services/` - shared services (API clients, etc.)
@@ -121,7 +123,7 @@ Playwright tests (`playwright/test/**/*.test.ts`) run against real environments,
 
 ## Analytics Tracking (GTM)
 
-Our analyst's GTM tags and reports depend on `data-gtm-*` attributes (`data-gtm-trigger`, `data-gtm-label` etc.), set either directly or via `dataGtmPropsToAttributes` (taking a `DataGtmProps` object) from `@weco/common/utils/gtm`. GTM listens for these on specific elements, so moving an attribute to a different element (e.g. off an `<a>` onto a wrapper) silently breaks tracking, even if the attribute still exists.
+Our analyst's GTM tags and reports depend on `data-gtm-*` attributes (`data-gtm-trigger`, `data-gtm-label` etc.), set either directly or via `dataGtmPropsToAttributes` (taking a `DataGtmProps` object) from `@weco/common/utils/gtm`, and on some `data-component` values. We only know which for `WorkLink` and `ArchiveCategoryLink` (their components say so), so treat every `data-component` as one GTM might use. GTM listens for these on specific elements, so moving an attribute to a different element (e.g. off an `<a>` onto a wrapper) silently breaks tracking, even if the attribute still exists.
 
 Don't add, remove, rename or move these attributes, change their values, or restructure the element that carries one, without flagging it to the user so they can let the analyst know. When reviewing, call out any diff that does this.
 

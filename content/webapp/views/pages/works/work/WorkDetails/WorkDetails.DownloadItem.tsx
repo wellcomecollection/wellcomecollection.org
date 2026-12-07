@@ -24,7 +24,7 @@ import {
   getLabelString,
   isChoiceBody,
 } from '@weco/content/utils/iiif/v3';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import { controlDimensions } from '@weco/content/views/pages/works/work/work.helpers';
 
 export const DownloadTable = styled.table.attrs({

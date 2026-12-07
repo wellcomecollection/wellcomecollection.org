@@ -30,11 +30,11 @@ import {
   EventDocument,
 } from '@weco/content/services/wellcome/content/types/api';
 import { Query } from '@weco/content/types/search';
+import { EventsProps } from '@weco/content/utils/links/search/events';
 import { getActiveFiltersLabel, hasFilters } from '@weco/content/utils/search';
 import EventsSearchResults from '@weco/content/views/components/EventsSearchResults';
 import Pagination from '@weco/content/views/components/Pagination';
 import SearchFilters from '@weco/content/views/components/SearchFilters';
-import { EventsProps } from '@weco/content/views/components/SearchPagesLink/Events';
 import Tabs from '@weco/content/views/components/Tabs';
 
 import NoEvents from './events.NoEvents';
