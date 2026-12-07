@@ -97,9 +97,9 @@ const PRESET_COLUMNS = [
 ];
 
 const nextPresetColumns = (shownColumns: number, maxColumns: number) =>
-  PRESET_COLUMNS.map(preset => clampColumns(preset, maxColumns)).find(
-    preset => preset > shownColumns
-  ) ?? SIDEBAR_COLUMNS.min;
+  PRESET_COLUMNS.map(preset =>
+    roundColumns(clampColumns(preset, maxColumns))
+  ).find(preset => preset > shownColumns) ?? SIDEBAR_COLUMNS.min;
 
 type Props = {
   ref?: Ref<HTMLDivElement>;
@@ -350,9 +350,7 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     if (lastPointerDragged.current) return;
 
     flushKeyboardResize();
-    const next = roundColumns(
-      nextPresetColumns(shownColumns, measured.maxColumns)
-    );
+    const next = nextPresetColumns(shownColumns, measured.maxColumns);
     setColumns(next);
     trackResize(shownColumns, next);
   };
