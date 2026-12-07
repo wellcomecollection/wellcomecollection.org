@@ -5,9 +5,9 @@ import {
   CatalogueResultsList,
   Image,
 } from '@weco/content/services/wellcome/catalogue/types';
+import { ImagesProps } from '@weco/content/utils/links/search/images';
 import { SetExpandedImage } from '@weco/content/views/components/ImageModal/useExpandedImage';
 import { StepHandler } from '@weco/content/views/components/ImageSidebar';
-import { ImagesProps } from '@weco/content/views/components/SearchPagesLink/Images';
 import { phaseIsAtLeast } from '@weco/toggles';
 
 import useResultsPages from './images.useResultsPages';

@@ -55,6 +55,27 @@ export type BetaTestDefinition = {
 } & (FlagVariant | NoFlag) &
   (Measurement | NoMeasurement);
 
-const tests = [] as const satisfies readonly BetaTestDefinition[];
+const tests = [
+  // Change nothing, for checking beta tests end to end; start with --ramp on prod
+  {
+    id: 'betaCheck',
+    title: 'Beta test check',
+    description: 'Changes nothing. Checks assignment and reporting.',
+    enrolment: 100,
+    split: 50,
+    paths: ['/visit-us'],
+  },
+  {
+    id: 'betaPhaseCheck',
+    title: 'Beta test check with a phased flag',
+    description:
+      'Changes nothing. Checks a test whose variant is a phase of betaCheckPhases.',
+    enrolment: 100,
+    split: 50,
+    paths: ['/visit-us'],
+    flag: 'betaCheckPhases',
+    value: 'phase1',
+  },
+] as const satisfies readonly BetaTestDefinition[];
 
 export default tests;

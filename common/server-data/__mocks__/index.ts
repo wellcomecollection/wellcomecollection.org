@@ -21,6 +21,7 @@ export async function getServerData(): Promise<ServerData> {
       featureFlags: {} as FeatureFlags,
       phasedFlags: {} as PhasedFlags,
       tests: {} as Tests,
+      betaTestPaths: [],
       modes: {} as Modes,
     },
     prismic: {

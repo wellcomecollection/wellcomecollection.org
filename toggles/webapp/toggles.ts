@@ -176,6 +176,14 @@ const toggleConfig = {
         'Swaps our icons for their matches from the shared Wellcome icon set (@wellcometrust/wellcome-icons).',
       type: 'experimental',
     },
+    {
+      id: 'showFeaturedThemes',
+      title: 'Show Featured themes',
+      initialValue: false,
+      description:
+        "Displays featured category in 'Browse by theme' on the collections landing page",
+      type: 'experimental',
+    },
   ] as const,
   // Phased flags: like a feature flag, but with an ordered set of phases
   // instead of on/off. Selecting a phase always includes every phase before it.
@@ -244,6 +252,21 @@ const toggleConfig = {
           label: 'Phase 4',
           description:
             'Labelled metadata (date, physical description, contributor, technique, licence) in the sidebar, with Open image and Read full details buttons.',
+        },
+      ],
+    },
+    {
+      id: 'betaCheckPhases',
+      title: 'Beta test check phases',
+      description:
+        'A phased flag nothing on the site reads, varied by the betaPhaseCheck beta test so the test mechanism can be checked without changing anything visitors see.',
+      type: 'experimental',
+      phases: [
+        { id: 'phase1', label: 'Phase 1', description: 'Changes nothing.' },
+        {
+          id: 'phase2',
+          label: 'Phase 2',
+          description: 'Changes nothing, even more.',
         },
       ],
     },

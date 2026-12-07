@@ -8,7 +8,7 @@ import { typography } from '@weco/common/utils/classnames';
 import Space from '@weco/common/views/components/styled/Space';
 import { useItemViewerContext } from '@weco/content/contexts/ItemViewerContext';
 import useIsFullscreenEnabled from '@weco/content/hooks/useIsFullscreenEnabled';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import PrevNextLink from '@weco/content/views/components/PrevNextLink';
 
 import CanvasPositionIndicator from './CanvasPositionIndicator';

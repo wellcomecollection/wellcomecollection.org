@@ -28,6 +28,9 @@ export const tokens = {
     success: {
       main: '#2a5250', // teal.50
       light: '#e9f5f4', // teal.10
+
+      // A notch darker than `light`, for a tag on a row that's `light`. Not a design system colour
+      tint: '#cde8e4',
       text: '#2a5250', // teal.50
     },
     warning: {
@@ -70,16 +73,11 @@ export const tokens = {
       default: '#d2d6d0', // neutral.20
       focus: '#ffee00', // yellow.30
     },
-
-    // Status colors
-    status: {
-      active: '#2a5250', // teal.50
-      inactive: '#8c9593', // neutral.40
-    },
   },
 
   typography: {
     fontFamily: 'Inter, sans-serif',
+    fontFamilyMono: "'IBM Plex Mono', monospace",
     fontSize: {
       xsmall: '0.75rem', // 12px
       small: '0.875rem', // 14px

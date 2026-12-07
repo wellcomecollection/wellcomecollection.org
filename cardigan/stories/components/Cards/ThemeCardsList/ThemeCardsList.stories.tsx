@@ -39,6 +39,11 @@ type StoryProps = ComponentProps<typeof ScrollContainer> & {
 const meta: Meta<StoryProps> = {
   title: 'Components/Cards/ThemeCardsList',
   component: ScrollContainer,
+  parameters: {
+    // ImageGridCard's images fade in over 0.7s after a re-render triggered by
+    // onLoad, which Chromatic's wait-for-images doesn't cover
+    chromatic: { delay: 1000 },
+  },
   args: {
     useShim: false,
     cols: 4,

@@ -11,9 +11,9 @@ import {
   Image,
 } from '@weco/content/services/wellcome/catalogue/types';
 import { allRecordsLinkParams } from '@weco/content/utils/concepts';
+import { toSearchImagesLink } from '@weco/content/utils/links/search/images';
 import CatalogueImageGallery from '@weco/content/views/components/CatalogueImageGallery';
 import MoreLink from '@weco/content/views/components/MoreLink';
-import { toSearchImagesLink } from '@weco/content/views/components/SearchPagesLink/Images';
 
 import {
   getSectionTypeLabel,

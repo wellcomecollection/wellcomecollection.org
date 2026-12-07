@@ -6,8 +6,8 @@ import { typography } from '@weco/common/utils/classnames';
 import { DataGtmProps, dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Divider from '@weco/common/views/components/Divider';
 import Space from '@weco/common/views/components/styled/Space';
+import { toWorkLink } from '@weco/content/utils/links/work';
 import { stripHtmlTags } from '@weco/content/utils/works';
-import { toWorkLink } from '@weco/content/views/components/WorkLink';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 
 const Wrapper = styled(NextLink)`

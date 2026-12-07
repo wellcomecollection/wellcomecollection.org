@@ -407,6 +407,13 @@ export function getTogglesFromContext(
     };
   }, {} as Tests);
 
+  // Ready tests too, as a test started on stage stays ready in toggles.json.
+  // A toggles.json from before the test commands has no paths, so the filter
+  // can go once yarn deploy has published one with them.
+  const betaTestPaths = togglesResp.tests
+    .filter(test => Array.isArray(test.paths))
+    .map(({ id, paths }) => ({ id, paths }));
+
   const modesList = togglesResp.modes ?? [];
   const modes = modesList.reduce((acc, mode) => {
     const current = resolveOptionValue(
@@ -418,7 +425,7 @@ export function getTogglesFromContext(
     return { ...acc, [mode.id]: current };
   }, {} as Modes);
 
-  return { featureFlags, phasedFlags, tests, modes };
+  return { featureFlags, phasedFlags, tests, betaTestPaths, modes };
 }
 
 export default togglesHandler;

@@ -6,7 +6,7 @@ import { DataGtmProps, dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import LabelsList from '@weco/common/views/components/LabelsList';
 import { WorkBasic } from '@weco/content/services/wellcome/catalogue/types';
 import { ContentApiLinkedWork } from '@weco/content/services/wellcome/content/types/api';
-import { toWorkLink } from '@weco/content/views/components/WorkLink';
+import { toWorkLink } from '@weco/content/utils/links/work';
 
 import { transformCardData } from './helpers';
 import {

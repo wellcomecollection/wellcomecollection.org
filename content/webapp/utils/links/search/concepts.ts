@@ -1,13 +1,10 @@
-import NextLink from 'next/link';
 import { ParsedUrlQuery } from 'querystring';
-import { FunctionComponent } from 'react';
 
 import { LinkProps } from '@weco/common/model/link-props';
 import {
   decodeQuery,
   encodeQuery,
   FromCodecMap,
-  LinkFrom,
   numberCodec,
   stringCodec,
 } from '@weco/common/utils/routes';
@@ -48,13 +45,4 @@ function toSearchConceptsLink(partialProps: Partial<ConceptsProps>): LinkProps {
   };
 }
 
-type Props = LinkFrom<ConceptsProps>;
-const ConceptsLink: FunctionComponent<Props> = ({
-  children,
-  ...props
-}: Props) => {
-  return <NextLink {...toSearchConceptsLink(props)}>{children}</NextLink>;
-};
-
-export default ConceptsLink;
-export { toSearchConceptsLink, toQuery, fromQuery, emptyConceptsProps };
+export { toSearchConceptsLink, fromQuery };

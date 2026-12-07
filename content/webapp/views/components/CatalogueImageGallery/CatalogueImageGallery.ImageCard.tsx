@@ -7,8 +7,8 @@ import { useAppContext } from '@weco/common/contexts/AppContext';
 import { ImageType } from '@weco/common/model/image';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import { pageBackgroundColor } from '@weco/common/views/themes/config';
+import { toWorksImagesLink } from '@weco/content/utils/links/image';
 import IIIFImage from '@weco/content/views/components/IIIFImage';
-import { toWorksImagesLink } from '@weco/content/views/components/ImageLink';
 
 type Props = {
   id: string;
