@@ -114,6 +114,26 @@ const toggleConfig = {
       type: 'permanent',
     },
     {
+      id: 'disableSignup',
+      title: 'Pauses library membership sign-up',
+      description:
+        'Sends anyone who tries to sign up for a library account to a page saying sign-up is paused. Pair it with the Auth0 sign-up pause in the identity repo.',
+      documentationLink:
+        'https://github.com/wellcomecollection/identity/blob/main/docs/runbook.md#pausing-sign-up-and-login',
+      initialValue: false,
+      type: 'permanent',
+    },
+    {
+      id: 'disableLogin',
+      title: 'Pauses library account sign-in',
+      description:
+        'Sends anyone trying to sign in to, or sign up for, a library account to a page saying sign-in is paused. People already signed in stay signed in. Pair it with the Auth0 login pause in the identity repo, and with disableRequesting.',
+      documentationLink:
+        'https://github.com/wellcomecollection/identity/blob/main/docs/runbook.md#pausing-sign-up-and-login',
+      initialValue: false,
+      type: 'permanent',
+    },
+    {
       id: 'stagingApi',
       title: 'Staging API',
       initialValue: false,
