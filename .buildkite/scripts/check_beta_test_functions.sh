@@ -70,8 +70,12 @@ if [[ "$ENVIRONMENT" == "stage" ]]; then
   fi
 fi
 
-# Captured first, so a failed request stops the script rather than passing
+# Checked like the consenting response, so an error page can't pass
 unconsented_headers="$(headers)"
+if ! both_live "$unconsented_headers"; then
+  echo "The unconsenting visitor's response didn't come from both functions at $VERSION"
+  exit 1
+fi
 if grep -qiE '^set-cookie: beta_(tests|bucket)=' <<< "$unconsented_headers"; then
   echo "A visitor without consent was given a beta test cookie"
   exit 1
