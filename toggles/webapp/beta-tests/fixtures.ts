@@ -6,7 +6,7 @@ import type { StoreEntry } from './store';
 // Fixtures use made-up flags, which the real flag types would reject
 export type FixtureOverrides = Record<string, unknown>;
 
-export const ADDED = '2026-01-01T00:00:00.000Z';
+const ADDED = '2026-01-01T00:00:00.000Z';
 export const NOW = '2026-01-02T00:00:00.000Z';
 
 export const definition = (

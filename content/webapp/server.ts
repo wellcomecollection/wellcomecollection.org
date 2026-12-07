@@ -1,4 +1,5 @@
 import { clear as clearServerDataTimers } from '@weco/common/server-data';
+import { clear as clearArchiveCategoriesTimer } from '@weco/content/server-data/archiveCategories';
 
 import appPromise from './app';
 
@@ -24,6 +25,7 @@ const serverPromise = appPromise.then(app => {
 
   server.on('close', () => {
     clearServerDataTimers();
+    clearArchiveCategoriesTimer();
   });
 
   process.on('SIGTERM', close);

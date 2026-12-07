@@ -22,6 +22,9 @@ import {
   getDownloadOptionsFromCanvasRenderingAndSupplementing,
   getDownloadOptionsFromManifestRendering,
 } from '@weco/content/utils/iiif/v3';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
+import { toSearchImagesLink } from '@weco/content/utils/links/search/images';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import {
   conceptOrSearchLink,
   DigitalLocationInfo,
@@ -33,9 +36,6 @@ import {
   getSubjectTags,
 } from '@weco/content/utils/works';
 import CopyButtons from '@weco/content/views/components/CopyButtons';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
-import { toSearchImagesLink } from '@weco/content/views/components/SearchPagesLink/Images';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
 
 import WorkDetailsAvailableOnline from './WorkDetails.AvailableOnline';
 import WorkDetailsHoldings from './WorkDetails.Holdings';

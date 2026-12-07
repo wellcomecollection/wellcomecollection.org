@@ -25,9 +25,9 @@ export const STAGE_CANARY: StoreEntry = {
 };
 
 // CloudFront's limit on a KeyValueStore value
-export const STORE_VALUE_LIMIT = 1024;
+const STORE_VALUE_LIMIT = 1024;
 // GA's limit on a parameter value, shared by the tests on a page
-export const GA_VALUE_LIMIT = 100;
+const GA_VALUE_LIMIT = 100;
 // What a test adds to the GA value besides its id: ".v999.variant,"
 const GA_ENTRY_OVERHEAD = 14;
 

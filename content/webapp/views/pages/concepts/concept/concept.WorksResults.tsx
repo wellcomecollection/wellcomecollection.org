@@ -10,8 +10,8 @@ import { pageBackgroundColor } from '@weco/common/views/themes/config';
 import { useConceptPageContext } from '@weco/content/contexts/ConceptPageContext';
 import { Concept } from '@weco/content/services/wellcome/catalogue/types';
 import { allRecordsLinkParams } from '@weco/content/utils/concepts';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import MoreLink from '@weco/content/views/components/MoreLink';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
 import Tabs from '@weco/content/views/components/Tabs';
 import WorksSearchResults from '@weco/content/views/components/WorksSearchResults';
 import {

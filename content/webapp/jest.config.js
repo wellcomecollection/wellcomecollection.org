@@ -3,7 +3,6 @@
 const path = require('path');
 
 module.exports = {
-  setupFiles: ['<rootDir>/jest.setup.js'],
   setupFilesAfterEnv: ['@weco/common/test/setupTests.ts'],
   testEnvironment: 'jest-environment-jsdom',
   // Transform `uuid`, `@wellcometrust/wellcome-design-system`, `@wellcometrust/wellcome-icons`, `@prismicio`, `esm-env` (and scoped @weco packages)

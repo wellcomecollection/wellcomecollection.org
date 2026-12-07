@@ -5,7 +5,7 @@ import { FunctionComponent } from 'react';
 import { pluralize } from '@weco/common/utils/grammar';
 import { DataGtmProps } from '@weco/common/utils/gtm';
 import type { ArchiveCategory } from '@weco/content/services/wellcome/catalogue/archiveCategories';
-import { toArchiveCategoryLink } from '@weco/content/views/components/ArchiveCategoryLink';
+import { toArchiveCategoryLink } from '@weco/content/utils/links/archive-category';
 import ImageGridCard from '@weco/content/views/components/ImageGridCard';
 
 const ArchiveCategoryCard: FunctionComponent<{
