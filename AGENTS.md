@@ -84,7 +84,7 @@ Yarn Workspaces monorepo. Main workspaces:
 - `toggles/webapp/` — feature flag / A-B test definitions, compiled and deployed to S3, served at `toggles.wellcomecollection.org` and displayed on the toggles dashboard.
 - `dash/webapp/` — internal dashboard, including the toggles UI.
 - `cardigan/` — the design system.
-- `cache/` — CloudFront / Lambda@Edge config, including the A/B test cohort assignment (`cache/edge_lambdas/src/toggler.ts`).
+- `cache/`: CloudFront and Lambda@Edge config, including the beta test functions that assign visitors to tests (`cache/edge_lambdas/cloudfront_functions`).
 - `deploy/` — deployment tooling (`yarn deploy-dev`).
 - `infrastructure/` — Terraform for the experience AWS account.
 - `prismic-model/` — shared Prismic type definitions.

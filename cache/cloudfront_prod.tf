@@ -20,8 +20,7 @@ module "prod_wc_org_cloudfront_distribution" {
 
   certificate_arn = local.wellcome_cdn_cert_arn
   lambda_arns = {
-    request  = data.aws_lambda_function.versioned_edge_lambda_request.qualified_arn
-    response = data.aws_lambda_function.versioned_edge_lambda_response.qualified_arn
+    request = data.aws_lambda_function.versioned_edge_lambda_request.qualified_arn
   }
   function_arns = {
     request  = aws_cloudfront_function.beta_tests_request["prod"].arn
@@ -100,9 +99,4 @@ module "prod_wc_org_cloudfront_distribution" {
 data "aws_lambda_function" "versioned_edge_lambda_request" {
   function_name = "cf_edge_lambda_request"
   qualifier     = local.edge_lambda_request_version
-}
-
-data "aws_lambda_function" "versioned_edge_lambda_response" {
-  function_name = "cf_edge_lambda_response"
-  qualifier     = local.edge_lambda_response_version
 }
