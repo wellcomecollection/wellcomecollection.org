@@ -18,7 +18,7 @@ import PlainList from '@weco/common/views/components/styled/PlainList';
 import { pageBackgroundColor, sizes } from '@weco/common/views/themes/config';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
 import { averageColorBackground } from '@weco/content/utils/convert-colors';
-import { toWorksImagesLink } from '@weco/content/views/components/ImageLink';
+import { toWorksImagesLink } from '@weco/content/utils/links/image';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 
 import {

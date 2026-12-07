@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useFeatureFlags, useModes } from '@weco/common/server-data/Context';
 import { getImages } from '@weco/content/services/wellcome/catalogue/images';
 import { Image } from '@weco/content/services/wellcome/catalogue/types';
-import { ImagesProps } from '@weco/content/views/components/SearchPagesLink/Images';
+import { ImagesProps } from '@weco/content/utils/links/search/images';
 
 /**
  * Fetches other pages of the current image search in the browser, with the

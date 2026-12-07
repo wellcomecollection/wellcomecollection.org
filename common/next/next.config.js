@@ -4,12 +4,6 @@ const path = require('path');
 const createConfig =
   (options = {}) =>
   phase => {
-    if (!options.applicationName) {
-      throw new Error(
-        'createConfig requires an applicationName option, e.g. createConfig({ applicationName: "content", ... })'
-      );
-    }
-
     const prodSubdomain = process.env.PROD_SUBDOMAIN || '';
     const isProd = process.env.NODE_ENV === 'production';
     const identityHost = process.env.IDENTITY_HOST || 'http://localhost:3003';
@@ -45,14 +39,6 @@ const createConfig =
       // miss everything else in the monorepo. Pointing this at the repo root
       // fixes that.
       outputFileTracingRoot: path.join(__dirname, '../../'),
-
-      // Values here are inlined into the build, so they can't vary between
-      // environments. The APM service name is fixed per app, but the rest of
-      // the client APM config (environment, server URL) is set at runtime -
-      // see the apm-config script in common/views/pages/_document.tsx.
-      env: {
-        NEXT_PUBLIC_APM_SERVICE_NAME: `${options.applicationName}-webapp`,
-      },
 
       async rewrites() {
         // A "rewrite" serves a different URL's content without changing what

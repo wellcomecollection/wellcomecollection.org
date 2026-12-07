@@ -17,6 +17,7 @@ Consider our version of Node by consulting `.nvmrc`.
 **Complete your work properly.** Before considering a task done:
 - Fix all linting errors
 - If necessary, run `yarn tsc` from the root to check TypeScript errors
+- Run `yarn knip` from the root and remove anything it reports as unused
 - Test your changes locally where possible
 - Check that imports and dependencies are correct
 
@@ -42,6 +43,11 @@ To deploy a local build straight to staging, bypassing CI (coordinate with the t
 ### Type checking
 ```bash
 yarn tsc        # from root - checks TypeScript across all packages
+```
+
+### Unused code and dependencies
+```bash
+yarn knip       # from root - reports unused files, exports, types and dependencies
 ```
 
 ### Testing

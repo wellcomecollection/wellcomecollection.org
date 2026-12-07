@@ -28,7 +28,7 @@ const TESTS_KEY = 'tests';
 
 // The ETag is the store's version when it was read. A write names it, so it
 // fails if anyone else has written since.
-export type StoreValue = { entries: StoreEntry[]; etag: string | undefined };
+type StoreValue = { entries: StoreEntry[]; etag: string | undefined };
 
 export type Store = {
   read: () => Promise<StoreValue>;

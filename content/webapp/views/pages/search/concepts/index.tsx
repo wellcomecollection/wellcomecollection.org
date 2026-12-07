@@ -14,11 +14,11 @@ import {
   Concept,
 } from '@weco/content/services/wellcome/catalogue/types';
 import { Query } from '@weco/content/types/search';
-import Pagination from '@weco/content/views/components/Pagination';
 import {
   ConceptsProps as ConceptsRouteProps,
   toSearchConceptsLink,
-} from '@weco/content/views/components/SearchPagesLink/Concepts';
+} from '@weco/content/utils/links/search/concepts';
+import Pagination from '@weco/content/views/components/Pagination';
 import { withSearchLayout } from '@weco/content/views/layouts/SearchPageLayout';
 import SearchNoResults from '@weco/content/views/pages/search/search.NoResults';
 
