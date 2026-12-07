@@ -25,10 +25,6 @@ const SignupPausedPage: NextPage = () => {
               </SectionHeading>
               <p>{signupPaused}</p>
               <p>
-                If you already have a library account, you can still{' '}
-                <a href="/account/api/auth/login">sign in</a>.
-              </p>
-              <p>
                 If you have any questions, contact Library Enquiries at{' '}
                 <a href="mailto:library@wellcomecollection.org">
                   library@wellcomecollection.org
