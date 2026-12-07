@@ -48,7 +48,7 @@ export type CommandInput =
  * if it isn't running). Returns `current` when the change has already been
  * made, so running a command again only repairs the writes after it.
  */
-export function nextPercentages(
+function nextPercentages(
   test: BetaTestDefinition,
   current: Percentages | null,
   input: CommandInput

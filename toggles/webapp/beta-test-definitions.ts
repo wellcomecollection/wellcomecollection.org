@@ -4,13 +4,13 @@ import type { BetaTestDefinition } from './tests';
 // cache/beta_tests.tf.
 export const STAGE_CANARY_ID = 'betaTestsCanary';
 
-export type BetaTestState = 'ready' | 'running' | 'finished';
+type BetaTestState = 'ready' | 'running' | 'finished';
 export const DECISIONS = ['ship', 'drop', 'revise'] as const;
 export type BetaTestDecision = (typeof DECISIONS)[number];
 
 export type Percentages = { version: number; enrolment: number; split: number };
 
-export type HistoryEntry =
+type HistoryEntry =
   | { at: string; change: 'added' }
   | ({
       at: string;
