@@ -407,11 +407,12 @@ export function getTogglesFromContext(
     };
   }, {} as Tests);
 
-  // Ready tests too, as a test started on stage stays ready in toggles.json
-  const betaTestPaths = togglesResp.tests.map(({ id, paths }) => ({
-    id,
-    paths,
-  }));
+  // Ready tests too, as a test started on stage stays ready in toggles.json.
+  // A test without paths (an old or hand-edited toggles.json) is skipped, as
+  // an undefined value here would fail every page's serialisation.
+  const betaTestPaths = togglesResp.tests
+    .filter(test => Array.isArray(test.paths))
+    .map(({ id, paths }) => ({ id, paths }));
 
   const modesList = togglesResp.modes ?? [];
   const modes = modesList.reduce((acc, mode) => {
