@@ -19,7 +19,7 @@ import {
   isCanvas,
   isRange,
 } from '@weco/content/utils/iiif/v3';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import {
   arrayIndexToQueryParam,
   getThumbnailsPageForCanvas,

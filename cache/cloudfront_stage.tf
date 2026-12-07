@@ -17,8 +17,7 @@ module "stage_wc_org_cloudfront_distribution" {
 
   certificate_arn = local.wellcome_cdn_cert_arn
   lambda_arns = {
-    request  = aws_lambda_function.edge_lambda_request.qualified_arn
-    response = aws_lambda_function.edge_lambda_response.qualified_arn
+    request = aws_lambda_function.edge_lambda_request.qualified_arn
   }
   function_arns = {
     request  = aws_cloudfront_function.beta_tests_request["stage"].arn
@@ -79,10 +78,14 @@ module "stage_wc_org_cloudfront_distribution" {
   enable_works_www_rate_limit = true
 
   # Two crawlers fill geo-rate-limit-APAC's shared budget most of the day;
-  # their own budgets leave it for readers. Stage first, then prod.
+  # their own budgets leave it for readers.
   enable_apac_crawler_budgets = true
 
   # Lightpanda harvests item pages from rotating IPv6 proxies and solves the
   # challenge. Stage first, then prod.
   blocked_user_agent_patterns = ["Lightpanda/"]
+
+  # Counting only on /concepts/ pages (platform-infrastructure#730). Stage
+  # first, then prod.
+  concepts_budget_action = "count"
 }

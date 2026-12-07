@@ -73,7 +73,7 @@ export const CloseButton = styled(Space).attrs<{ type?: string }>(props => ({
   type: props.type || 'button',
   $v: { size: 'sm', properties: ['top'] },
   $h: { size: 'sm', properties: ['right'] },
-}))`
+}))<{ $showBrandIcons?: boolean }>`
   position: fixed;
   width: ${SLOT_SIZE}px;
   height: ${SLOT_SIZE}px;
@@ -87,7 +87,8 @@ export const CloseButton = styled(Space).attrs<{ type?: string }>(props => ({
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translateX(-50%) translateY(-50%) scale(1.5);
+    transform: translateX(-50%) translateY(-50%)
+      ${props => (props.$showBrandIcons ? '' : 'scale(1.5)')};
   }
 
   ${props =>

@@ -18,14 +18,14 @@ import {
 } from '@weco/content/services/wellcome/catalogue/types';
 import { imagesFilters } from '@weco/content/services/wellcome/common/filters';
 import { Query } from '@weco/content/types/search';
+import {
+  ImagesProps,
+  toSearchImagesLink,
+} from '@weco/content/utils/links/search/images';
 import { getActiveFiltersLabel, hasFilters } from '@weco/content/utils/search';
 import CatalogueImageGallery from '@weco/content/views/components/CatalogueImageGallery';
 import Pagination from '@weco/content/views/components/Pagination';
 import SearchFilters from '@weco/content/views/components/SearchFilters';
-import {
-  ImagesProps,
-  toSearchImagesLink,
-} from '@weco/content/views/components/SearchPagesLink/Images';
 import { withSearchLayout } from '@weco/content/views/layouts/SearchPageLayout';
 import SearchNoResults from '@weco/content/views/pages/search/search.NoResults';
 import { phaseIsAtLeast } from '@weco/toggles';
@@ -105,7 +105,11 @@ const ImagesSearchPage: NextPage<Props> = withSearchLayout(
 
     const resultsArea = hasNoResults ? (
       <Container>
-        <SearchNoResults query={queryString} hasFilters={hasActiveFilters} />
+        <SearchNoResults
+          query={queryString}
+          hasFilters={hasActiveFilters}
+          shouldContactLibrary
+        />
       </Container>
     ) : hasSidebarLayout ? (
       <ImagesResultsWithSidebar

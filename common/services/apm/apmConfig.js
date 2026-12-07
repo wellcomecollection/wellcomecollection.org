@@ -7,10 +7,9 @@ const commonApmConfig = serviceName => ({
   centralConfig: true,
 });
 
-const client = commonApmConfig;
 const server = serviceName => ({
   ...commonApmConfig(serviceName),
   secretToken: process.env.APM_SECRET,
 });
 
-module.exports = { client, server };
+module.exports = { server };

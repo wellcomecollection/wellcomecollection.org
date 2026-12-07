@@ -19,8 +19,7 @@ variable "assets_origin" {
 
 variable "lambda_arns" {
   type = object({
-    request  = string
-    response = string
+    request = string
   })
 }
 
@@ -152,6 +151,23 @@ variable "works_www_rate_limit" {
   type        = number
   default     = 300
   description = "Requests a minute allowed in total for works-www-rate-limit before it answers 429."
+}
+
+variable "concepts_budget_action" {
+  type        = string
+  default     = "off"
+  description = "concepts-budget, one shared rate budget for /concepts/<id> pages: off, count, or challenge (tokenless requests get a silent challenge while over the limit). Count first to set the limit; prove challenge on stage before prod."
+
+  validation {
+    condition     = contains(["off", "count", "challenge"], var.concepts_budget_action)
+    error_message = "concepts_budget_action must be off, count or challenge."
+  }
+}
+
+variable "concepts_budget_limit" {
+  type        = number
+  default     = 900
+  description = "Requests a minute to /concepts/<id> pages, from everyone together, before concepts-budget acts. Normal peaks were about 550 a minute and crawler waves 1,200 to 3,000 in November and December 2026."
 }
 
 variable "enable_apac_crawler_budgets" {

@@ -18,15 +18,14 @@ type WrapperProps = {
   $iconColor?: ThemeColor;
   $matchText?: boolean;
   $sizeOverride?: string;
-  $size?: number;
 };
 
 const Wrapper = styled.span.attrs({
   className: 'icon',
 })<WrapperProps>`
   display: inline-block;
-  height: ${props => props.$size ?? props.theme.iconDimension}px;
-  width: ${props => props.$size ?? props.theme.iconDimension}px;
+  height: ${props => props.theme.iconDimension}px;
+  width: ${props => props.theme.iconDimension}px;
   position: relative;
   user-select: none;
 
@@ -99,6 +98,7 @@ const Icon: FunctionComponent<Props> = ({
   const { brandIcons: showBrandIcons } = useFeatureFlags();
   const brandIconSvg = showBrandIcons ? brandIcons.get(icon) : undefined;
   const brandIcon = brandIconSvg && renderBrandIcon(brandIconSvg);
+  const brandIconSize = brandIcon?.size;
 
   return (
     <Wrapper
@@ -106,9 +106,17 @@ const Icon: FunctionComponent<Props> = ({
       aria-hidden={title ? true : undefined}
       $rotate={rotate}
       $iconColor={iconColor}
-      $matchText={matchText}
-      $sizeOverride={sizeOverride}
-      $size={brandIcon?.size}
+      $matchText={brandIconSize ? undefined : matchText}
+      $sizeOverride={brandIconSize ? undefined : sizeOverride}
+      style={
+        brandIconSize
+          ? {
+              width: brandIconSize,
+              height: brandIconSize,
+              boxSizing: 'content-box',
+            }
+          : undefined
+      }
     >
       <svg
         className="icon__svg"

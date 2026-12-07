@@ -4,7 +4,6 @@ We use CloudFront for the cache of wellcomecollection.org.
 
 - [lambda@edge](#lambdaedge)
   - [Redirector](#redirector)
-  - [Toggler (A/B testing)](#toggler-ab-testing)
 - [Beta test functions](#beta-test-functions)
 - [WAF IP Set Updaters](#waf-ip-set-updaters)
 
@@ -48,7 +47,7 @@ sequenceDiagram
 
 The functions are TypeScript in [`edge_lambdas/cloudfront_functions`](./edge_lambdas/cloudfront_functions), compiled to the JavaScript the CloudFront runtime supports. Their tests are in [`edge_lambdas/src/beta_tests.test.ts`](./edge_lambdas/src/beta_tests.test.ts) and run against the compiled output with the Lambda tests.
 
-Terraform ([`beta_tests.tf`](./beta_tests.tf)) creates the functions and their stores and attaches them, and ignores their code. On main, CI compiles the functions and uploads them to S3. The deployment pipeline then deploys them to stage and then prod. For each function it uploads the code, runs it against the events in [`test-events`](./edge_lambdas/cloudfront_functions/test-events) and publishes it only if they all pass. On stage it then waits for the new version to be live and checks that a consenting visitor is assigned to the canary test in the stage store.
+Terraform ([`beta_tests.tf`](./beta_tests.tf)) creates the functions and their stores and attaches them, and ignores their code. On main, CI compiles the functions and uploads them to S3. The deployment pipeline then deploys them to stage and then prod. For each function it uploads the code, runs it against the events in [`test-events`](./edge_lambdas/cloudfront_functions/test-events) and publishes it only if they all pass. On stage it then waits for the new version to be live and checks that a consenting visitor is assigned to the canary test in the stage store. Prod has no canary, so the prod check only waits for the new version and checks that a visitor without consent gets no beta test cookie.
 
 ## lambda@edge functions
 
@@ -77,37 +76,6 @@ For that, you'll need to change the edge lambda versions in our [locals file](./
 You can find that version number in the Lambda AWS app.
 
 Once that has been merged and built, you'll need to reapply Terraform.
-
-### [Toggler](./edge_lambdas/src/toggler.test.ts) (A/B testing)
-
-Randomly assign people into A/B buckets against a `key` that is then available to our webapps.
-
-We do this by setting a `toggle_{key}=true|false` that is then read via the standard toggles method.
-
-```mermaid
-sequenceDiagram
-participant End_user
-participant CloudFront
-participant Lambda_origin_request
-participant Lambda_origin_response
-participant Origin
-End_user->>CloudFront: request
-CloudFront->>Lambda_origin_request: request
-alt is in test
-    Lambda_origin_request->>Origin: send default client cookies
-else should be in test
-    Lambda_origin_request->>Origin: append toggle_x cookie header
-    Lambda_origin_request->>Origin: append x-toggled header
-end
-Origin->>Lambda_origin_response: response
-alt has x-toggled header
-    Lambda_origin_response->>End_user: send Set-cookie header to x-toggled
-end
-```
-
-`toggler` runs @ the `origin-request` and `origin-response` of [the lambda@edgfe lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/lambda-edge.html).
-
-No beta tests run through the toggler now, and it's being replaced by the [beta test functions](#beta-test-functions). New tests are beta tests, defined and started as the [toggles README](../toggles/README.md#4-beta-tests) describes.
 
 ## WAF IP Set Updaters
 

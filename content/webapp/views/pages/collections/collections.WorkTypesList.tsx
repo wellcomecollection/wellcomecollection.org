@@ -13,8 +13,8 @@ import styled from 'styled-components';
 import { typography } from '@weco/common/utils/classnames';
 import Space from '@weco/common/views/components/styled/Space';
 import { WorkTypeStats } from '@weco/content/services/wellcome/catalogue/workTypeAggregations';
-import { toSearchImagesLink } from '@weco/content/views/components/SearchPagesLink/Images';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
+import { toSearchImagesLink } from '@weco/content/utils/links/search/images';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 
 const StyledImage = styled(Image)<{ $tiltIndex: number }>`
   width: 80px;

@@ -7,7 +7,7 @@ import Rotator from '@weco/common/views/components/styled/Rotator';
 import Space from '@weco/common/views/components/styled/Space';
 import { useItemViewerContext } from '@weco/content/contexts/ItemViewerContext';
 import { ItemViewerQuery } from '@weco/content/types/item-viewer';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import {
   getThumbnailsPageForCanvas,
   thumbnailsPageSize,

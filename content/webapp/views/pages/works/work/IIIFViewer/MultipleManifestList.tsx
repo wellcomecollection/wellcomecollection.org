@@ -4,7 +4,7 @@ import { FunctionComponent } from 'react';
 import { useItemViewerContext } from '@weco/content/contexts/ItemViewerContext';
 import { VOLUMES_NAVIGATION_LABEL } from '@weco/content/text/aria-labels';
 import { getMultiVolumeLabel } from '@weco/content/utils/iiif/v3';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import { queryParamToArrayIndex } from '@weco/content/views/pages/works/work/work.helpers';
 
 import { Item, List } from './ViewerStructures';

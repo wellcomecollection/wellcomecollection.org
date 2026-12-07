@@ -17,11 +17,8 @@ import {
 } from '@weco/content/services/iiif/types/search/v3';
 import { SEARCH_WITHIN_LABEL } from '@weco/content/text/aria-labels';
 import { TransformedCanvas } from '@weco/content/types/manifest';
+import { ItemProps, toWorksItemLink } from '@weco/content/utils/links/item';
 import { hasRealLabel } from '@weco/content/utils/works';
-import {
-  ItemProps,
-  toWorksItemLink,
-} from '@weco/content/views/components/ItemLink';
 import {
   arrayIndexToQueryParam,
   getThumbnailsPageForCanvas,

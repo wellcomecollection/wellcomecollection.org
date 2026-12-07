@@ -1,0 +1,91 @@
+import { ParsedUrlQuery } from 'querystring';
+
+import { LinkProps } from '@weco/common/model/link-props';
+import {
+  csvCodec,
+  decodeQuery,
+  encodeQuery,
+  FromCodecMap,
+  maybeStringCodec,
+  numberCodec,
+  quotedCsvCodec,
+  stringCodec,
+} from '@weco/common/utils/routes';
+
+const emptyWorksProps: WorksProps = {
+  query: '',
+  page: 1,
+  workType: [],
+  'items.locations.locationType': [],
+  'items.locations.accessConditions.status': [],
+  'items.locations.createdDate.to': undefined,
+  'items.locations.createdDate.from': undefined,
+  availabilities: [],
+  languages: [],
+  'genres.label': [],
+  'genres.concepts': [],
+  'subjects.label': [],
+  'subjects.concepts': [],
+  'contributors.agent.label': [],
+  'contributors.concepts': [],
+  identifiers: [],
+  sort: undefined,
+  sortOrder: undefined,
+  'partOf.title': undefined,
+  'collection.root': undefined,
+  'production.dates.from': undefined,
+  'production.dates.to': undefined,
+};
+
+const codecMap = {
+  query: stringCodec,
+  page: numberCodec,
+  workType: csvCodec,
+  'items.locations.locationType': csvCodec,
+  'items.locations.accessConditions.status': csvCodec,
+  'items.locations.createdDate.to': maybeStringCodec,
+  'items.locations.createdDate.from': maybeStringCodec,
+  availabilities: csvCodec,
+  languages: csvCodec,
+  'genres.label': quotedCsvCodec,
+  'genres.concepts': csvCodec,
+  'subjects.label': quotedCsvCodec,
+  'subjects.concepts': csvCodec,
+  'contributors.agent.label': quotedCsvCodec,
+  'contributors.concepts': csvCodec,
+  identifiers: csvCodec,
+  sort: maybeStringCodec,
+  sortOrder: maybeStringCodec,
+  'partOf.title': maybeStringCodec,
+  'collection.root': maybeStringCodec,
+  'production.dates.from': maybeStringCodec,
+  'production.dates.to': maybeStringCodec,
+};
+
+export type WorksProps = FromCodecMap<typeof codecMap>;
+
+const fromQuery: (params: ParsedUrlQuery) => WorksProps = params => {
+  return decodeQuery<WorksProps>(params, codecMap);
+};
+
+const toQuery: (props: WorksProps) => ParsedUrlQuery = props => {
+  return encodeQuery<WorksProps>(props, codecMap);
+};
+
+function toSearchWorksLink(partialProps: Partial<WorksProps>): LinkProps {
+  const pathname = '/search/works';
+  const props: WorksProps = {
+    ...emptyWorksProps,
+    ...partialProps,
+  };
+  const query = toQuery(props);
+
+  return {
+    href: {
+      pathname,
+      query,
+    },
+  };
+}
+
+export { toSearchWorksLink, toQuery, fromQuery, emptyWorksProps };

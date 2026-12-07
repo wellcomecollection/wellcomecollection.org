@@ -27,6 +27,15 @@ const GlobalStyles = createGlobalStyle`
     font-display: swap;
   }
 
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    font-style: normal;
+    font-weight: 400;
+    src: url('https://i.wellcomecollection.org/assets/fonts/IBMPlexMono-Regular.woff2')
+      format('woff2');
+    font-display: swap;
+  }
+
   * {
     box-sizing: border-box;
   }

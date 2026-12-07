@@ -4,7 +4,7 @@ import { typography } from '@weco/common/utils/classnames';
 import LabelsList from '@weco/common/views/components/LabelsList';
 import Space from '@weco/common/views/components/styled/Space';
 import { Concept } from '@weco/content/services/wellcome/catalogue/types';
-import { toConceptLink } from '@weco/content/views/components/ConceptLink';
+import { toConceptLink } from '@weco/content/utils/links/concept';
 
 import {
   AlternativeLabels,

@@ -1016,6 +1016,69 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
+  // One shared budget for /concepts/<id> pages: a crawler on residential
+  // proxies sends about one request per address from countries with no
+  // regional rule, so only a path budget sees its waves. Before the regional
+  // limits so, once it challenges, the crawler stops filling them. Page URLs
+  // only, as with search-challenge. Count first to set the limit
+  // (platform-infrastructure#730).
+  dynamic "rule" {
+    for_each = var.concepts_budget_action == "off" ? [] : [1]
+    content {
+      name     = "concepts-budget"
+      priority = 18
+
+      action {
+        dynamic "count" {
+          for_each = var.concepts_budget_action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "challenge" {
+          for_each = var.concepts_budget_action == "challenge" ? [1] : []
+          content {}
+        }
+      }
+
+      dynamic "challenge_config" {
+        for_each = var.concepts_budget_action == "challenge" ? [1] : []
+        content {
+          immunity_time_property {
+            immunity_time = var.search_challenge_immunity_seconds
+          }
+        }
+      }
+
+      statement {
+        rate_based_statement {
+          aggregate_key_type    = "CONSTANT"
+          evaluation_window_sec = 60
+          limit                 = var.concepts_budget_limit
+
+          scope_down_statement {
+            regex_match_statement {
+              regex_string = "^/concepts/[^/]+$"
+
+              field_to_match {
+                uri_path {}
+              }
+
+              text_transformation {
+                priority = 0
+                type     = "NONE"
+              }
+            }
+          }
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        sampled_requests_enabled   = true
+        metric_name                = "concepts-budget-${var.namespace}"
+      }
+    }
+  }
+
   // Caps traffic on the works.www alias, which only a crawler uses: it
   // spreads over tens of thousands of addresses (so per-IP limits miss it)
   // and fills geo-rate-limit-USA's shared US budget, getting real US readers
@@ -1028,7 +1091,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_works_www_rate_limit ? [1] : []
     content {
       name     = "works-www-rate-limit"
-      priority = 18
+      priority = 19
 
       action {
         block {
@@ -1096,7 +1159,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-USA"
-    priority = 19
+    priority = 20
 
     action {
       block {
@@ -1166,7 +1229,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
       name     = "apac-script-rate-limit"
-      priority = 20
+      priority = 21
 
       action {
         block {
@@ -1224,7 +1287,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
       name     = "apac-fleet-rate-limit"
-      priority = 21
+      priority = 22
 
       action {
         block {
@@ -1300,7 +1363,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-APAC"
-    priority = 22
+    priority = 23
 
     action {
       block {
@@ -1335,7 +1398,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-LATAM"
-    priority = 23
+    priority = 24
 
     action {
       block {
@@ -1372,7 +1435,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "blanket-rate-limiting"
-    priority = 24
+    priority = 25
 
     action {
       block {}
@@ -1394,7 +1457,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "restrictive-rate-limiting"
-    priority = 25
+    priority = 26
 
     action {
       block {}
@@ -1432,7 +1495,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-crs
   rule {
     name     = "core-rule-group"
-    priority = 26
+    priority = 27
 
     override_action {
       none {}
@@ -1455,7 +1518,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html#aws-managed-rule-groups-use-case-sql-db
   rule {
     name     = "sqli-rule-group"
-    priority = 27
+    priority = 28
 
     override_action {
       none {}
@@ -1489,7 +1552,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-known-bad-inputs
   rule {
     name     = "known-bad-inputs-rule-group"
-    priority = 28
+    priority = 29
 
     override_action {
       none {}
@@ -1587,7 +1650,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // /search once the group is scoped down for targeted inspection.
   rule {
     name     = "seo-user-agent-block"
-    priority = 29
+    priority = 30
 
     action {
       block {}
@@ -1624,7 +1687,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.count_hosts) > 0 ? [1] : []
     content {
       name     = "host-count"
-      priority = 30
+      priority = 31
 
       action {
         count {}
@@ -1663,7 +1726,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {
       name     = "blocked-user-agent"
-      priority = 31
+      priority = 32
 
       action {
         block {}
@@ -1706,7 +1769,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_search_sqli_exemption ? [1] : []
     content {
       name     = "sqli-query-arguments-block"
-      priority = 32
+      priority = 33
 
       action {
         block {}

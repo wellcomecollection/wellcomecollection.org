@@ -20,8 +20,11 @@ module "prod_wc_org_cloudfront_distribution" {
 
   certificate_arn = local.wellcome_cdn_cert_arn
   lambda_arns = {
-    request  = data.aws_lambda_function.versioned_edge_lambda_request.qualified_arn
-    response = data.aws_lambda_function.versioned_edge_lambda_response.qualified_arn
+    request = data.aws_lambda_function.versioned_edge_lambda_request.qualified_arn
+  }
+  function_arns = {
+    request  = aws_cloudfront_function.beta_tests_request["prod"].arn
+    response = aws_cloudfront_function.beta_tests_response["prod"].arn
   }
 
   cache_policies    = module.cloudfront_policies.cache_policies
@@ -87,14 +90,13 @@ module "prod_wc_org_cloudfront_distribution" {
   # Two crawlers fill geo-rate-limit-APAC's shared budget most of the day;
   # their own budgets leave it for readers.
   enable_apac_crawler_budgets = true
+
+  # Counting only, to measure /concepts/ waves against the limit before any
+  # challenge (platform-infrastructure#730).
+  concepts_budget_action = "count"
 }
 
 data "aws_lambda_function" "versioned_edge_lambda_request" {
   function_name = "cf_edge_lambda_request"
   qualifier     = local.edge_lambda_request_version
-}
-
-data "aws_lambda_function" "versioned_edge_lambda_response" {
-  function_name = "cf_edge_lambda_response"
-  qualifier     = local.edge_lambda_response_version
 }

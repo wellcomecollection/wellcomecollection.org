@@ -3,7 +3,6 @@ import type { AppProps } from 'next/app';
 import React, { ReactElement, ReactNode, useEffect } from 'react';
 import { ThemeProvider } from 'styled-components';
 
-import { ApmContextProvider } from '@weco/common/contexts/ApmContext';
 import { AppContextProvider } from '@weco/common/contexts/AppContext';
 import {
   getKioskExperienceName,
@@ -167,61 +166,57 @@ const WecoApp: NextPage<WecoAppProps> = ({ pageProps, router, Component }) => {
   const componentProps = deserialiseProps(pageProps) as Record<string, unknown>;
 
   return (
-    <ApmContextProvider>
-      <ServerDataContext.Provider value={serverData}>
-        <ThemeProvider theme={theme}>
-          <UserContextProvider>
-            <AppContextProvider>
-              <SearchContextProvider>
-                <ConditionalWrapper
-                  condition={!!kioskModeCookie}
-                  wrapper={children => (
-                    <KioskProvider
-                      cookieContent={kioskModeCookie!}
-                      readingRoomStories={serverData.prismic.readingRoomStories}
-                      tendernessAndRageContent={
-                        serverData.prismic.tendernessAndRageContent
-                      }
-                    >
-                      {children}
-                    </KioskProvider>
-                  )}
-                >
-                  <GlobalStyle />
+    <ServerDataContext.Provider value={serverData}>
+      <ThemeProvider theme={theme}>
+        <UserContextProvider>
+          <AppContextProvider>
+            <SearchContextProvider>
+              <ConditionalWrapper
+                condition={!!kioskModeCookie}
+                wrapper={children => (
+                  <KioskProvider
+                    cookieContent={kioskModeCookie!}
+                    readingRoomStories={serverData.prismic.readingRoomStories}
+                    tendernessAndRageContent={
+                      serverData.prismic.tendernessAndRageContent
+                    }
+                  >
+                    {children}
+                  </KioskProvider>
+                )}
+              >
+                <GlobalStyle />
 
-                  <GlobalSvgDefinitions />
-                  <LoadingIndicator />
+                <GlobalSvgDefinitions />
+                <LoadingIndicator />
 
-                  {experienceName ===
-                    kioskExperienceNames.tendernessAndRage && (
-                    <InfoBanner variant="kioskTRBanners" />
-                  )}
+                {experienceName === kioskExperienceNames.tendernessAndRage && (
+                  <InfoBanner variant="kioskTRBanners" />
+                )}
 
-                  {displayCookieBanner && (
-                    <CivicUK
-                      apiKey={civicUkApiKey}
-                      defer={serverData.consentStatus.cookieExists}
-                    />
-                  )}
-                  <HotjarLoader />
+                {displayCookieBanner && (
+                  <CivicUK
+                    apiKey={civicUkApiKey}
+                    defer={serverData.consentStatus.cookieExists}
+                  />
+                )}
+                <HotjarLoader />
 
-                  {!pageProps.err &&
-                    getLayout(<Component {...componentProps} />)}
-                  {pageProps.err && (
-                    <ErrorPage
-                      statusCode={pageProps.err.statusCode}
-                      title={pageProps.err.message}
-                    />
-                  )}
+                {!pageProps.err && getLayout(<Component {...componentProps} />)}
+                {pageProps.err && (
+                  <ErrorPage
+                    statusCode={pageProps.err.statusCode}
+                    title={pageProps.err.message}
+                  />
+                )}
 
-                  {kioskModeCookie && <InactivityRedirect />}
-                </ConditionalWrapper>
-              </SearchContextProvider>
-            </AppContextProvider>
-          </UserContextProvider>
-        </ThemeProvider>
-      </ServerDataContext.Provider>
-    </ApmContextProvider>
+                {kioskModeCookie && <InactivityRedirect />}
+              </ConditionalWrapper>
+            </SearchContextProvider>
+          </AppContextProvider>
+        </UserContextProvider>
+      </ThemeProvider>
+    </ServerDataContext.Provider>
   );
 };
 

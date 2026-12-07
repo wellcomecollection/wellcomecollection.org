@@ -17,6 +17,7 @@ Consider our version of Node by consulting `.nvmrc`.
 **Complete your work properly.** Before considering a task done:
 - Fix all linting errors
 - If necessary, run `yarn tsc` from the root to check TypeScript errors
+- Run `yarn knip` from the root and remove anything it reports as unused
 - Test your changes locally where possible
 - Check that imports and dependencies are correct
 
@@ -42,6 +43,11 @@ To deploy a local build straight to staging, bypassing CI (coordinate with the t
 ### Type checking
 ```bash
 yarn tsc        # from root - checks TypeScript across all packages
+```
+
+### Unused code and dependencies
+```bash
+yarn knip       # from root - reports unused files, exports, types and dependencies
 ```
 
 ### Testing
@@ -78,7 +84,7 @@ Yarn Workspaces monorepo. Main workspaces:
 - `toggles/webapp/` — feature flag / A-B test definitions, compiled and deployed to S3, served at `toggles.wellcomecollection.org` and displayed on the toggles dashboard.
 - `dash/webapp/` — internal dashboard, including the toggles UI.
 - `cardigan/` — the design system.
-- `cache/` — CloudFront / Lambda@Edge config, including the A/B test cohort assignment (`cache/edge_lambdas/src/toggler.ts`).
+- `cache/`: CloudFront and Lambda@Edge config, including the beta test functions that assign visitors to tests (`cache/edge_lambdas/cloudfront_functions`).
 - `deploy/` — deployment tooling (`yarn deploy-dev`).
 - `infrastructure/` — Terraform for the experience AWS account.
 - `prismic-model/` — shared Prismic type definitions.
@@ -173,6 +179,12 @@ Keep commits small and focused on one change, so `git blame` on any line points 
 ## Pull Requests
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for general contribution guidelines and repository conventions.
+
+Keep PRs small and write them for the reviewer, so each one is quick to read and easy to reason about. This is guidance, not a rule: every extra PR is more notifications and overhead for the team, so don't split for the sake of it. When a split looks worthwhile, suggest it and let the human decide, rather than splitting on your own:
+- Aim for one purpose per PR. A small related fix can ride along, but unrelated changes are usually better as their own PR
+- When the work grows past what someone can review in one sitting, stop and propose how to split it (e.g. refactor first, then the behaviour change; or one PR per phase of a feature) rather than carrying on
+- If prep work (renames, moves, extracting a shared helper) would bury the main change, consider putting it in its own PR first
+- Tidy-ups that would distract from the main change are better raised as follow-ups
 
 Our PR template ([.github/pull_request_template.md](.github/pull_request_template.md)) asks for:
 - **What does this change?** - Detail the problem, why the change is needed, and how it solves it

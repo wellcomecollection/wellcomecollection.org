@@ -22,6 +22,9 @@ const meta: Meta<StoryProps> = {
     },
   },
   parameters: {
+    // Images fade in over 0.7s after a re-render triggered by onLoad, which
+    // Chromatic's wait-for-images doesn't cover
+    chromatic: { delay: 1000 },
     gridSizes: {
       s: [12],
       m: [6],

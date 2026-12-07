@@ -28,7 +28,7 @@ import {
   hasNonImagesOrOriginals,
   hasRestrictedItem,
 } from '@weco/content/utils/iiif/v3';
-import { fromQuery } from '@weco/content/views/components/ItemLink';
+import { fromQuery } from '@weco/content/utils/links/item';
 import {
   getCurrentCanvas,
   getTreeCanvasIndexById,

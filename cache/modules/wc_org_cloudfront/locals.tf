@@ -16,10 +16,6 @@ locals {
     {
       event_type = "origin-request"
       lambda_arn = var.lambda_arns.request
-    },
-    {
-      event_type = "origin-response"
-      lambda_arn = var.lambda_arns.response
     }
   ]
 
