@@ -73,12 +73,6 @@ export const tokens = {
       default: '#d2d6d0', // neutral.20
       focus: '#ffee00', // yellow.30
     },
-
-    // Status colors
-    status: {
-      active: '#2a5250', // teal.50
-      inactive: '#8c9593', // neutral.40
-    },
   },
 
   typography: {
