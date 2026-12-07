@@ -11,6 +11,7 @@ import { CSSTransition } from 'react-transition-group';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import { cross } from '@weco/common/icons';
+import { useFeatureFlags } from '@weco/common/server-data/Context';
 import { ACTIVE_COOKIE_BANNER_ID } from '@weco/common/services/app/civic-uk';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Icon from '@weco/common/views/components/Icon';
@@ -70,6 +71,7 @@ const Modal: FunctionComponent<Props> = ({
   showOverlay = true,
   modalStyle,
 }: Props) => {
+  const { brandIcons: showBrandIcons } = useFeatureFlags();
   const closeButtonRef: RefObject<HTMLInputElement | null> = useRef(null);
   const ModalWindow = determineModal(modalStyle);
   const initialLoad = useRef(true);
@@ -184,6 +186,7 @@ const Modal: FunctionComponent<Props> = ({
                 onClick={() => {
                   setIsActive(false);
                 }}
+                $showBrandIcons={showBrandIcons}
               >
                 <span className="visually-hidden">Close modal window</span>
                 <Icon icon={cross} />

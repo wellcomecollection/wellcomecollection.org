@@ -8,6 +8,7 @@ import styled from 'styled-components';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import { plus } from '@weco/common/icons';
+import { useFeatureFlags } from '@weco/common/server-data/Context';
 import { typography } from '@weco/common/utils/classnames';
 import Icon from '@weco/common/views/components/Icon';
 import Space from '@weco/common/views/components/styled/Space';
@@ -46,13 +47,14 @@ const Content = styled(Space).attrs({
 })<{
   $hidden: boolean;
   $darkTheme?: boolean;
+  $showBrandIcons?: boolean;
 }>`
   color: ${props =>
     props.$darkTheme ? props.theme.color('white') : undefined};
   display: ${props => (props.$hidden ? 'none' : 'block')};
 
-  /* 20px to match the width of the .icon above */
-  margin-left: 20px;
+  /* To match the width of the .icon above, including its border */
+  margin-left: ${props => (props.$showBrandIcons ? '28px' : '20px')};
 `;
 
 type Props = PropsWithChildren<{
@@ -71,6 +73,7 @@ const CollapsibleContent: FunctionComponent<Props> = ({
   children,
 }: Props) => {
   const { isEnhanced } = useAppContext();
+  const { brandIcons: showBrandIcons } = useFeatureFlags();
   const [showContent, setShowContent] = useState(true);
   useEffect(() => {
     setShowContent(false);
@@ -107,6 +110,7 @@ const CollapsibleContent: FunctionComponent<Props> = ({
         aria-hidden={!showContent}
         $hidden={!showContent}
         $darkTheme={darkTheme}
+        $showBrandIcons={showBrandIcons}
       >
         <Space
           $v={{ size: 'md', properties: ['margin-top'] }}
