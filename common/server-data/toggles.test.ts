@@ -277,8 +277,8 @@ describe('getTogglesFromContext', () => {
             paths: ['/events'],
             state: 'ready',
           },
-          // A toggles.json from before the test commands
-          { id: 'oldTest', title: 'Old' },
+          // An old or hand-edited toggles.json
+          { id: 'noPaths', title: 'No paths' },
         ],
       } as unknown as TogglesResp;
 

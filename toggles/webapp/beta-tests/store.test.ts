@@ -1,13 +1,13 @@
-import { listedTests, TestsFile } from './beta-test-definitions';
-import { entry, NOW, ready, running } from './beta-test-fixtures';
-import { applyCommand } from './beta-test-state';
+import { listedTests, TestsFile } from './definitions';
+import { entry, NOW, ready, running } from './fixtures';
+import { applyCommand } from './state';
 import {
   checkGaLength,
   checkStoreValue,
   prodStoreValue,
   STAGE_CANARY,
   withStageCanary,
-} from './beta-test-store';
+} from './store';
 
 describe('what the stores and toggles.json hold', () => {
   const file: TestsFile = {
