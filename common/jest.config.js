@@ -14,7 +14,7 @@ const createJestConfig = nextJest();
 // replacing it, and Jest leaves a file uncompiled if any pattern matches, so
 // this overwrites the list after next/jest has built the config.
 const transformIgnorePatterns = [
-  '/node_modules/(?!@wellcometrust/wellcome-(?:design-system|icons)|@prismicio|esm-env)/',
+  '/node_modules/(?!(?:@wellcometrust/wellcome-(?:design-system|icons)|@prismicio|esm-env)/)',
 ];
 
 module.exports = async () => {
