@@ -1011,6 +1011,24 @@ test.describe('Small screens', () => {
     expect(Math.abs(scrollAfter - scrolledDown)).toBeLessThanOrEqual(1);
   });
 
+  test('an image opened from the URL focuses the sidebar, so Tab goes to the close button', async ({
+    page,
+    context,
+  }) => {
+    await searchImages(imageWithContributor, context, page);
+    await openSidebar(1, page);
+
+    await page.reload();
+
+    await expect(
+      sidebar(page).getByRole('heading', { level: 2 })
+    ).toBeVisible();
+    await expect(sidebar(page)).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(closeButton(page)).toBeFocused();
+  });
+
   test('the step buttons are in a bar at the bottom, and the grid is left on the image stepped to', async ({
     page,
     context,
