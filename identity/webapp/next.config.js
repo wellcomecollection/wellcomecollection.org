@@ -15,7 +15,6 @@ const basePath = '/account';
 process.env.NEXT_PUBLIC_BASE_PATH = basePath;
 
 const baseConfig = createConfig({
-  applicationName: 'identity',
   basePath,
 
   redirectEntries: [
