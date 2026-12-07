@@ -58,10 +58,21 @@ const useFocusCloseButtonOnSelect = (
         : null);
     steppedFrom.current = null;
 
+    const focusablePanel = () => {
+      const panel = panelRef.current;
+      if (!panel) return null;
+
+      panel.tabIndex = -1;
+      panel.addEventListener('blur', () => panel.removeAttribute('tabindex'), {
+        once: true,
+      });
+      return panel;
+    };
+
     // Worked out when it's needed, as the step may remove what had focus
     const target = () => {
       if (isFromPageLoad)
-        return isFullScreenRef.current ? panelRef.current : null;
+        return isFullScreenRef.current ? focusablePanel() : null;
       if (!step) return closeButtonRef.current;
 
       const { focused, stepButton } = step;
