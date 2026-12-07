@@ -22,6 +22,10 @@ module "prod_wc_org_cloudfront_distribution" {
   lambda_arns = {
     request = data.aws_lambda_function.versioned_edge_lambda_request.qualified_arn
   }
+  function_arns = {
+    request  = aws_cloudfront_function.beta_tests_request["prod"].arn
+    response = aws_cloudfront_function.beta_tests_response["prod"].arn
+  }
 
   cache_policies    = module.cloudfront_policies.cache_policies
   request_policies  = module.cloudfront_policies.request_policies

@@ -3,8 +3,8 @@ import {
   TestsFile,
   validateDefinitions,
   withDefinitions,
-} from './beta-test-definitions';
-import { definition, NOW, ready, running } from './beta-test-fixtures';
+} from './definitions';
+import { definition, NOW, ready, running } from './fixtures';
 
 // tests.json once testOne has finished, as finishTest would leave it
 const finished = (): TestsFile => {

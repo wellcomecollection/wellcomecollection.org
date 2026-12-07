@@ -23,6 +23,32 @@ resource "aws_cloudwatch_metric_alarm" "prod_cloudfront_5xx" {
   tags = merge(local.alarm_tags, { severity = "high" })
 }
 
+# The beta test functions add cookies to the cache key on pages a test
+# covers, so a test that splits the cache too finely shows here first. The
+# hourly hit rate ran 58% to 69% a day from 23 to 29 November 2026.
+resource "aws_cloudwatch_metric_alarm" "prod_cloudfront_cache_hit_rate" {
+  alarm_name          = "wc-org-prod-cloudfront-cache-hit-rate"
+  alarm_description   = "[component=${local.alarm_component} severity=medium] wellcomecollection.org's cache hit rate has been under 45% for three hours. Check whether a running beta test is splitting the cache."
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = 3
+  metric_name         = "CacheHitRate"
+  namespace           = "AWS/CloudFront"
+  period              = 3600
+  statistic           = "Average"
+  threshold           = 45
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    DistributionId = module.prod_wc_org_cloudfront_distribution.distribution_id
+    Region         = "Global"
+  }
+
+  alarm_actions = [local.monitoring_infra["chatbot_topic_arns"]["us-east-1"]]
+  ok_actions    = [local.monitoring_infra["chatbot_topic_arns"]["us-east-1"]]
+
+  tags = merge(local.alarm_tags, { severity = "medium" })
+}
+
 # The regional rate limits share one budget per region, so while one is over
 # its limit every request from that region gets a 429. A minute with blocks is
 # a minute the region was throttled; 20 such minutes in an hour means readers

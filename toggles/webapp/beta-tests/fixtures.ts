@@ -1,6 +1,7 @@
-import type { PublishedBetaTest } from './beta-test-definitions';
-import type { StoreEntry } from './beta-test-store';
-import type { BetaTestDefinition } from './tests';
+import type { BetaTestDefinition } from '@weco/toggles/tests';
+
+import type { PublishedBetaTest } from './definitions';
+import type { StoreEntry } from './store';
 
 // Fixtures use made-up flags, which the real flag types would reject
 export type FixtureOverrides = Record<string, unknown>;

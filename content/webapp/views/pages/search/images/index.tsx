@@ -105,7 +105,11 @@ const ImagesSearchPage: NextPage<Props> = withSearchLayout(
 
     const resultsArea = hasNoResults ? (
       <Container>
-        <SearchNoResults query={queryString} hasFilters={hasActiveFilters} />
+        <SearchNoResults
+          query={queryString}
+          hasFilters={hasActiveFilters}
+          shouldContactLibrary
+        />
       </Container>
     ) : hasSidebarLayout ? (
       <ImagesResultsWithSidebar
