@@ -148,7 +148,7 @@ describe('/api/users/[[...users]]', () => {
     const res = makeResponse();
     await handler(makeRequest('POST', ['me', 'item-requests']), res);
 
-    expect(res.statusCode).toBe(503);
+    expect(res.statusCode).toBe(409);
     expect(res.body).toEqual({ description: 'Requesting is unavailable' });
     expect(mockRequest).not.toHaveBeenCalled();
   });
