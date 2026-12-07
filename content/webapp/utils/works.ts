@@ -26,8 +26,8 @@ import {
   DownloadOption,
   TransformedManifest,
 } from '@weco/content/types/manifest';
-import { toConceptLink } from '@weco/content/views/components/ConceptLink';
-import { toSearchWorksLink } from '@weco/content/views/components/SearchPagesLink/Works';
+import { toConceptLink } from '@weco/content/utils/links/concept';
+import { toSearchWorksLink } from '@weco/content/utils/links/search/works';
 import { TagType } from '@weco/content/views/components/Tags';
 
 /**

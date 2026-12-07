@@ -10,9 +10,9 @@ import {
 import { emptyResultList } from '@weco/content/services/wellcome';
 import { apiErrorMessage } from '@weco/content/services/wellcome/api-error-message';
 import { getImages } from '@weco/content/services/wellcome/catalogue/images';
+import { fromQuery } from '@weco/content/utils/links/search/images';
 import { setCacheControl } from '@weco/content/utils/setCacheControl';
 import { looksLikeSpam } from '@weco/content/utils/spam-detector';
-import { fromQuery } from '@weco/content/views/components/SearchPagesLink/Images';
 import ImagesSearchPage, {
   Props as ImagesSearchPageProps,
 } from '@weco/content/views/pages/search/images';

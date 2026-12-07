@@ -9,7 +9,7 @@ import {
 import {
   emptyImagesProps,
   ImagesProps,
-} from '@weco/content/views/components/SearchPagesLink/Images';
+} from '@weco/content/utils/links/search/images';
 
 import ImagesResultsWithSidebar from './images.ResultsWithSidebar';
 import useResultsPages from './images.useResultsPages';

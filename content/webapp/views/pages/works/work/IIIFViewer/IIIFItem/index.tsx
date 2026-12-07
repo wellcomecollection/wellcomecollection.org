@@ -43,10 +43,10 @@ import {
   getLabelString,
 } from '@weco/content/utils/iiif/v3';
 import type { TransformedAuthService } from '@weco/content/utils/iiif/v3';
+import { toWorksItemLink } from '@weco/content/utils/links/item';
 import { getFileLabel, hasRealLabel } from '@weco/content/utils/works';
 import AudioPlayer from '@weco/content/views/components/AudioPlayer';
 import BetaMessage from '@weco/content/views/components/BetaMessage';
-import { toWorksItemLink } from '@weco/content/views/components/ItemLink';
 import VideoPlayer from '@weco/content/views/components/VideoPlayer';
 import { getVideoAspectRatio } from '@weco/content/views/components/VideoPlayer/VideoPlayer.helpers';
 import ImageViewer from '@weco/content/views/pages/works/work/IIIFViewer/ImageViewer';

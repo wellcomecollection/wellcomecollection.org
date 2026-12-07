@@ -84,4 +84,8 @@ module "stage_wc_org_cloudfront_distribution" {
   # Lightpanda harvests item pages from rotating IPv6 proxies and solves the
   # challenge. Stage first, then prod.
   blocked_user_agent_patterns = ["Lightpanda/"]
+
+  # Counting only on /concepts/ pages (platform-infrastructure#730). Stage
+  # first, then prod.
+  concepts_budget_action = "count"
 }

@@ -10,9 +10,9 @@ import {
 import { emptyResultList } from '@weco/content/services/wellcome';
 import { apiErrorMessage } from '@weco/content/services/wellcome/api-error-message';
 import { getConcepts } from '@weco/content/services/wellcome/catalogue/concepts';
+import { fromQuery } from '@weco/content/utils/links/search/concepts';
 import { cacheTTL, setCacheControl } from '@weco/content/utils/setCacheControl';
 import { looksLikeSpam } from '@weco/content/utils/spam-detector';
-import { fromQuery } from '@weco/content/views/components/SearchPagesLink/Concepts';
 import ConceptsSearchPage, {
   Props as ConceptsSearchPageProps,
 } from '@weco/content/views/pages/search/concepts';
