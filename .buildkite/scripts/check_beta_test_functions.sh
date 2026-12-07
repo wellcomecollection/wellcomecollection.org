@@ -2,8 +2,7 @@
 <<DOC
 Check the beta test functions are live, and on stage that they assign visitors.
 
-    check_beta_test_functions.sh https://www-stage.wellcomecollection.org stage
-    check_beta_test_functions.sh https://wellcomecollection.org prod
+    check_beta_test_functions.sh stage|prod
 
 Waits until responses carry the version that deploy_beta_test_functions.sh
 published for both functions, since a newly published function takes a few
@@ -21,8 +20,15 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-BASE_URL="$1"
-ENVIRONMENT="$2"
+ENVIRONMENT="$1"
+case "$ENVIRONMENT" in
+  stage) BASE_URL="https://www-stage.wellcomecollection.org" ;;
+  prod) BASE_URL="https://wellcomecollection.org" ;;
+  *)
+    echo "No beta test functions for $ENVIRONMENT, skipping"
+    exit 0
+    ;;
+esac
 CONSENTED='CookieControl=%7B%22optionalCookies%22%3A%7B%22analytics%22%3A%22accepted%22%7D%7D'
 TIMEOUT_SECONDS=900
 
