@@ -25,8 +25,8 @@ export const request = async (
   return event.Records[0].cf.request;
 };
 
-// No distribution uses this since the toggler went. It goes with the
-// cf_edge_lambda_response function, once that's detached everywhere.
+// Unused since the toggler went. Deleted once CloudFront releases the
+// Lambda's replicas, see wellcomecollection/wellcomecollection.org#14043
 export const response = async (
   event: CloudFrontResponseEvent,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
