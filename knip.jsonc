@@ -1,0 +1,77 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  // Binaries that come from outside this repo's installs
+  "ignoreBinaries": [
+    // Installed separately on dev machines, see setup-mkcert.sh
+    "mkcert",
+    // Run inside a checkout of the content-api repo by sync-prismic-types.yml
+    "refresh-test-data",
+    // Scripts of the separate pa11y and dash projects, run from the root
+    "report-and-deploy",
+    "dev",
+  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "eslint-local-rules/index.js",
+        "preview/terraform/cloudfront_functions/*.js",
+      ],
+      // Without these, the root workspace takes in every file outside the
+      // other workspaces, including dash and pa11y
+      "project": ["eslint-local-rules/**/*.js", "preview/**/*.js"],
+      // Separate projects with their own package.json and install, so their
+      // dependencies aren't visible from the root
+      "ignore": ["cache/**", "playwright/**"],
+      "ignoreDependencies": [
+        // Only adds types for the global gtag() function
+        "@types/gtag.js",
+        // Pins the yarn version
+        "yarn",
+      ],
+    },
+    "cardigan": {
+      // Swapped in for undici by a Vite alias in .storybook/main.js
+      "entry": [".storybook/mocks/undici.js"],
+      // msw needs Node's util in the browser, and Vite only bundles the
+      // polyfill when this package is installed
+      "ignoreDependencies": ["util"],
+    },
+    "common": {
+      "entry": [
+        // Used by the svgr command in icons/package.json
+        "icons/template.js",
+        "icons/index-template.js",
+        "icons/svgo.config.js",
+      ],
+      "ignore": ["prismicio-types.d.ts"],
+      "ignoreDependencies": [
+        // Plugins in babel.js, the preset the webapps' babel configs load by
+        // name, which knip can't follow
+        "babel-plugin-dynamic-import-node",
+        "babel-plugin-styled-components",
+        // Named in slicemachine.config.json, and provides the
+        // start-slicemachine binary behind `yarn slicemachine`
+        "@slicemachine/adapter-next",
+        "slice-machine-ui",
+      ],
+      "ignoreIssues": {
+        // SliceMachine slices export a *Props type by convention. They live
+        // in common because SliceMachine is configured here, but render
+        // content components, so they import @weco/content
+        "views/slices/**": ["types", "unlisted"],
+      },
+    },
+    "content/webapp": {
+      // Never imported: it only exists to fail tsc if our catalogue types
+      // drift from the generated ones
+      "entry": ["services/wellcome/catalogue/types/schema-compatibility.ts"],
+      "ignore": ["services/wellcome/catalogue/types/generated/**"],
+    },
+    "prismic-model": {
+      // Ambient file that types the styled-components theme, which knip
+      // doesn't pick up on its own. Every workspace has one, but they all
+      // import the same things, so one entry is enough for knip to see them
+      "entry": ["types/styled.d.ts"],
+    },
+  },
+}

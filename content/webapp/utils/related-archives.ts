@@ -1,6 +1,6 @@
 import { Work } from '@weco/content/services/wellcome/catalogue/types';
 
-export const RELATED_ARCHIVES_LIMIT = 24;
+const RELATED_ARCHIVES_LIMIT = 24;
 
 type RankableWork = Pick<Work, 'id' | 'contributors' | 'subjects'>;
 
