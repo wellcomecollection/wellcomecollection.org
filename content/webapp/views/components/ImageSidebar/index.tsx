@@ -173,7 +173,9 @@ const ImageSidebar: FunctionComponent<Props> = ({
   const { stopRefocusing, setSteppedFrom } = useFocusCloseButtonOnSelect(
     expandedImage?.id,
     isFromUrlChange,
-    closeButtonRef
+    closeButtonRef,
+    sidebarRef,
+    isFullScreen
   );
 
   const takeArrowKeyFocus = useArrowKeySteps({
@@ -386,6 +388,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
               style={{ [COLUMNS_PROPERTY]: columns } as CSSProperties}
               data-component="image-sidebar"
               aria-label="Image details"
+              tabIndex={-1}
               data-lock-scroll={isFullScreen && state !== 'exited'}
               inert={!isOpen}
               onKeyDown={handleKeyDown}

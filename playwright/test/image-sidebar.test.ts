@@ -911,7 +911,7 @@ test.describe('Desktop', () => {
       await expect(thumbnail(page, 5)).toBeFocused();
     });
 
-    test('an image opened from the URL moves focus into the sidebar', async ({
+    test('an image opened from the URL leaves focus alone', async ({
       page,
       context,
     }) => {
@@ -923,8 +923,10 @@ test.describe('Desktop', () => {
 
       await expect(sidebar(page)).toBeVisible();
       await expect(
-        sidebar(page).getByRole('button', { name: 'Close image details' })
-      ).toBeFocused();
+        sidebar(page).getByRole('heading', { level: 2 })
+      ).toBeVisible();
+      await expect(sidebar(page)).not.toBeFocused();
+      await expect(sidebar(page).locator(':focus')).toHaveCount(0);
     });
 
     test('focus stays on the thumbnail while the cookie banner is showing', async ({

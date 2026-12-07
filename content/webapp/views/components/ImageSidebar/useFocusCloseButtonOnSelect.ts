@@ -1,6 +1,7 @@
 import { RefObject, useEffect, useRef } from 'react';
 
 import { ACTIVE_COOKIE_BANNER_ID } from '@weco/common/services/app/civic-uk';
+import { readUrlHash } from '@weco/content/hooks/useUrlHash';
 
 // How long after an image is chosen the browser may still focus its thumbnail
 const THUMBNAIL_FOCUS_WINDOW_MS = 500;
@@ -20,8 +21,19 @@ const THUMBNAIL_FOCUS_WINDOW_MS = 500;
 const useFocusCloseButtonOnSelect = (
   imageId: string | undefined,
   isFromUrlChange: boolean,
-  closeButtonRef: RefObject<HTMLElement | null>
+  closeButtonRef: RefObject<HTMLElement | null>,
+  panelRef: RefObject<HTMLElement | null>,
+  isFullScreen: boolean
 ) => {
+  const pageLoadImageId = useRef(
+    typeof window === 'undefined' ? undefined : readUrlHash()
+  );
+
+  const isFullScreenRef = useRef(isFullScreen);
+  useEffect(() => {
+    isFullScreenRef.current = isFullScreen;
+  });
+
   const hasTakenOver = useRef(false);
   const steppedFrom = useRef<{
     focused: HTMLElement;
@@ -36,6 +48,8 @@ const useFocusCloseButtonOnSelect = (
     }
 
     hasTakenOver.current = false;
+    const isFromPageLoad = imageId === pageLoadImageId.current;
+    pageLoadImageId.current = undefined;
     const active = document.activeElement;
     const step =
       steppedFrom.current ??
@@ -46,6 +60,8 @@ const useFocusCloseButtonOnSelect = (
 
     // Worked out when it's needed, as the step may remove what had focus
     const target = () => {
+      if (isFromPageLoad)
+        return isFullScreenRef.current ? panelRef.current : null;
       if (!step) return closeButtonRef.current;
 
       const { focused, stepButton } = step;
