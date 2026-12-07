@@ -159,6 +159,8 @@ Pages report the visitor's running tests to GA in the `toggles` dataLayer value,
 
 Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` cookie. Set it from the [dashboard](https://dash.wellcomecollection.org/toggles/), the on-site toggle widget, or a [`?toggle=` link](#preset-links). It never changes what the public sees.
 
+The dashboard and the site share these cookies on `*.wellcomecollection.org`. Cookies belong to a domain, so one set on `localhost` isn't seen by the deployed dashboard or site, and the reverse.
+
 | Toggle      | Cookie value                                | No cookie, or anything else |
 | ----------- | ------------------------------------------- | --------------------------- |
 | Phased flag | A phase id, or `off` once a phase is public | The public phase            |

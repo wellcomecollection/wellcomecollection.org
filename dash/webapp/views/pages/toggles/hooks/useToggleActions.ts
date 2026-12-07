@@ -237,7 +237,9 @@ export const useToggleActions = ({
   }, [reset, resetPhasedFlags, resetModes]);
 
   // Also clears the cookies of toggles that no longer exist, which nothing on
-  // the page lists, and a beta test's own cookie
+  // the page lists, and a beta test's own cookie. Cookies belong to a domain,
+  // so this clears the ones for the domain the dashboard is on: the shared
+  // .wellcomecollection.org ones, or localhost's own when running locally.
   const removeAllToggles = useCallback(() => {
     resetEverything();
     Object.keys(getCookies())
