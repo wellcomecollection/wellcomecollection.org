@@ -57,8 +57,8 @@ const handleIdentityApiRequest = auth0.withApiAuthRequired(
       method === 'POST' &&
       (await isRequestingDisabled(req))
     ) {
-      // The request dialog shows `description`
-      return res.status(503).json({ description: requestingDisabled });
+      // The request dialog shows `description`; a 4xx keeps the pause out of 5xx alarms
+      return res.status(409).json({ description: requestingDisabled });
     }
 
     try {
