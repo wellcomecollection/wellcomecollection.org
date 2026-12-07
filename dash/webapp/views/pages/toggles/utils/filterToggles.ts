@@ -1,8 +1,4 @@
-import {
-  ListedBetaTest,
-  ModeDefinition,
-  PublishedPhasedFlag,
-} from '@weco/toggles';
+import { ModeDefinition, PublishedPhasedFlag } from '@weco/toggles';
 
 import { FeatureFlag } from '../toggles.helpers';
 
@@ -17,13 +13,12 @@ const GENERAL_FEATURE_FLAG_IDS = [
 type Toggles = {
   featureFlags: FeatureFlag[];
   phasedFlags: PublishedPhasedFlag[];
-  abTests: ListedBetaTest[];
   modes: ModeDefinition[];
 };
 
 /** The toggles that match the search, grouped as the page lists them. */
 export const filterToggles = (
-  { featureFlags, phasedFlags, abTests, modes }: Toggles,
+  { featureFlags, phasedFlags, modes }: Toggles,
   searchQuery: string
 ) => {
   const filterFeatureFlags = (flagList: FeatureFlag[]) => {
@@ -75,13 +70,6 @@ export const filterToggles = (
         );
       })
     : phasedFlags;
-  const filteredAbTests: ListedBetaTest[] = searchQuery
-    ? abTests.filter(
-        t =>
-          t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          t.id.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : abTests;
 
   const filteredModes: ModeDefinition[] = searchQuery
     ? modes.filter(m => {
@@ -100,8 +88,7 @@ export const filterToggles = (
   const hasWorkInProgress =
     experimentalFeatureFlags.length > 0 ||
     stageFeatureFlags.length > 0 ||
-    filteredPhasedFlags.length > 0 ||
-    filteredAbTests.length > 0;
+    filteredPhasedFlags.length > 0;
 
   const totalResults =
     generalFeatureFlags.length +
@@ -109,7 +96,6 @@ export const filterToggles = (
     experimentalFeatureFlags.length +
     stageFeatureFlags.length +
     filteredPhasedFlags.length +
-    filteredAbTests.length +
     filteredModes.length;
 
   return {
@@ -118,7 +104,6 @@ export const filterToggles = (
     experimentalFeatureFlags,
     stageFeatureFlags,
     filteredPhasedFlags,
-    filteredAbTests,
     filteredModes,
     hasPermanent,
     hasWorkInProgress,
