@@ -138,6 +138,7 @@ const WorksSearchPage: NextPage<Props> = withSearchLayout(
               <SearchNoResults
                 query={queryString}
                 hasFilters={hasActiveFilters}
+                shouldContactLibrary
               />
             ) : (
               <>

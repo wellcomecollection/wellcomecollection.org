@@ -1,6 +1,7 @@
 import { FunctionComponent, useEffect } from 'react';
 import styled from 'styled-components';
 
+import { prismicPageIds } from '@weco/common/data/hardcoded-ids';
 import { typography } from '@weco/common/utils/classnames';
 import { Grid, GridCell } from '@weco/common/views/components/styled/Grid';
 import Space from '@weco/common/views/components/styled/Space';
@@ -16,6 +17,7 @@ declare global {
 type Props = {
   query?: string;
   hasFilters?: boolean;
+  shouldContactLibrary?: boolean;
 };
 
 const QuerySpan = styled.span.attrs({
@@ -25,6 +27,7 @@ const QuerySpan = styled.span.attrs({
 const SearchNoResults: FunctionComponent<Props> = ({
   query,
   hasFilters,
+  shouldContactLibrary,
 }: Props) => {
   useEffect(() => {
     if (window)
@@ -56,10 +59,17 @@ const SearchNoResults: FunctionComponent<Props> = ({
             style={{ maxWidth: '800px' }}
           >
             Please adjust your search terms and try again. If you think this
-            search should show some results, please email{' '}
-            <a href="mailto:digital@wellcomecollection.org">
-              digital@wellcomecollection.org
-            </a>
+            search should show some results, please{' '}
+            {shouldContactLibrary ? (
+              <>
+                email{' '}
+                <a href="mailto:library@wellcomecollection.org">
+                  library@wellcomecollection.org
+                </a>
+              </>
+            ) : (
+              <a href={`/${prismicPageIds.contactUs}`}>contact us</a>
+            )}
             .
           </p>
         </GridCell>
