@@ -1,11 +1,12 @@
 import { getCookie, getCookies } from 'cookies-next';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   ListedBetaTest,
   ModeDefinition,
   personalFeatureFlagValue,
   personalPhaseValue,
+  PublishedBetaTest,
   PublishedPhasedFlag,
 } from '@weco/toggles';
 
@@ -33,6 +34,20 @@ export const useTogglesData = (
     Record<string, string>
   >({});
   const [abTests, setAbTests] = useState<ListedBetaTest[]>([]);
+  const [betaTests, setBetaTests] = useState<PublishedBetaTest[]>([]);
+  // There's one message box, so a second failure has to add to the first
+  // failure's text rather than replace it
+  const failedLoads = useRef<string[]>([]);
+  const reportFailedLoad = useCallback(
+    (what: string) => {
+      failedLoads.current.push(what);
+      setMessage({
+        text: `Failed to load ${failedLoads.current.join(' and ')}. Please try refreshing.`,
+        isError: true,
+      });
+    },
+    [setMessage]
+  );
   const [modes, setModes] = useState<ModeDefinition[]>([]);
   const [modeStates, setModeStates] = useState<Record<string, string>>({});
   const [starredIds, setStarredIds] = useState<string[]>([]);
@@ -126,13 +141,19 @@ export const useTogglesData = (
 
         setToggleStates(initialStates);
       })
-      .catch(() =>
-        setMessage({
-          text: 'Failed to load toggles. Please try refreshing.',
-          isError: true,
-        })
-      );
-  }, [setMessage]);
+      .catch(() => reportFailedLoad('toggles'));
+  }, [reportFailedLoad]);
+
+  useEffect(() => {
+    // The rest of the page works without it, but say so rather than show no betas
+    fetch('https://toggles.wellcomecollection.org/tests.json')
+      .then(resp => {
+        if (!resp.ok) throw new Error(`tests.json returned ${resp.status}`);
+        return resp.json();
+      })
+      .then(json => setBetaTests(json.tests ?? []))
+      .catch(() => reportFailedLoad('beta tests'));
+  }, [reportFailedLoad]);
 
   const handleToggleStar = useCallback((id: string) => {
     setStarredIds(prev => {
@@ -151,6 +172,7 @@ export const useTogglesData = (
     featureFlags,
     phasedFlags,
     abTests,
+    betaTests,
     modes,
     toggleStates,
     setToggleStates,

@@ -3,12 +3,16 @@ import styled, { css } from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
 import {
+  betaShare,
   personalPhaseValue,
   phaseLadder,
   PhaseLadderStep,
+  PublishedBetaTest,
   PublishedPhasedFlag,
+  runningTestFor,
 } from '@weco/toggles';
 
+import BetaTag from './ListOfToggles/ListOfToggles.BetaTag';
 import CopyLinkIcon from './ListOfToggles/ListOfToggles.CopyLinkIcon';
 import StatusBadge from './ListOfToggles/ListOfToggles.StatusBadge';
 import ToggleDates from './ListOfToggles/ListOfToggles.ToggleDates';
@@ -145,8 +149,14 @@ const PublicTag = styled.span`
   vertical-align: 1px;
 `;
 
+const BetaPhaseTag = styled(PublicTag)`
+  background: ${tokens.colors.warning.light};
+  color: ${tokens.colors.warning.text};
+`;
+
 type PhasedFlagsProps = {
   phasedFlags: PublishedPhasedFlag[];
+  betaTests: PublishedBetaTest[];
   phasedFlagStates: Record<string, string>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
   onReset: () => void;
@@ -154,6 +164,7 @@ type PhasedFlagsProps = {
 
 const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
   phasedFlags,
+  betaTests,
   phasedFlagStates,
   setPhasedFlagStates,
   onReset,
@@ -183,6 +194,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         // explicit pin to the public phase doesn't look identical to never
         // having overridden it at all.
         const hasOverride = flag.id in phasedFlagStates;
+        const betaTest = runningTestFor(flag.id, betaTests);
         const steps = phaseLadder(
           flag,
           personalPhaseValue(flag, phasedFlagStates[flag.id])
@@ -273,6 +285,15 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                     activeLabel={`Public: ${publicPhase?.label ?? flag.defaultPhase}`}
                     inactiveLabel="Not yet public"
                   />
+                  {betaTest?.running && (
+                    <BetaTag
+                      share={betaShare(betaTest.running)}
+                      phaseLabel={
+                        flag.phases.find(phase => phase.id === betaTest.value)
+                          ?.label ?? betaTest.value
+                      }
+                    />
+                  )}
                 </ToggleBadge>
               </ToggleHead>
 
@@ -291,6 +312,9 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                         <PhaseLabel>{step.label}</PhaseLabel>
                         {step.id === flag.defaultPhase && (
                           <PublicTag>Public</PublicTag>
+                        )}
+                        {step.id === betaTest?.value && betaTest.running && (
+                          <BetaPhaseTag>In beta</BetaPhaseTag>
                         )}
                         {step.description && (
                           <PhaseDescription>

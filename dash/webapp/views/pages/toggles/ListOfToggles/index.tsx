@@ -3,7 +3,12 @@ import { Dispatch, FunctionComponent, SetStateAction } from 'react';
 import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
-import { TOGGLE_OFF_VALUE } from '@weco/toggles';
+import {
+  betaShare,
+  PublishedBetaTest,
+  runningTestFor,
+  TOGGLE_OFF_VALUE,
+} from '@weco/toggles';
 
 import Group from '../toggles.Group';
 import {
@@ -27,6 +32,7 @@ import {
   ToggleRow,
   ToggleTitle,
 } from '../toggles.styles';
+import BetaTag from './ListOfToggles.BetaTag';
 import CopyLinkIcon from './ListOfToggles.CopyLinkIcon';
 import StatusBadge from './ListOfToggles.StatusBadge';
 import ToggleDates from './ListOfToggles.ToggleDates';
@@ -51,6 +57,7 @@ type ListOfTogglesProps = {
   emptyMessage?: string;
   onReset: () => void;
   featureFlags: FeatureFlag[];
+  betaTests: PublishedBetaTest[];
   toggleStates: ToggleStates;
   setToggleStates: Dispatch<SetStateAction<ToggleStates>>;
 };
@@ -62,6 +69,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
   emptyMessage,
   onReset,
   featureFlags,
+  betaTests,
   toggleStates,
   setToggleStates,
 }) => {
@@ -106,6 +114,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
             : (currentState ?? toggle.defaultValue) === true;
           const isSeeingPreReleaseVersion =
             isExperimental && isPublicOn && !isOn;
+          const betaRunning = runningTestFor(toggle.id, betaTests)?.running;
 
           return (
             <ToggleListItem key={toggle.id} id={`toggle-${toggle.id}`}>
@@ -166,6 +175,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
                         isExperimental ? 'Not yet public' : 'Internal'
                       }
                     />
+                    {betaRunning && <BetaTag share={betaShare(betaRunning)} />}
                   </ToggleBadge>
                 </ToggleHead>
 
