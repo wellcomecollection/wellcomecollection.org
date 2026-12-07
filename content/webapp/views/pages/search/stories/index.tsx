@@ -13,10 +13,10 @@ import {
   ContentResultsList,
 } from '@weco/content/services/wellcome/content/types/api';
 import { Query } from '@weco/content/types/search';
+import { StoriesProps } from '@weco/content/utils/links/search/stories';
 import { getActiveFiltersLabel, hasFilters } from '@weco/content/utils/search';
 import Pagination from '@weco/content/views/components/Pagination';
 import SearchFilters from '@weco/content/views/components/SearchFilters';
-import { StoriesProps } from '@weco/content/views/components/SearchPagesLink/Stories';
 import Sort from '@weco/content/views/components/Sort';
 import StoriesGrid from '@weco/content/views/components/StoriesGrid';
 import { withSearchLayout } from '@weco/content/views/layouts/SearchPageLayout';

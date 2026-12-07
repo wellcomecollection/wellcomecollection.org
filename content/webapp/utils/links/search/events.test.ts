@@ -1,4 +1,4 @@
-import { getEventFormats } from './Events';
+import { getEventFormats } from './events';
 
 describe('getEventFormats', () => {
   it('excludes exhibitions by default when paramsFormat is empty', () => {

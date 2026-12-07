@@ -1,4 +1,3 @@
-// eslint-data-component: intentionally omitted
 import { ParsedUrlQuery } from 'querystring';
 
 import { LinkProps } from '@weco/common/model/link-props';
@@ -67,4 +66,4 @@ function toWorksItemLink({ workId, props }: ToLinkProps): LinkProps {
   };
 }
 
-export { toWorksItemLink, fromQuery, emptyItemProps };
+export { toWorksItemLink, fromQuery };

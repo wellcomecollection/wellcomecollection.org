@@ -17,12 +17,12 @@ import {
   CatalogueResultsList,
   Image,
 } from '@weco/content/services/wellcome/catalogue/types';
+import { ImagesProps } from '@weco/content/utils/links/search/images';
 import CatalogueImageGallery from '@weco/content/views/components/CatalogueImageGallery';
 import { useExpandedImage } from '@weco/content/views/components/ImageModal';
 import ImageSidebar, {
   SidebarStatus,
 } from '@weco/content/views/components/ImageSidebar';
-import { ImagesProps } from '@weco/content/views/components/SearchPagesLink/Images';
 
 import useReturnFocusOnClose from './images.useReturnFocusOnClose';
 import useStepHandlers from './images.useStepHandlers';

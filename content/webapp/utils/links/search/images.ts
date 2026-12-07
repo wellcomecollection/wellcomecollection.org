@@ -1,6 +1,4 @@
-import NextLink from 'next/link';
 import { ParsedUrlQuery } from 'querystring';
-import { FunctionComponent } from 'react';
 
 import { LinkProps } from '@weco/common/model/link-props';
 import {
@@ -8,7 +6,6 @@ import {
   decodeQuery,
   encodeQuery,
   FromCodecMap,
-  LinkFrom,
   maybeStringCodec,
   numberCodec,
   quotedCsvCodec,
@@ -75,13 +72,4 @@ function toSearchImagesLink(partialProps: Partial<ImagesProps>): LinkProps {
   };
 }
 
-type Props = LinkFrom<ImagesProps>;
-const ImagesLink: FunctionComponent<Props> = ({
-  children,
-  ...props
-}: Props) => {
-  return <NextLink {...toSearchImagesLink(props)}>{children}</NextLink>;
-};
-
-export default ImagesLink;
 export { toSearchImagesLink, toQuery, fromQuery, emptyImagesProps };

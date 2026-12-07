@@ -35,9 +35,9 @@ import {
   getCollectionManifests,
   hasNonImagesOrOriginals,
 } from '@weco/content/utils/iiif/v3';
+import { fromQuery } from '@weco/content/utils/links/item';
 import { setCacheControl } from '@weco/content/utils/setCacheControl';
 import { getDigitalLocationOfType } from '@weco/content/utils/works';
-import { fromQuery } from '@weco/content/views/components/ItemLink';
 import WorkItemPage, {
   Props as WorkItemPageProps,
 } from '@weco/content/views/pages/works/work/items';

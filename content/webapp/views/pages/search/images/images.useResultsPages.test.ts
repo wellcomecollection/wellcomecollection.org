@@ -5,7 +5,7 @@ import { Image } from '@weco/content/services/wellcome/catalogue/types';
 import {
   emptyImagesProps,
   ImagesProps,
-} from '@weco/content/views/components/SearchPagesLink/Images';
+} from '@weco/content/utils/links/search/images';
 
 import useResultsPages from './images.useResultsPages';
 

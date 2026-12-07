@@ -9,12 +9,12 @@ import {
   ArticleAggregations,
   EventAggregations,
 } from '@weco/content/services/wellcome/content/types';
+import { EventsProps } from '@weco/content/utils/links/search/events';
+import { ImagesProps } from '@weco/content/utils/links/search/images';
+import { StoriesProps } from '@weco/content/utils/links/search/stories';
+import { WorksProps } from '@weco/content/utils/links/search/works';
 import { toHtmlId } from '@weco/content/utils/string';
 import { palette } from '@weco/content/views/components/PaletteColorPicker';
-import { EventsProps } from '@weco/content/views/components/SearchPagesLink/Events';
-import { ImagesProps } from '@weco/content/views/components/SearchPagesLink/Images';
-import { StoriesProps } from '@weco/content/views/components/SearchPagesLink/Stories';
-import { WorksProps } from '@weco/content/views/components/SearchPagesLink/Works';
 
 export type DateRangeFilter<Ids extends string = string> = {
   type: 'dateRange';
