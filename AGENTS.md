@@ -174,6 +174,12 @@ Keep commits small and focused on one change, so `git blame` on any line points 
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for general contribution guidelines and repository conventions.
 
+Keep PRs small and write them for the reviewer, so each one is quick to read and easy to reason about. This is guidance, not a rule: every extra PR is more notifications and overhead for the team, so don't split for the sake of it. When a split looks worthwhile, suggest it and let the human decide, rather than splitting on your own:
+- Aim for one purpose per PR. A small related fix can ride along, but unrelated changes are usually better as their own PR
+- When the work grows past what someone can review in one sitting, stop and propose how to split it (e.g. refactor first, then the behaviour change; or one PR per phase of a feature) rather than carrying on
+- If prep work (renames, moves, extracting a shared helper) would bury the main change, consider putting it in its own PR first
+- Tidy-ups that would distract from the main change are better raised as follow-ups
+
 Our PR template ([.github/pull_request_template.md](.github/pull_request_template.md)) asks for:
 - **What does this change?** - Detail the problem, why the change is needed, and how it solves it
 - **How was this tested?** - What you ran and where, what you saw, and links, so a reviewer can repeat it (e.g., "On PROD, do X and see Y. On this branch, do X and see Z."). For a routine change, passing CI and a sentence on what you checked locally or in stage is enough

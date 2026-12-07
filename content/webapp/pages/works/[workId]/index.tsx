@@ -25,6 +25,7 @@ import { apiErrorMessage } from '@weco/content/services/wellcome/api-error-messa
 import { looksLikeCanonicalId } from '@weco/content/services/wellcome/catalogue';
 import {
   getArchiveCollectionAccessCounts,
+  getRelatedArchives,
   getWork,
 } from '@weco/content/services/wellcome/catalogue/works';
 import { setCacheControl } from '@weco/content/utils/setCacheControl';
@@ -118,26 +119,34 @@ export const getServerSideProps: ServerSidePropsOrAppError<
   );
   const isCollectionRoot = isArchiveCollectionRoot(work);
 
-  const [archiveCategorySlug, archiveAccessCounts, guidanceItems] =
-    await Promise.all([
-      archiveCategoryId && showArchiveBrowsing
-        ? getArchiveCategories().then(
-            categories =>
-              categories.find(category => category.id === archiveCategoryId)
-                ?.slug
-          )
-        : undefined,
-      isCollectionRoot
-        ? getArchiveCollectionAccessCounts(
-            work.id,
-            serverData.toggles.featureFlags.stagingApi,
-            serverData.toggles.modes.cataloguePipeline
-          )
-        : undefined,
-      isCollectionRoot
-        ? fetchArchiveGuidance(createClient(context))
-        : undefined,
-    ]);
+  const [
+    archiveCategorySlug,
+    archiveAccessCounts,
+    guidanceItems,
+    relatedArchives,
+  ] = await Promise.all([
+    archiveCategoryId && showArchiveBrowsing
+      ? getArchiveCategories().then(
+          categories =>
+            categories.find(category => category.id === archiveCategoryId)?.slug
+        )
+      : undefined,
+    isCollectionRoot
+      ? getArchiveCollectionAccessCounts(
+          work.id,
+          serverData.toggles.featureFlags.stagingApi,
+          serverData.toggles.modes.cataloguePipeline
+        )
+      : undefined,
+    isCollectionRoot ? fetchArchiveGuidance(createClient(context)) : undefined,
+    isCollectionRoot
+      ? getRelatedArchives({
+          work,
+          shouldUseStagingApi: serverData.toggles.featureFlags.stagingApi,
+          pipelineCluster: serverData.toggles.modes.cataloguePipeline,
+        })
+      : [],
+  ]);
 
   return {
     props: serialiseProps<Props>({
@@ -145,6 +154,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
       archiveCategorySlug,
       archiveAccessCounts,
       guidanceItems,
+      relatedArchives,
       apiUrl: url,
       serverData,
     }),

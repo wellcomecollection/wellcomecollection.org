@@ -14,9 +14,12 @@ import {
 } from '../toggles.helpers';
 import ToggleStarButton from '../toggles.StarButton';
 import {
+  ResetLink,
+  TitleAndId,
   ToggleBadge,
   ToggleControls,
   ToggleHeadingRow,
+  ToggleId,
   ToggleInfo,
   ToggleList,
   ToggleListItem,
@@ -38,23 +41,6 @@ const PersonalSettingLine = styled.p`
   margin: 0;
   font-size: ${tokens.typography.fontSize.small};
   color: ${tokens.colors.text.secondary};
-`;
-
-const ResetLink = styled.button`
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: ${tokens.typography.fontFamily};
-  font-size: inherit;
-  font-weight: 600;
-  color: ${tokens.colors.info.text};
-  text-decoration: underline;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: ${tokens.focus.outline};
-    box-shadow: ${tokens.focus.boxShadow};
-  }
 `;
 
 type ListOfTogglesProps = {
@@ -125,18 +111,23 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
               <ToggleRow>
                 <ToggleInfo>
                   <ToggleHeadingRow>
-                    <ToggleDates
-                      dateCreated={toggle.dateCreated}
-                      dateActivated={toggle.dateActivated}
-                    >
-                      <ToggleTitle
-                        as="h4"
-                        style={{ display: 'inline' }}
-                        aria-labelledby={`heading-${toggle.id}`}
+                    <TitleAndId>
+                      <ToggleDates
+                        dateCreated={toggle.dateCreated}
+                        dateActivated={toggle.dateActivated}
                       >
-                        <span id={`heading-${toggle.id}`}>{toggle.title}</span>
-                      </ToggleTitle>
-                    </ToggleDates>
+                        <ToggleTitle
+                          as="h4"
+                          style={{ display: 'inline' }}
+                          aria-labelledby={`heading-${toggle.id}`}
+                        >
+                          <span id={`heading-${toggle.id}`}>
+                            {toggle.title}
+                          </span>
+                        </ToggleTitle>
+                      </ToggleDates>
+                      <ToggleId>{toggle.id}</ToggleId>
+                    </TitleAndId>
                     <CopyLinkIcon toggleId={toggle.id} title={toggle.title} />
                     <ToggleStarButton
                       toggleId={toggle.id}
@@ -146,7 +137,9 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
                       <StatusBadge
                         active={toggle.defaultValue}
                         activeLabel="Public"
-                        inactiveLabel="Internal"
+                        inactiveLabel={
+                          isExperimental ? 'Not yet public' : 'Internal'
+                        }
                       />
                     </ToggleBadge>
                   </ToggleHeadingRow>

@@ -1,7 +1,9 @@
 import { FunctionComponent } from 'react';
 
 import { ConsentStatusProps } from '@weco/common/server-data/types';
-import { Modes, Tests, Toggles } from '@weco/toggles';
+import { Modes, Toggles } from '@weco/toggles';
+
+import { betaTestsDataLayerScript } from './beta-tests-datalayer';
 
 // Don't use the next/script `Script` component for these as in
 // Next.js v11 it does not work when inside a `Head` component
@@ -12,27 +14,6 @@ type Props = {
   consentStatus: ConsentStatusProps;
 };
 
-// We send toggles as an event parameter to GA4 so we can determine the condition in which a particular event took place.
-// GA4 now limits event parameter values to 100 characters: https://support.google.com/analytics/answer/9267744?hl=en
-// So instead of sending the whole toggles JSON blob, we only look at the "test" typed toggles and send a concatenated string made of the toggles' name
-// , preceeded with a! if its value is false.
-function createABToggleString(tests?: Tests): string | null {
-  if (!tests) return null;
-  const entries = Object.keys(tests)
-    .map(key => {
-      switch (tests[key]) {
-        case true:
-          return key;
-        case false:
-          return `!${key}`;
-        default:
-          return null;
-      }
-    })
-    .filter(Boolean);
-  return entries.length > 0 ? entries.join(',') : null;
-}
-
 function getKioskDevice(modes?: Modes): string | null {
   if (!modes) return null;
   return modes.kioskMode ?? null;
@@ -42,7 +23,6 @@ export const Ga4DataLayer: FunctionComponent<Props> = ({
   data,
   consentStatus,
 }) => {
-  const abTestsToggleString = createABToggleString(data.toggles?.tests);
   const kioskDevice = getKioskDevice(data.toggles?.modes);
 
   return (
@@ -69,13 +49,7 @@ export const Ga4DataLayer: FunctionComponent<Props> = ({
               },
             });
 
-            ${
-              abTestsToggleString
-                ? `window.dataLayer.push({
-                toggles: ${JSON.stringify(abTestsToggleString)}
-              });`
-                : ''
-            }
+            ${betaTestsDataLayerScript(data.toggles?.betaTestPaths ?? [])}
 
             ${
               kioskDevice

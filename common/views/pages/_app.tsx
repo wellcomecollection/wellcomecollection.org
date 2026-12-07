@@ -22,6 +22,7 @@ import {
 import { AppErrorProps } from '@weco/common/services/app';
 import { HotjarLoader } from '@weco/common/services/app/analytics-scripts/hotjar-loader';
 import { CookieConsentEvent } from '@weco/common/services/app/civic-uk';
+import useBetaTestsDataLayer from '@weco/common/services/app/useBetaTestsDataLayer';
 import useMaintainPageHeight from '@weco/common/services/app/useMaintainPageHeight';
 import usePrismicPreview from '@weco/common/services/app/usePrismicPreview';
 import { deserialiseProps } from '@weco/common/utils/json';
@@ -96,6 +97,7 @@ const WecoApp: NextPage<WecoAppProps> = ({ pageProps, router, Component }) => {
   const isServerDataSet = isServerData(pageProps.serverData);
 
   useScrollTracking();
+  useBetaTestsDataLayer(pageProps.serverData?.toggles?.betaTestPaths);
 
   // We allow error pages through as they don't need, and can't set
   // serverData as they don't have data fetching methods.exi

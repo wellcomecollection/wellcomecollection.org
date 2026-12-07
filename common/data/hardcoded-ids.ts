@@ -79,54 +79,72 @@ export const subjectCategories = [
     title: 'Mental health & the mind',
     prismicUid: 'subjects-mental-health',
     prismicId: 'ae9ocRIAACIA9RQz',
+    image:
+      'https://images.prismic.io/wellcomecollection/95rXB7cbGJf5ughM_mentalhealth.jpg?auto=format,compress',
   },
   {
     path: 'the-human-body',
     title: 'The human body',
     prismicUid: 'subjects-the-human-body',
     prismicId: 'ae9okxIAACEA9RR6',
+    image:
+      'https://images.prismic.io/wellcomecollection/P25ilLWPtRXcgiUz_anatomy.jpg?auto=format,compress',
   },
   {
     path: 'public-health',
     title: 'Public health',
     prismicUid: 'subjects-public-health',
     prismicId: 'abGHbREAACAAi2gO',
+    image:
+      'https://images.prismic.io/wellcomecollection/cSy6UDjyYAypexAp_publichealth.jpg?auto=format,compress',
   },
   {
     path: 'medical-care-and-practices',
     title: 'Medical care and practices',
     prismicUid: 'subjects-medical-care-and-practices',
     prismicId: 'aY2jMBAAACEAHkc6',
+    image:
+      'https://images.prismic.io/wellcomecollection/3JfGhy_WSgDCO_XE_medicalcare.jpg?auto=format,compress',
   },
   {
     path: 'sex-sexual-health-and-reproduction',
     title: 'Sex, sexual health and reproduction',
     prismicUid: 'subjects-sex-sexual-health-and-reproduction',
     prismicId: 'aaBgRBAAACMAxoYU',
+    image:
+      'https://images.prismic.io/wellcomecollection/ebFjSrGiOQ2SvEQV_sexualhealth.jpg?auto=format,compress',
   },
   {
     path: 'diseases-disorders-and-conditions',
     title: 'Diseases, disorders and conditions',
     prismicUid: 'subjects-diseases-disorders-and-conditions',
     prismicId: 'ae9otRIAACEA9RSz',
+    image:
+      'https://images.prismic.io/wellcomecollection/-zWxgfatYQ0VJNl-_disease.jpg?auto=format,compress',
   },
   {
     path: 'the-natural-world-and-environment',
     title: 'The natural world and environment',
     prismicUid: 'subjects-the-natural-world-and-environment',
     prismicId: 'ae9pMBIAACEA9RWR',
+    image:
+      'https://images.prismic.io/wellcomecollection/VWp1CA3HBqJXvIOO_naturalworld.jpg?auto=format,compress',
   },
   {
     path: 'society-arts-and-culture',
     title: 'Society, arts and culture',
     prismicUid: 'subjects-society-arts-and-culture',
     prismicId: 'ae9pVxIAACEA9RXc',
+    image:
+      'https://images.prismic.io/wellcomecollection/LRV3EsRL9oV_fmXt_culture.jpg?auto=format,compress',
   },
   {
     path: 'religion-spirituality-and-the-occult',
     title: 'Religion, spirituality and the occult',
     prismicUid: 'subjects-religion-spirituality-and-the-occult',
     prismicId: 'ae9pfxIAACQA9RYw',
+    image:
+      'https://images.prismic.io/wellcomecollection/HcD9vjDO-tuYgVlG_religion.jpg?auto=format,compress',
   },
 ] as const;
 

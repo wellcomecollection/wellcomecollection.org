@@ -260,6 +260,37 @@ describe('getTogglesFromContext', () => {
     });
   });
 
+  describe('betaTestPaths', () => {
+    it('lists the unfinished tests and their paths', () => {
+      const togglesResp = {
+        ...defaultTogglesResp,
+        tests: [
+          {
+            id: 'runningTest',
+            title: 'Running',
+            paths: ['/works'],
+            state: 'running',
+          },
+          {
+            id: 'readyTest',
+            title: 'Ready',
+            paths: ['/events'],
+            state: 'ready',
+          },
+          // A toggles.json from before the test commands
+          { id: 'oldTest', title: 'Old' },
+        ],
+      } as unknown as TogglesResp;
+
+      const result = getTogglesFromContext(togglesResp, createContext());
+
+      expect(result.betaTestPaths).toEqual([
+        { id: 'runningTest', paths: ['/works'] },
+        { id: 'readyTest', paths: ['/events'] },
+      ]);
+    });
+  });
+
   describe('tests', () => {
     // getTogglesFromContext uses the test IDs dynamically, so we cast
     // the result to access arbitrary keys
