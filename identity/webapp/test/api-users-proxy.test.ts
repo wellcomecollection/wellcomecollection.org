@@ -17,6 +17,11 @@ jest.mock('@weco/identity/utils/auth0', () => ({
   },
 }));
 
+// microcopy.tsx holds JSX, which the node test project can't parse
+jest.mock('@weco/common/data/microcopy', () => ({
+  requestingDisabled: 'Requesting is unavailable',
+}));
+
 jest.mock('@auth0/nextjs-auth0/errors', () => ({
   __esModule: true,
   AccessTokenError: class AccessTokenError extends Error {},
@@ -25,6 +30,7 @@ jest.mock('@auth0/nextjs-auth0/errors', () => ({
 const mockChooseIdentityApi = jest.fn();
 const mockPatronIp = jest.fn();
 const mockSub = jest.fn();
+const mockIsRequestingDisabled = jest.fn();
 jest.mock('@weco/identity/utils/identity-api', () => {
   const identityApiV1 = { version: 1, host: 'https://v1.test', apiKey: 'v1' };
   const identityApiV2 = { version: 2, host: 'https://v2.test', apiKey: 'v2' };
@@ -35,6 +41,8 @@ jest.mock('@weco/identity/utils/identity-api', () => {
     folioUserIdFromAccessToken: () => undefined,
     patronIp: (...args: unknown[]) => mockPatronIp(...args),
     subFromAccessToken: () => mockSub(),
+    isRequestingDisabled: (...args: unknown[]) =>
+      mockIsRequestingDisabled(...args),
     isAuth0StoredUser: (sub: string | undefined) =>
       /^auth0\|[a-f0-9]{24}$/.test(sub ?? ''),
   };
@@ -90,6 +98,7 @@ describe('/api/users/[[...users]]', () => {
     mockChooseIdentityApi.mockResolvedValue(identityApiV1);
     mockPatronIp.mockReturnValue('198.51.100.10');
     mockSub.mockReturnValue('auth0|p1234567');
+    mockIsRequestingDisabled.mockResolvedValue(false);
   });
 
   // Every call the identity and content apps make through this proxy
@@ -132,6 +141,24 @@ describe('/api/users/[[...users]]', () => {
 
     expect(res.statusCode).toBe(405);
     expect(mockRequest).not.toHaveBeenCalled();
+  });
+
+  it('refuses a new item request while requesting is disabled', async () => {
+    mockIsRequestingDisabled.mockResolvedValue(true);
+    const res = makeResponse();
+    await handler(makeRequest('POST', ['me', 'item-requests']), res);
+
+    expect(res.statusCode).toBe(503);
+    expect(res.body).toEqual({ description: 'Requesting is unavailable' });
+    expect(mockRequest).not.toHaveBeenCalled();
+  });
+
+  it('still lists item requests while requesting is disabled', async () => {
+    mockIsRequestingDisabled.mockResolvedValue(true);
+    const res = makeResponse();
+    await handler(makeRequest('GET', ['me', 'item-requests']), res);
+
+    expect(res.statusCode).toBe(200);
   });
 
   it('sends v2 the patron IP address', async () => {

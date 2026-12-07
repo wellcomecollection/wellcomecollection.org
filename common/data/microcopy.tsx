@@ -157,10 +157,14 @@ export const sierraAccessMethodtoNewLabel = {
 
 export const inOurBuilding = 'In our building';
 
-export const requestingDisabled = (
+// A string, as the identity webapp also sends it in an API error
+export const requestingDisabled =
+  'Item requesting is temporarily unavailable while we perform maintenance work.';
+
+export const signupPaused = (
   <>
-    Item requesting is temporarily unavailable while we perform maintenance work
-    and will be available again from 10am on Tuesday 6 October.
+    We're not taking new library membership applications at the moment while we
+    perform maintenance work. Please check back soon.
   </>
 );
 

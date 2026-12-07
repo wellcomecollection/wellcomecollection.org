@@ -44,6 +44,23 @@ export const isIdentityApiV2On = async (
   return Boolean(featureFlags.identityApiV2);
 };
 
+// Resolved as pages resolve them, so cookie overrides behave the same in API
+// routes and the pages that call them
+const isFeatureFlagOn = async (
+  req: NextApiRequest,
+  id: string
+): Promise<boolean> => {
+  const togglesResp = await getCachedToggles();
+  const { featureFlags } = getTogglesFromContext(togglesResp, { req });
+  return Boolean(featureFlags[id]);
+};
+
+export const isRequestingDisabled = (req: NextApiRequest): Promise<boolean> =>
+  isFeatureFlagOn(req, 'disableRequesting');
+
+export const isSignupDisabled = (req: NextApiRequest): Promise<boolean> =>
+  isFeatureFlagOn(req, 'disableSignup');
+
 export const folioUserIdFromAccessToken = (
   accessToken: string
 ): string | undefined => {
