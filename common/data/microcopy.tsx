@@ -161,6 +161,13 @@ export const inOurBuilding = 'In our building';
 export const requestingDisabled =
   'Item requesting is temporarily unavailable while we perform maintenance work.';
 
+export const loginPaused = (
+  <>
+    Signing in to library accounts is temporarily unavailable while we perform
+    maintenance work. Please check back soon.
+  </>
+);
+
 export const signupPaused = (
   <>
     We're not taking new library membership applications at the moment while we
