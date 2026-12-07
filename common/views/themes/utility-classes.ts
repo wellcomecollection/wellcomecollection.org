@@ -2,7 +2,7 @@ import { css } from 'styled-components';
 
 export const visuallyHiddenStyles = css`
   border: 0;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   height: 1px;
   margin: -1px;
   overflow: hidden;
@@ -72,7 +72,7 @@ export const utilityClasses = css`
   .visually-hidden-focusable {
     &:active,
     &:focus {
-      clip: auto;
+      clip-path: none;
       height: auto;
       margin: 0;
       overflow: visible;
