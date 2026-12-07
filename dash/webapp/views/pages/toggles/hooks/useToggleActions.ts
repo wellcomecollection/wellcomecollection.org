@@ -1,3 +1,4 @@
+import { getCookies } from 'cookies-next';
 import { useRouter } from 'next/router';
 import { Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 
@@ -235,6 +236,19 @@ export const useToggleActions = ({
     });
   }, [reset, resetPhasedFlags, resetModes]);
 
+  // Also clears the cookies of toggles that no longer exist, which nothing on
+  // the page lists, and a beta test's own cookie
+  const removeAllToggles = useCallback(() => {
+    resetEverything();
+    Object.keys(getCookies())
+      .filter(name => name.startsWith('toggle_'))
+      .forEach(name => deleteCookieCustom(name.slice('toggle_'.length)));
+    setMessage({
+      text: 'Every toggle cookie has been removed from this browser.',
+      isError: false,
+    });
+  }, [resetEverything]);
+
   useEffect(() => {
     if (
       featureFlags.length === 0 &&
@@ -306,5 +320,6 @@ export const useToggleActions = ({
     resetPhasedFlags,
     resetModes,
     resetEverything,
+    removeAllToggles,
   };
 };

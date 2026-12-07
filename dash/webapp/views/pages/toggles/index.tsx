@@ -54,16 +54,21 @@ const TogglesPage: FunctionComponent = () => {
     starredIds,
     handleToggleStar,
   } = useTogglesData(setMessage);
-  const { resetFlagGroup, resetPhasedFlags, resetModes, resetEverything } =
-    useToggleActions({
-      featureFlags,
-      phasedFlags,
-      modes,
-      setToggleStates,
-      setPhasedFlagStates,
-      setModeStates,
-      setMessage,
-    });
+  const {
+    resetFlagGroup,
+    resetPhasedFlags,
+    resetModes,
+    resetEverything,
+    removeAllToggles,
+  } = useToggleActions({
+    featureFlags,
+    phasedFlags,
+    modes,
+    setToggleStates,
+    setPhasedFlagStates,
+    setModeStates,
+    setMessage,
+  });
   const [searchQuery, setSearchQuery] = useState('');
 
   // Scroll to hash anchor after data loads (sections aren't in the DOM on first render)
@@ -320,6 +325,18 @@ const TogglesPage: FunctionComponent = () => {
             </SectionInner>
           </Section>
         )}
+
+        <PageContainer>
+          <p style={{ color: tokens.colors.text.secondary }}>
+            Reset everything leaves the cookies of toggles that have been
+            removed. This clears every <code>toggle_</code> cookie in this
+            browser, including those and any beta test preview.
+          </p>
+          <ResetButton onClick={removeAllToggles}>
+            <ResetIcon />
+            Remove all existing and former toggles
+          </ResetButton>
+        </PageContainer>
       </main>
 
       <MessageRegion role="status" aria-live="polite">
