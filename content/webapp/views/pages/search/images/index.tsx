@@ -1,5 +1,6 @@
 import { NextPage } from 'next';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import styled from 'styled-components';
 
@@ -12,6 +13,7 @@ import { Container } from '@weco/common/views/components/styled/Container';
 import PaginationWrapper from '@weco/common/views/components/styled/PaginationWrapper';
 import Space from '@weco/common/views/components/styled/Space';
 import { mediaBackgroundColor } from '@weco/common/views/themes/config';
+import useUrlHash from '@weco/content/hooks/useUrlHash';
 import {
   CatalogueResultsList,
   Image,
@@ -62,11 +64,17 @@ const ImagesSearchPage: NextPage<Props> = withSearchLayout(
     const { setLink } = useSearchContext();
     const { imageSidebarPhases } = usePhasedFlags();
     const showImageSidebar = phaseIsAtLeast(imageSidebarPhases, 'phase1');
+    const router = useRouter();
+    const expandedImageId = useUrlHash(router.asPath);
 
     useEffect(() => {
       const link = toSearchImagesLink({ ...imagesRouteProps });
-      setLink(link);
-    }, [imagesRouteProps]);
+      setLink(
+        expandedImageId
+          ? { ...link, href: { ...link.href, hash: expandedImageId } }
+          : link
+      );
+    }, [imagesRouteProps, expandedImageId]);
 
     const filters = imagesFilters({ images, props: imagesRouteProps });
 
