@@ -23,6 +23,10 @@ export type {
   PublishedPhasedFlag,
 };
 
+export {
+  assignedBetaPhase,
+  parseBetaAssignments,
+} from './beta-tests/assignments';
 export { betaShare, runningTestFor } from './beta-tests/share';
 
 /**
