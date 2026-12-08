@@ -209,9 +209,11 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     return () => {
       observer?.disconnect();
       clearTimeout(timeout);
+
       // A width chosen with the keys still counts, even if the sidebar closes
       // before the debounce is up
       flushKeyboardResize();
+
       // If the handle goes mid-drag (e.g. the sidebar going full screen), the
       // width goes back to what's in state
       cancelDrag();

@@ -293,6 +293,7 @@ const ListItem: FunctionComponent<ListItemProps> = ({
             );
             setTabbableId(item.data.id);
           }
+
           // When focus is on a child node that is also either an end node or a closed node, moves focus to its parent node.
           // When focus is on a root node that is also either an end node or a closed node, does nothing.
           if (isEndNode || !item.openStatus) {

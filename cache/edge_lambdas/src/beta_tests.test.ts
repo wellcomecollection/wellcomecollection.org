@@ -308,6 +308,7 @@ describe('beta-tests-request', () => {
 
     expect(handoff(request)).toBe('clear');
     expect(request.cookies.toggle_testA).toBeUndefined();
+
     // The server reads it too, so the toggle widget shows it as on
     expect(request.cookies.toggle_betaTestsExempt.value).toBe('true');
   });
@@ -619,6 +620,7 @@ describe('sample events', () => {
   const events = fs
     .readdirSync(eventsDir)
     .filter(name => name.endsWith('.json'));
+
   // The deploy checks the same .expect text in test-function's output
   function expectSampleOutput(name: string, output: unknown) {
     const expectFile = path.join(eventsDir, name.replace(/\.json$/, '.expect'));

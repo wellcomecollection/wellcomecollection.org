@@ -37,6 +37,7 @@ import {
 
 const MARKER_SIZE = '18px';
 const OPTION_PADDING = tokens.spacing.sm;
+
 // Where a marker's circle sits inside its option, for drawing the line between
 const MARKER_TOP = '3px';
 
@@ -214,6 +215,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         const publicPhase = flag.phases.find(
           phase => phase.id === flag.defaultPhase
         );
+
         // Distinct from the selected step happening to be the public one -
         // this tracks whether an override cookie actually exists, so an
         // explicit pin to the public phase doesn't look identical to never
@@ -221,6 +223,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         const hasOverride = flag.id in phasedFlagStates;
         const betaTest = runningTestFor(flag.id, betaTests);
         const personal = personalPhaseValue(flag, phasedFlagStates[flag.id]);
+
         // The browser's own choice takes priority over what a beta gives it
         const betaPhase =
           personal === undefined

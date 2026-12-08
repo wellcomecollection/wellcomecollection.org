@@ -123,6 +123,7 @@ const useExpandedImage = (
     if (image) seenImages.current[image.id] = image;
     const request = { id: image?.id };
     requests.current.push(request);
+
     // A navigation that's cancelled (resolves false) or fails never reaches
     // the URL, so a later visit to that image comes from the browser
     const forget = () => {

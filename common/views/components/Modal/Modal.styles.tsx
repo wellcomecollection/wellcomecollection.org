@@ -22,6 +22,7 @@ export const Overlay = styled.div`
 // controls. The swap is instant, as fading inverted colours makes the icon
 // flicker out midway
 const BUTTON_SIZE = 44;
+
 // The space the layout leaves for the button
 const SLOT_SIZE = 28;
 

@@ -37,6 +37,7 @@ export const useTogglesData = (
   const [betaAssignments, setBetaAssignments] = useState<
     ReturnType<typeof parseBetaAssignments>
   >({});
+
   // There's one message box, so a second failure has to add to the first
   // failure's text rather than replace it
   const failedLoads = useRef<string[]>([]);
@@ -50,6 +51,7 @@ export const useTogglesData = (
     },
     [setMessage]
   );
+
   // A test's own cookie: `true` previews its variant, `false` its control
   const betaPreviews = useMemo(
     () =>
@@ -129,6 +131,7 @@ export const useTogglesData = (
           ...phasedFlagDefinitions.map(f => f.id),
           ...modeDefinitions.map(m => m.id),
         ]);
+
         // getCookie rather than cookies[...] - client-side getCookies()
         // returns raw values, but setCookie URL-encodes the commas, so a
         // multi-star list would come back as one unrecognised id and get

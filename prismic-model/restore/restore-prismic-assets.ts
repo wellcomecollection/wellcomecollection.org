@@ -72,6 +72,7 @@ const s3Client = new S3Client({ region });
 // S3 key prefixes for the two backup types, and local directories to download them into
 const ASSETS_MANIFEST_PREFIX = 'media-library/prismic-assets-';
 const ASSETS_OUTPUT_DIR = './restore/assets/';
+
 // S3 prefix where the individual asset files are stored
 const ASSETS_PREFIX = 'media-library/assets/';
 
@@ -125,6 +126,7 @@ function writeUsedAssetIds({
   const resolvedOutputFile = path.resolve(outputFile);
   const assets = readJsonFile<PrismicAsset[]>(resolvedAssetsPath);
   const snapshotDocs = readJsonFile<unknown[]>(resolvedSnapshotPath);
+
   // Recursively collect all string values from snapshot
   function collectStrings(obj: unknown, set: Set<string>) {
     if (typeof obj === 'string') {
@@ -135,6 +137,7 @@ function writeUsedAssetIds({
       for (const key in obj) collectStrings(obj[key], set);
     }
   }
+
   // Ensure output directory exists
   const outputDir = path.dirname(resolvedOutputFile);
   if (!fs.existsSync(outputDir)) {
@@ -185,6 +188,7 @@ function confirm(question: string): Promise<boolean> {
     });
   });
 }
+
 // Paginates through the Prismic Asset API to fetch IDs of all assets already
 // present in the target repo. Only useful when restoring to the same repo where source and target
 // asset IDs match. For cross-repo restores, assets get new IDs so this check is a no-op —
@@ -424,6 +428,7 @@ async function init() {
     if (uploadFilename.startsWith(`${asset.id}-`)) {
       uploadFilename = uploadFilename.slice(`${asset.id}-`.length);
     }
+
     // Prepend previous id to notes
     const notesWithId = `previous id: ${asset.id}${asset.notes ? `\n${asset.notes}` : ''}`;
 

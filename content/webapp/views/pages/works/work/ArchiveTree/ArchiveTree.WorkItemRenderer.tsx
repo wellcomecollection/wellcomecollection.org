@@ -47,6 +47,7 @@ const WorkItem: FunctionComponent<WorkItemRendererProps> = ({
   isDarkMode,
 }) => {
   const { isEnhanced } = useAppContext();
+
   // Safe assertion: WorkItem is only used in archive contexts where data is always TreeDataWork
   const data = item.data as TreeDataWork;
 

@@ -19,6 +19,7 @@ const GOOGLE_IP_SOURCE =
 async function fetchGoogleBotIPs() {
   logInfo('Fetching Google bot IP ranges...');
   const data = await fetchJson(GOOGLE_IP_SOURCE);
+
   // Deduplicate and sort
   const allIPs = [...new Set(extractIpv4Addresses(data))];
   logInfo(`Fetched ${allIPs.length} unique IPv4 addresses`);

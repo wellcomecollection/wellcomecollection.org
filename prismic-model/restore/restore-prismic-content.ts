@@ -41,6 +41,7 @@ import { logError, logInfo, logSuccess } from '@weco/common/utils/console-logs';
 import { downloadLatestSnapshot } from './s3-utils';
 
 import 'dotenv/config';
+
 // CLI flags
 const { type: filterType, snapshot: snapshotArg } = yargs(process.argv.slice(2))
   .usage('Usage: $0 [--snapshot <path>] [--type <customTypeId>]')

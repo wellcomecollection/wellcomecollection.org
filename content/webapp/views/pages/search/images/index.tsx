@@ -182,6 +182,7 @@ const ImagesSearchPage: NextPage<Props> = withSearchLayout(
                         bubbles: true,
                       })
                     );
+
                     // Remove the attribute after dispatch
                     delete form.dataset.gtmIsFilterChange;
                   }

@@ -55,6 +55,7 @@ const StyledInputCSS = css<AnimatedUnderlineProps & { $isSelected: boolean }>`
       props.theme.color(props.$isSelected ? 'neutral.10' : 'black')};
   }
 `;
+
 // The tag style on a link, for tags that go somewhere rather than toggle
 export const SelectableTagLink = styled(NextLink).attrs({
   className: typography('body', 'md', 'strong'),
@@ -105,6 +106,7 @@ const SelectableTags: FunctionComponent<SelectableTagsProps> = ({
     const isSelected = selected.includes(id);
 
     let newSelected: string[];
+
     // Single-select mode: always select only the clicked tag
     if (!isMultiSelect) {
       newSelected = [id];

@@ -17,6 +17,7 @@ export const hasFilters = ({
   filters: string[];
   queryParams: Record<string, string>;
 }): boolean => filters.some(filter => filter in queryParams);
+
 /**
  * Gets the active filters' labels as they are needed for aria-live readings
  * @param {string[]} filters - Available filter options
