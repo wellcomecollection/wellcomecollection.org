@@ -45,6 +45,7 @@ const TogglesPage: FunctionComponent = () => {
     featureFlags,
     phasedFlags,
     abTests,
+    betaTests,
     modes,
     toggleStates,
     setToggleStates,
@@ -232,6 +233,7 @@ const TogglesPage: FunctionComponent = () => {
 
               {(generalFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
+                  betaTests={betaTests}
                   title="General"
                   onReset={() => resetFlagGroup(generalFeatureFlags, 'General')}
                   anchorId="general"
@@ -244,6 +246,7 @@ const TogglesPage: FunctionComponent = () => {
 
               {(permanentFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
+                  betaTests={betaTests}
                   title="Digital team"
                   onReset={() =>
                     resetFlagGroup(permanentFeatureFlags, 'Digital team')
@@ -275,6 +278,7 @@ const TogglesPage: FunctionComponent = () => {
 
               {(experimentalFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
+                  betaTests={betaTests}
                   title="Feature flags"
                   onReset={() =>
                     resetFlagGroup(experimentalFeatureFlags, 'Feature')
@@ -289,6 +293,7 @@ const TogglesPage: FunctionComponent = () => {
 
               {(filteredPhasedFlags.length > 0 || !searchQuery) && (
                 <PhasedFlags
+                  betaTests={betaTests}
                   phasedFlags={filteredPhasedFlags}
                   phasedFlagStates={phasedFlagStates}
                   setPhasedFlagStates={setPhasedFlagStates}
@@ -298,6 +303,7 @@ const TogglesPage: FunctionComponent = () => {
 
               {(stageFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
+                  betaTests={betaTests}
                   title="Staging"
                   onReset={() => resetFlagGroup(stageFeatureFlags, 'Staging')}
                   anchorId="staging"

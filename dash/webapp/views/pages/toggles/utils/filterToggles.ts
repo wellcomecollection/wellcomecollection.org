@@ -10,6 +10,7 @@ import { FeatureFlag } from '../toggles.helpers';
 const GENERAL_FEATURE_FLAG_IDS = [
   'apiToolbar',
   'toggleWidget',
+  'betaTestsExempt',
   'conceptsSearch',
 ];
 
