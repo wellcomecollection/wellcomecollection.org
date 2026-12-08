@@ -23,7 +23,7 @@
     "dotenv": "^17.3.1",
     "jsonwebtoken": "^9.0.0",
     "koa": "^3.3.0",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "next-router-mock": "^0.9.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -31,8 +31,8 @@
     "styled-components": "^6.4.2"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^7.0.1",
-    "@wellcometrust/wellcome-icons": "2.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@wellcometrust/wellcome-icons": "2.1.0",
     "tabbable": "^6.4.0"
   }
 }
