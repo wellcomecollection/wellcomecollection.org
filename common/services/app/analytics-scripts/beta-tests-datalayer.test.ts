@@ -58,6 +58,7 @@ describe('the beta tests dataLayer script', () => {
   it('reports nothing on a page no test covers', () => {
     setCookies({ beta_tests: COOKIE_WITH_A_FINISHED_TEST });
     const valueFor = runScript();
+
     // '/' covers only the home page, and /worksabc isn't under /works
     expect(valueFor('/events')).toBe('');
     expect(valueFor('/worksabc')).toBe('');

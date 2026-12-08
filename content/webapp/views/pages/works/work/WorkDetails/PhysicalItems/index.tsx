@@ -49,6 +49,7 @@ const PhysicalItems: FunctionComponent<Props> = ({
   const { state: userState } = useUserContext();
   const [userHolds, setUserHolds] = useState<Set<string>>();
   const [physicalItems, setPhysicalItems] = useState(workItems);
+
   // https://github.com/wellcomecollection/wellcomecollection.org/issues/7120#issuecomment-938035546
   const [itemsState, setItemsState] = useState(getItemsState(workItems));
 

@@ -87,6 +87,7 @@ const ItemRequestModal: FunctionComponent<Props> = ({
         setRequestingError(responseJson.description);
       } else {
         setRequestingState('confirmed');
+
         // If we get the users current holds, immediately following a successful request, the api response isn't updated quickly enough to include the new request
         // We therefore increment the currentHoldNumber manually following a successful request
         setCurrentHoldNumber(holdNumber => (holdNumber || 0) + 1);

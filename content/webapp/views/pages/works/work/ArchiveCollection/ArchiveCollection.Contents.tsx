@@ -71,6 +71,7 @@ const ArchiveCollectionContents: FunctionComponent<{
   const [isLargeArchive, setIsLargeArchive] = useState(false);
 
   const hasFetched = useRef(false);
+
   // Mirrors `tree` so loadPage's post-await read isn't a stale closure.
   const treeRef = useRef(tree);
   treeRef.current = tree;
@@ -136,6 +137,7 @@ const ArchiveCollectionContents: FunctionComponent<{
 
     const updatedWorks = [...existingWorks, ...response.results];
     setWorks(updatedWorks);
+
     // Only carry over open/closed state from page 2 onwards. The very
     // first load has nothing worth preserving (just the basic fallback
     // tree), and everything should still default open at that point.

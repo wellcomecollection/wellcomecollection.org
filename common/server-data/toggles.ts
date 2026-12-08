@@ -272,6 +272,7 @@ export function togglePresetCookies(
     if (value !== TOGGLE_RESET_VALUE) {
       return [`toggle_${id}=${encodeURIComponent(value)}; ${setAttributes}`];
     }
+
     // A delete only matches a cookie with the same Domain, so on our hosts
     // also clear a host-only one, as older ?toggle= links used to set
     return [
@@ -336,6 +337,7 @@ function resolveFeatureFlag(
   cookies: Partial<Record<string, string>>
 ): boolean {
   const override = overrides[toggle.id];
+
   // `?toggleOverride=id:false` can turn any flag off for one render
   if (override === 'false') return false;
 

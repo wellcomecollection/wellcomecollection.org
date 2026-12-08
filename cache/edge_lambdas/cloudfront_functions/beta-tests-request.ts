@@ -16,8 +16,10 @@ import crypto from 'crypto';
 // it to tell whether this code is already live, and the stage check reads it
 // from the response.
 const VERSION = '__VERSION__';
+
 // Passes the visitor's cookies to beta-tests-response
 const HANDOFF_HEADER = 'x-wc-beta-tests';
+
 // beta-tests-response copies this onto the response
 const VERSION_HEADER = 'x-wc-beta-tests-request-version';
 const ENTRY_PATTERN = /^[A-Za-z0-9_-]+:[0-9]+:(variant|control|outside)$/;
