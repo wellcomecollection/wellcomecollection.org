@@ -316,7 +316,12 @@ describe('ImageSidebar', () => {
       });
 
       expect(resizeEvents()).toEqual([
-        { event: 'sidebar_resize', resize_direction: 'increase', width: 8 },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'increase',
+          width: 8,
+        },
       ]);
     });
 
@@ -336,7 +341,12 @@ describe('ImageSidebar', () => {
       });
 
       expect(resizeEvents()).toEqual([
-        { event: 'sidebar_resize', resize_direction: 'increase', width: 9 },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'increase',
+          width: 9,
+        },
       ]);
     });
 
@@ -354,8 +364,18 @@ describe('ImageSidebar', () => {
       });
 
       expect(resizeEvents()).toEqual([
-        { event: 'sidebar_resize', resize_direction: 'increase', width: 7 },
-        { event: 'sidebar_resize', resize_direction: 'decrease', width: 5 },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'increase',
+          width: 7,
+        },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'decrease',
+          width: 5,
+        },
       ]);
     });
   });
