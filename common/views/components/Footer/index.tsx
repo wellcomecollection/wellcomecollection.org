@@ -45,17 +45,17 @@ const FooterNavigationContainer = styled(Space).attrs({
   $v: { size: 'md', properties: ['margin-bottom'] },
 })`
   display: grid;
-  grid-gap: 2rem;
+  gap: 2rem;
 
   ${props => props.theme.media('sm')`
     grid-template-columns: repeat(2, 1fr);
-    grid-gap: 3rem;
+    gap: 3rem;
 
   `}
 
   ${props => props.theme.media('lg')`
     grid-template-columns: repeat(4, 1fr);
-    grid-gap: 2rem;
+    gap: 2rem;
   `}
 `;
 
@@ -150,6 +150,7 @@ const SocialsContainer = styled(Space)`
     justify-content: space-between;
   `}
 `;
+
 /** ********************** */
 // END OF FOOTER BODY STYLES
 /** ********************** */
