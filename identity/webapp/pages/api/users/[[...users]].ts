@@ -71,6 +71,7 @@ const handleIdentityApiRequest = auth0.withApiAuthRequired(
         folioUserIdFromAccessToken(token),
         sub
       );
+
       // Only where v2 doesn't exist, since v1 can't serve these users
       if (api.version === 1 && isAuth0StoredUser(sub)) {
         return res
@@ -113,6 +114,7 @@ const handleIdentityApiRequest = auth0.withApiAuthRequired(
           if (error.response) {
             return error.response;
           }
+
           // This can occur if, e.g. the TLS certificate for the API has expired.
           console.error('Connection-level error (no response received)', error);
           return {

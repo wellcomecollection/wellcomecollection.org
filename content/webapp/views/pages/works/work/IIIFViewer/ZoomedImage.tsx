@@ -67,6 +67,7 @@ const ZoomedImage: FunctionComponent<ZoomedImageProps> = ({
     ? iiifImageLocation.url
     : convertRequestUriToInfoUri(mainImageService['@id']);
   const [scriptError, setScriptError] = useState(false);
+
   // osdViewerInstance re-renders the click handlers below with the current
   // viewer; viewerRef tracks the same instance without triggering a
   // re-render, so it can be read from the unmount cleanup effect

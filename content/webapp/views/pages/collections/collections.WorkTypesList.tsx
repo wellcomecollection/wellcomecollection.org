@@ -212,6 +212,7 @@ const WorkTypeItem: FunctionComponent<WorkTypeItemProps> = ({
 
     if (displayCount !== newInitial) {
       setDisplayCount(newInitial);
+
       // Show the plus if we don't have a real count yet
       setShowPlus(stats.count === null);
     }

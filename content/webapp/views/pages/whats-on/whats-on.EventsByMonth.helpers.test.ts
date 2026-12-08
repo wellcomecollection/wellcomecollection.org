@@ -330,6 +330,7 @@ describe('groupEventsByMonth', () => {
 
   it('handles events with future end dates but all scheduled times in the past', () => {
     mockToday({ as: new Date('2022-11-10T13:00:00Z') });
+
     // - Parent event has a future end date (Nov 20)
     // - All scheduled times are in the past (Nov 10 @ 12:30, before current time 13:00)
     const evWithPastScheduledTimes = {

@@ -47,9 +47,11 @@ export const getCleanRedirectURL = (
 
   // Get stop number
   const urlStopNumber = queryParams.get('stopNumber');
+
   // The first stop's link is an exception, in that it should link to
   // the [exhibitionId]/[type] page, and not directly on the stop's page.
   const stopNumber = urlStopNumber !== '1' ? `/${urlStopNumber}` : '';
+
   // Delete from query params if we're redirecting to its page
   if (stopNumber) {
     queryParams.delete('stopNumber');

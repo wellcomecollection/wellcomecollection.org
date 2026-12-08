@@ -1272,6 +1272,7 @@ describe('transformCanvas', () => {
 describe('readTokenServiceMessage', () => {
   const tokenServiceSrc =
     'https://iiif.wellcomecollection.org/token?messageId=b123&origin=https://wellcomecollection.org';
+
   // Derived the same way the function does, so the two can't drift apart.
   const tokenOrigin = new URL(tokenServiceSrc).origin;
 

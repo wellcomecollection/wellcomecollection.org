@@ -142,6 +142,7 @@ describe('runCommand on prod', () => {
     );
     expect(state.toggles.tests).toEqual([]);
     expect(state.stores.prod).toEqual([]);
+
     // Each write names the ETag from its own read
     expect(state.etags).toEqual([
       'toggles "t"',
@@ -157,6 +158,7 @@ describe('runCommand on prod with another command at the same time', () => {
   it('fails rather than put back a store value from an older tests.json', async () => {
     const { state, deps } = fakeDeps(readyFile());
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+
     // Another command writes the store after this one has read it
     const putTests = deps.putTests;
     deps.putTests = async tests => {
@@ -178,6 +180,7 @@ describe('runCommand on prod with another command at the same time', () => {
     Object.assign(file.tests[0], { flag: 'somePhases', value: 'phase2' });
     const { state, deps } = fakeDeps(file);
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+
     // The public phase reached the variant before the start was repeated
     state.toggles.phasedFlags = [
       {
@@ -201,6 +204,7 @@ describe('runCommand on prod with another command at the same time', () => {
     const { state, deps } = fakeDeps(readyFile());
     await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
     const finish = { ...deps };
+
     // A repeat start reads tests.json, then a finish runs to the end
     deps.getTests = async () => {
       const stale = await finish.getTests();
