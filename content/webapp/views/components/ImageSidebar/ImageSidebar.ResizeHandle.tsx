@@ -99,7 +99,7 @@ const PRESET_COLUMNS = [
 const nextPresetColumns = (shownColumns: number, maxColumns: number) =>
   PRESET_COLUMNS.map(preset =>
     roundColumns(clampColumns(preset, maxColumns))
-  ).find(preset => preset > shownColumns) ?? SIDEBAR_COLUMNS.min;
+  ).find(preset => preset > roundColumns(shownColumns)) ?? SIDEBAR_COLUMNS.min;
 
 type Props = {
   ref?: Ref<HTMLDivElement>;
