@@ -72,6 +72,7 @@ const TogglesMessage: FunctionComponent = () => {
     setIsKioskDevice(isValidKioskMode(getCookies().toggle_kioskMode));
     setToggles(() => {
       const cookies = getCookies();
+
       // dangerouslyGetEnabledToggles returns a list with of all toggle cookies that are set.
       // Those prefixed with a ! have a false value and we only need to show the toggles with a value of true here
       const activeTogglesInBrowser = dangerouslyGetEnabledToggles(
@@ -94,11 +95,13 @@ const TogglesMessage: FunctionComponent = () => {
             const toggle = Object.values(flattenedTogglesList).find(
               t => t.id === id
             );
+
             // A cookie for a toggle that's been removed isn't worth listing
             if (!toggle) return undefined;
 
             const mode = togglesList.modes.find(m => m.id === id);
             const phasedFlag = togglesList.phasedFlags.find(f => f.id === id);
+
             // Normalised to a plain shape rather than left as the union of
             // ModeOption[]/PhaseDefinition[] - TS can't unify .find() across
             // two differently-shaped readonly array types (it resolves the

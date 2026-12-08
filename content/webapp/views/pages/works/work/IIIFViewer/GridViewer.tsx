@@ -154,6 +154,7 @@ const GridViewer: FunctionComponent = () => {
     }, 700);
 
     const body = document && document.body ? document.body : null;
+
     // there are multiple scrolls in this view, we have to set the body to hidden to stop flickering and offset
     if (body && body.style) {
       body.style.overflow = 'hidden';

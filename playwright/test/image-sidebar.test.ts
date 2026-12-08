@@ -427,6 +427,7 @@ test.describe('Desktop', () => {
       await openSidebar(1, page);
       const sidebarBefore = await width(sidebar(page));
       const gridBefore = await width(resultsGrid(page));
+
       // Once it's slid in, so the handle is where it stays
       await expect(sidebar(page)).toHaveCSS('transform', 'none');
 
@@ -636,6 +637,7 @@ test.describe('Desktop', () => {
         expect.poll(async () => (await announced()).length).toBe(count);
 
       await openSidebar(1, page);
+
       // Picking announces nothing; waits past the announcement delay
       await page.waitForTimeout(1000);
       expect(await announced()).toEqual([]);
@@ -687,6 +689,7 @@ test.describe('Desktop', () => {
       await expect(thumbnail(page, 2)).toHaveAttribute('aria-current', 'true');
       await page.keyboard.press('ArrowLeft');
       await expect(thumbnail(page, 1)).toHaveAttribute('aria-current', 'true');
+
       // Not recorded at the start of the results, where there's nothing to
       // step to
       await page.keyboard.press('ArrowLeft');
@@ -984,6 +987,7 @@ test.describe('Small screens', () => {
     await visible!.click();
 
     const pane = await sidebar(page).boundingBox();
+
     // The whole screen, allowing a pixel of rounding
     expect(pane!.width).toBeGreaterThanOrEqual(screen.width - 1);
     expect(pane!.height).toBeGreaterThanOrEqual(screen.height - 1);
@@ -1034,6 +1038,7 @@ test.describe('Small screens', () => {
     context,
   }) => {
     await searchImages('cats', context, page, 'phase3');
+
     // Read while the grid can be seen: once the sidebar covers it, it's hidden
     const [second, third] = await Promise.all(
       [2, 3].map(n => thumbnail(page, n).getAttribute('id'))

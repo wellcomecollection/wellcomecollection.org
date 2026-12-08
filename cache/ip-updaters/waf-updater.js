@@ -42,6 +42,7 @@ function toIntervals(cidrs) {
       const [, ...parts] = IPV4_CIDR.exec(cidr) || [];
       const bits = Number(parts.pop() ?? 32);
       const octets = parts.map(Number);
+
       // A malformed entry would make the change percentage NaN, which passes the gate
       if (octets.length !== 4 || octets.some(o => o > 255) || bits > 32) {
         throw new Error(`Invalid IPv4 CIDR: ${JSON.stringify(cidr)}`);

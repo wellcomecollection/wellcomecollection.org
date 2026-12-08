@@ -10,6 +10,7 @@ jest.mock('@weco/content/hooks/useUrlHash', () => ({
   __esModule: true,
   default: () => mockHash,
 }));
+
 // Never resolves unless a test says otherwise, so nothing runs after the URL
 // would have changed
 const mockPush = jest.fn();

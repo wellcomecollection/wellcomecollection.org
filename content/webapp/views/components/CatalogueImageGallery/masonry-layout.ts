@@ -26,6 +26,7 @@ const COLUMNS_ACROSS_PAGE =
   Number(designSystemTheme.grid.columns.sm) / GRID_COLUMNS_SPANNED;
 const SMALL_SCREEN_COLUMNS =
   Number(designSystemTheme.grid.columns.default) / GRID_COLUMNS_SPANNED;
+
 // The most a full-width grid gets, however wide the screen (#13845)
 const MAX_COLUMNS = 7;
 
