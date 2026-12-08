@@ -1,5 +1,6 @@
 // Assigns consenting visitors to the running beta tests before the cache
-// lookup, and writes their cohort onto the request as toggle_ID cookies.
+// lookup. When a visitor is in a test's variant, it sets that test's flag on
+// the request.
 // The design is RFC 094 in wellcomecollection/docs.
 //
 // This is compiled to JavaScript for cloudfront-js-2.0, which is ES5.1 plus
@@ -231,14 +232,11 @@ async function handler(
       entries.push(`${test.id}:${assignment.version}:${assignment.cohort}`);
 
       if (!covers(test, path)) continue;
-      if (assignment.cohort === 'outside') {
-        removeCookies.push(`toggle_${test.id}`);
-      } else {
-        const isVariant = assignment.cohort === 'variant';
-        requestCookies[`toggle_${test.id}`] = isVariant ? 'true' : 'false';
-        if (isVariant && test.flag && test.value) {
-          requestCookies[`toggle_${test.flag}`] = test.value;
-        }
+      // Only a staff preview keeps the test's own cookie, so any other value
+      // is stray and would vary the cache key for nothing
+      removeCookies.push(`toggle_${test.id}`);
+      if (assignment.cohort === 'variant' && test.flag && test.value) {
+        requestCookies[`toggle_${test.flag}`] = test.value;
       }
     }
 
