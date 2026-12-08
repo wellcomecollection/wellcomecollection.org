@@ -44,27 +44,28 @@ describe('checkFlagFree', () => {
 
   it('refuses when another running test has the same flag', () => {
     expect(() =>
-      checkFlagFree(test, [{ id: 'testTwo', flag: 'somePhases' }])
-    ).toThrow(/somePhases already has a running beta test, testTwo/);
+      checkFlagFree(test, [{ id: 'testTwo', flag: 'somePhases' }], 'prod')
+    ).toThrow(/somePhases already has a running beta test on prod, testTwo/);
   });
 
   it('allows running tests on other flags, or with no flag', () => {
     expect(() =>
-      checkFlagFree(test, [
-        { id: 'testTwo', flag: 'otherFlag' },
-        { id: 'testThree' },
-      ])
+      checkFlagFree(
+        test,
+        [{ id: 'testTwo', flag: 'otherFlag' }, { id: 'testThree' }],
+        'prod'
+      )
     ).not.toThrow();
   });
 
   it('allows a test with no flag', () => {
     expect(() =>
-      checkFlagFree({ id: 'testOne' }, [{ id: 'testTwo' }])
+      checkFlagFree({ id: 'testOne' }, [{ id: 'testTwo' }], 'prod')
     ).not.toThrow();
   });
 
   it("ignores the test's own entry, so a repeat start still runs", () => {
-    expect(() => checkFlagFree(test, [test])).not.toThrow();
+    expect(() => checkFlagFree(test, [test], 'prod')).not.toThrow();
   });
 });
 

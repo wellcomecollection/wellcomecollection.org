@@ -58,11 +58,14 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
 
   if (input.command === 'start') {
     const started = entries.find(e => e.id === input.id) as StoreEntry;
-    checkFlagFree(
-      started,
-      file.tests.filter(t => t.state === 'running')
-    );
-    if (updated !== file) checkGaLength(started, prodStoreValue(file));
+    if (updated !== file) {
+      checkFlagFree(
+        started,
+        file.tests.filter(t => t.state === 'running'),
+        'prod'
+      );
+      checkGaLength(started, prodStoreValue(file));
+    }
     // Not only on the first start: if a start was recorded but the store write
     // failed, the flag may have gone public since, so a repeat run checks again
     checkVariantAhead(started, toggles);
@@ -112,12 +115,13 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
   const { entries: current, etag } = await store.read();
   const isStart = input.command === 'start';
   const isInStageStore = current.some(e => e.id === test.id);
-  if (isStart) checkFlagFree(test, current);
   // A repeat start leaves the store as it is, so only a new start needs the check
   if (isStart && !isInStageStore) {
     checkVariantAhead(test, (await deps.getToggles()).toggles);
   }
   const entries = withStageCanary(applyStageCommand(current, test, input));
+  // After applyStageCommand, so a finished test says so instead
+  if (isStart && !isInStageStore) checkFlagFree(test, current, 'stage');
   checkStoreValue(entries);
 
   if (!sameValue(current, entries)) {

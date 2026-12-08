@@ -318,7 +318,9 @@ describe('runCommand checks the flag is free', () => {
     const writes = [...state.writes];
     await expect(
       runCommand(deps, 'prod', { command: 'start', id: 'testTwo' }, NOW)
-    ).rejects.toThrow(/somePhases already has a running beta test, testOne/);
+    ).rejects.toThrow(
+      /somePhases already has a running beta test on prod, testOne/
+    );
     expect(state.writes).toEqual(writes);
   });
 
@@ -327,11 +329,45 @@ describe('runCommand checks the flag is free', () => {
     await runCommand(deps, 'stage', { command: 'start', id: 'testOne' }, NOW);
     await expect(
       runCommand(deps, 'stage', { command: 'start', id: 'testTwo' }, NOW)
-    ).rejects.toThrow(/somePhases already has a running beta test, testOne/);
+    ).rejects.toThrow(
+      /somePhases already has a running beta test on stage, testOne/
+    );
     expect(state.stores.stage.map(e => e.id)).toEqual([
       'betaTestsCanary',
       'testOne',
     ]);
+  });
+
+  it('lets the next test start once the running one has finished', async () => {
+    const { deps } = fakeDeps(twoOnOneFlag());
+    // Stage first, as a test finished on prod can't start again anywhere
+    for (const env of ['stage', 'prod'] as const) {
+      await runCommand(deps, env, { command: 'start', id: 'testOne' }, NOW);
+      await runCommand(
+        deps,
+        env,
+        { command: 'finish', id: 'testOne', decision: 'drop' },
+        NOW
+      );
+      await expect(
+        runCommand(deps, env, { command: 'start', id: 'testTwo' }, NOW)
+      ).resolves.toBeUndefined();
+    }
+  });
+
+  it('says a finished test has finished, not that its flag is taken', async () => {
+    const { deps } = fakeDeps(twoOnOneFlag());
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    await runCommand(
+      deps,
+      'prod',
+      { command: 'finish', id: 'testOne', decision: 'drop' },
+      NOW
+    );
+    await runCommand(deps, 'stage', { command: 'start', id: 'testTwo' }, NOW);
+    await expect(
+      runCommand(deps, 'stage', { command: 'start', id: 'testOne' }, NOW)
+    ).rejects.toThrow(/testOne has finished/);
   });
 
   it('still lets a running test be started again', async () => {

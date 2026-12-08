@@ -46,13 +46,14 @@ export function checkVariantAhead(
  */
 export function checkFlagFree(
   test: { id: string; flag?: string },
-  running: readonly { id: string; flag?: string }[]
+  running: readonly { id: string; flag?: string }[],
+  env: string
 ): void {
   if (test.flag === undefined) return;
   const other = running.find(t => t.id !== test.id && t.flag === test.flag);
   if (other) {
     throw new Error(
-      `${test.flag} already has a running beta test, ${other.id}. Finish it first: only one beta test runs on a flag at a time.`
+      `${test.flag} already has a running beta test on ${env}, ${other.id}. Finish ${other.id} first, as only one beta test can run on a flag at a time.`
     );
   }
 }
