@@ -11,6 +11,7 @@ import { deleteCookieCustom, setCookieCustom } from './toggles.helpers';
 import ToggleStarButton from './toggles.StarButton';
 import {
   ToggleBadge,
+  ToggleHead,
   ToggleHeadingRow,
   ToggleInfo,
   ToggleList,
@@ -260,37 +261,39 @@ const ModeItem: FunctionComponent<ModeItemProps> = ({
   return (
     <ToggleListItem>
       <ToggleRow>
-        <ToggleInfo>
-          <ToggleHeadingRow>
-            <ToggleTitle>
-              <span id={`mode-${mode.id}`}>{mode.title}</span>
-            </ToggleTitle>
-            <CopyLinkIcon
-              toggleId={mode.id}
-              title={mode.title}
-              anchor={`mode-${mode.id}`}
-            />
-            <ToggleStarButton toggleId={mode.id} title={mode.title} />
-            <ToggleBadge>
-              <StatusBadge
-                active={currentValue !== ''}
-                activeLabel={`Active in this browser: ${activeLabel}`}
-                inactiveLabel="Off"
+        <ToggleHead>
+          <ToggleInfo>
+            <ToggleHeadingRow>
+              <ToggleTitle>
+                <span id={`mode-${mode.id}`}>{mode.title}</span>
+              </ToggleTitle>
+              <CopyLinkIcon
+                toggleId={mode.id}
+                title={mode.title}
+                anchor={`mode-${mode.id}`}
               />
-            </ToggleBadge>
-          </ToggleHeadingRow>
-          {mode.description.split('\n\n').map((paragraph, i) => (
-            <p
-              key={i}
-              style={{
-                margin: `${tokens.spacing.xs} 0`,
-                color: tokens.colors.text.secondary,
-                fontSize: tokens.typography.fontSize.small,
-              }}
-              dangerouslySetInnerHTML={{ __html: paragraph }}
+              <ToggleStarButton toggleId={mode.id} title={mode.title} />
+            </ToggleHeadingRow>
+            {mode.description.split('\n\n').map((paragraph, i) => (
+              <p
+                key={i}
+                style={{
+                  margin: `${tokens.spacing.xs} 0`,
+                  color: tokens.colors.text.secondary,
+                  fontSize: tokens.typography.fontSize.small,
+                }}
+                dangerouslySetInnerHTML={{ __html: paragraph }}
+              />
+            ))}
+          </ToggleInfo>
+          <ToggleBadge>
+            <StatusBadge
+              active={currentValue !== ''}
+              activeLabel={`Active in this browser: ${activeLabel}`}
+              inactiveLabel="Off"
             />
-          ))}
-        </ToggleInfo>
+          </ToggleBadge>
+        </ToggleHead>
 
         <OptionsCard
           open={isOpen}

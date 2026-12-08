@@ -42,6 +42,7 @@ export function useUpdateUser(): UseUpdateUserMutation {
       onComplete(updatedUser);
     } catch (err) {
       setState('error');
+
       // Ensure error is FetchError before accessing response property
       if (err instanceof FetchError) {
         switch (err.response?.status) {

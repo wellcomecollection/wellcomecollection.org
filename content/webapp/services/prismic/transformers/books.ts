@@ -31,6 +31,7 @@ export function transformBook(document: RawBooksDocument): Book {
   const { data } = document;
 
   const genericFields = transformGenericFields(document);
+
   // We do this over the general parser as we want the not 16:9 image.
   const cover =
     data.promo &&

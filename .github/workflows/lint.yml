@@ -1,0 +1,35 @@
+name: "Lint"
+# The pre-commit hook only lints the files being committed, so a change to the
+# rules or the linters themselves (a Dependabot bump, a new rule) never gets
+# checked against the files nobody touched. This lints everything when one of
+# those changes.
+on:
+  pull_request:
+    paths:
+      - '**/package.json'
+      - 'yarn.lock'
+      - 'eslint.config.js'
+      - 'eslint-local-rules/**'
+      - '.stylelintrc.js'
+      - '.prettierrc.js'
+      - '.github/workflows/lint.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: install Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - name: yarn install
+      run: yarn install
+    - name: yarn lint
+      run: yarn lint --max-warnings=0
+    - name: yarn lint:css
+      run: yarn lint:css --max-warnings=0

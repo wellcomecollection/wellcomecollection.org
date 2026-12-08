@@ -126,6 +126,7 @@ export const urlChecker =
     page.on('response', response => {
       const checkResponse = async () => {
         const request = response.request();
+
         // https://playwright.dev/docs/api/class-request#request-resource-type
         const resourceType = request.resourceType();
         if (resourceType === 'document') {

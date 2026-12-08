@@ -36,6 +36,7 @@ const IframeAuthMessage = styled.iframe`
 const IFRAME_ID = 'authMessage';
 function reloadAuthIframe(document: Document, id: string) {
   const authMessageIframe = document.getElementById(id) as HTMLIFrameElement;
+
   // assigning the iframe src to itself reloads the iframe and refires the window.message event
   // eslint-disable-next-line no-self-assign
   if (authMessageIframe) authMessageIframe.src = authMessageIframe.src;
@@ -97,6 +98,7 @@ const WorkItemPage: NextPage<Props> = ({
       requirement => requirement === 'Restricted files'
     );
   const shouldUseAuthMessageIframe = auth?.tokenService && origin;
+
   // showViewer is true by default, so the noScriptViewer is available without javascript
   // if javascript is available we set it to false and then determine whether the clickthrough modal is required
   // before setting it to true

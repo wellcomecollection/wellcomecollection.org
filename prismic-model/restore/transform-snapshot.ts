@@ -216,6 +216,7 @@ async function init() {
   // Two-pass placeholder strategy guards against the case where a new ID equals an old one.
   if (oldSlugs.length > 0) {
     const escapedSlugs = oldSlugs.map(escapeRegex);
+
     // Regex: (slug1|slug2|slug3|...) - matches any old URL path segment globally
     const slugPattern = new RegExp(escapedSlugs.join('|'), 'g');
     let slugReplacements = 0;
@@ -224,6 +225,7 @@ async function init() {
       return `${slugMap[match]}${PLACEHOLDER}`;
     });
     let slugPlaceholdersRemoved = 0;
+
     // Regex: matches the placeholder suffix to remove it
     content = content.replace(new RegExp(PLACEHOLDER, 'g'), () => {
       slugPlaceholdersRemoved++;
@@ -238,6 +240,7 @@ async function init() {
   // Two-pass placeholder strategy guards against the case where a new ID equals an old one.
   if (oldAssetIds.length > 0) {
     const escapedIds = oldAssetIds.map(escapeRegex);
+
     // Regex: (id1|id2|id3|...) - matches any old asset ID globally
     const assetIdPattern = new RegExp(escapedIds.join('|'), 'g');
     let assetIdReplacements = 0;
@@ -246,6 +249,7 @@ async function init() {
       return `${assetIdMap[match]}${PLACEHOLDER}`;
     });
     let assetIdPlaceholdersRemoved = 0;
+
     // Regex: matches the placeholder suffix to remove it
     content = content.replace(new RegExp(PLACEHOLDER, 'g'), () => {
       assetIdPlaceholdersRemoved++;
@@ -261,6 +265,7 @@ async function init() {
   // Two-pass placeholder strategy guards against the case where a new ID equals an old one.
   if (oldContentIds.length > 0) {
     const escapedIds = oldContentIds.map(escapeRegex);
+
     // Regex: (id1|id2|id3|...) - matches any old content document ID globally
     const contentIdPattern = new RegExp(escapedIds.join('|'), 'g');
     let contentIdReplacements = 0;
@@ -269,6 +274,7 @@ async function init() {
       return `${contentIdMap[match]}${PLACEHOLDER}`;
     });
     let contentIdPlaceholdersRemoved = 0;
+
     // Regex: matches the placeholder suffix to remove it
     content = content.replace(new RegExp(PLACEHOLDER, 'g'), () => {
       contentIdPlaceholdersRemoved++;
@@ -278,6 +284,7 @@ async function init() {
       `Content ID replacement complete: replaced ${contentIdReplacements} content document IDs (${contentIdPlaceholdersRemoved} placeholders removed)`
     );
   }
+
   // Prismic embeds the repo name in two URL patterns:
   //   https://images.prismic.io/<repo>/...
   //   https://<repo>.cdn.prismic.io/<repo>/...
@@ -313,6 +320,7 @@ async function init() {
       `Repository URL rewriting complete: rewrote ${imagesCount} images.prismic.io URLs and ${cdnCount} cdn.prismic.io URLs`
     );
   }
+
   // Step 8: Backfill publishDate on articles
   // Articles restored to a new repo receive a new first_publication_date, so we
   // preserve the original publication date by setting publishDate from

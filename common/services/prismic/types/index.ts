@@ -9,6 +9,7 @@ export type DataInterface = Record<
   string,
   prismic.AnyRegularField | prismic.GroupField | prismic.SliceZone
 >;
+
 /**
  * This allows us to get the DataInterface from prismic.PrismicDocuments when we
  * Need them for `ContentRelationshipField`s e.g.

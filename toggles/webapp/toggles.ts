@@ -89,7 +89,7 @@ const toggleConfig = {
     },
     {
       id: 'betaTestsExempt',
-      title: 'Leave beta tests',
+      title: 'Opt out of all betas',
       initialValue: false,
       description:
         "Keeps you out of every beta test, so you aren't assigned or counted in results. You can still preview a test's versions from its own switch.",
@@ -110,6 +110,26 @@ const toggleConfig = {
         'Replaces the "sign into your library account to request items" message, with "requesting is currently unavailable". Adds a note to say when requesting will be available again.',
       documentationLink:
         'https://app.gitbook.com/o/-LumfFcEMKx4gYXKAZTQ/s/mNeKBZYcfnVQtLDYvJ5T/turn-off-requesting',
+      initialValue: false,
+      type: 'permanent',
+    },
+    {
+      id: 'disableSignup',
+      title: 'Pauses library membership sign-up',
+      description:
+        'Sends anyone who tries to sign up for a library account to a page saying sign-up is paused. Pair it with the Auth0 sign-up pause in the identity repo.',
+      documentationLink:
+        'https://github.com/wellcomecollection/identity/blob/main/docs/runbook.md#pausing-sign-up-and-login',
+      initialValue: false,
+      type: 'permanent',
+    },
+    {
+      id: 'disableLogin',
+      title: 'Pauses library account sign-in',
+      description:
+        'Sends anyone trying to sign in to, or sign up for, a library account to a page saying sign-in is paused. People already signed in stay signed in. Pair it with the Auth0 login pause in the identity repo, and with disableRequesting.',
+      documentationLink:
+        'https://github.com/wellcomecollection/identity/blob/main/docs/runbook.md#pausing-sign-up-and-login',
       initialValue: false,
       type: 'permanent',
     },

@@ -53,6 +53,7 @@ export async function setDefaultValueFor(client: S3Client): Promise<void> {
     }
 
     const isExperimental = flag.type === 'experimental';
+
     // Throws, so nothing is written, if a running test's variant would fall behind
     checkPublicValue(betaTests, flag.id, defaultPhase, flag.phases).forEach(
       note => console.info(note)

@@ -6,9 +6,8 @@ import jwt from 'jsonwebtoken';
 import { isIP } from 'net';
 import type { NextApiRequest } from 'next';
 
-import { getCachedToggles } from '@weco/common/server-data';
-import { getTogglesFromContext } from '@weco/common/server-data/toggles';
 import { getConfig } from '@weco/identity/config';
+import { isFeatureFlagOn } from '@weco/identity/utils/feature-flags';
 
 const config = getConfig();
 
@@ -36,13 +35,14 @@ export const identityApiV2: IdentityApi | undefined = config.remoteApiV2
     }
   : undefined;
 
-export const isIdentityApiV2On = async (
-  req: NextApiRequest
-): Promise<boolean> => {
-  const togglesResp = await getCachedToggles();
-  const { featureFlags } = getTogglesFromContext(togglesResp, { req });
-  return Boolean(featureFlags.identityApiV2);
-};
+export const isIdentityApiV2On = (req: NextApiRequest): Promise<boolean> =>
+  isFeatureFlagOn(req, 'identityApiV2');
+
+export const isRequestingDisabled = (req: NextApiRequest): Promise<boolean> =>
+  isFeatureFlagOn(req, 'disableRequesting');
+
+export const isSignupDisabled = (req: NextApiRequest): Promise<boolean> =>
+  isFeatureFlagOn(req, 'disableSignup');
 
 export const folioUserIdFromAccessToken = (
   accessToken: string

@@ -48,8 +48,10 @@ export const getServerSideProps: ServerSidePropsOrAppError<
   }
 
   const client = createClient(context);
+
   // ExhibitionGuides are deprecated in Prismic, we fetch them for the old content
   const exhibitionGuidesQueryPromise = fetchExhibitionGuides(client, { page });
+
   // What was ExhibitionGuides is now split into ExhibitionTexts and ExhibitionHighlightTours
   // We look for both of these and later combine any that share the same related exhibition
   // for the purpose of rendering links to the exhibition guide index page.

@@ -19,6 +19,7 @@ describe('validateIPChange', () => {
 
   it('throws when changes exceed 10%', () => {
     const current = Array.from({ length: 10 }, (_, i) => `10.0.${i}.0/24`);
+
     // Remove 2 and add 2 different = 4 changed out of 10 = 40%
     const newIPs = [...current.slice(2), '192.168.0.0/24', '192.168.1.0/24'];
 
@@ -46,12 +47,14 @@ describe('validateIPChange', () => {
 
   it('allows prefixes being merged into a covering range', () => {
     const current = Array.from({ length: 16 }, (_, i) => `10.0.${i}.0/24`);
+
     // 16 entries become 1, same addresses
     assert.doesNotThrow(() => validateIPChange(current, ['10.0.0.0/20']));
   });
 
   it('throws when one new entry adds a large range', () => {
     const current = Array.from({ length: 100 }, (_, i) => `10.0.${i}.0/24`);
+
     // 1 entry in 100, but more addresses than the whole current list
     assert.throws(
       () => validateIPChange(current, [...current, '172.16.0.0/12']),
@@ -96,6 +99,7 @@ describe('validateIPChange', () => {
 
   it('allows exactly 10% change', () => {
     const current = Array.from({ length: 100 }, (_, i) => `10.0.${i}.0/24`);
+
     // Add 10 new IPs = 10 changed out of 100 = exactly 10%
     const newIPs = [
       ...current,
@@ -107,6 +111,7 @@ describe('validateIPChange', () => {
 
   it('throws just over 10% change', () => {
     const current = Array.from({ length: 100 }, (_, i) => `10.0.${i}.0/24`);
+
     // Add 11 new IPs = 11 changed out of 100 = 11%
     const newIPs = [
       ...current,

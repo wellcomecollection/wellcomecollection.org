@@ -337,6 +337,7 @@ export const getOrderedNotes = (
   const relatedMaterial = work.notes.filter(
     note => note.noteType.id === 'related-material'
   );
+
   // TEI manuscripts keep it with the other history notes, after ownership,
   // as Collections Information asked
   const acquisitionNote = isTeiManuscript(work)

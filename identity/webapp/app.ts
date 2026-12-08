@@ -10,6 +10,7 @@ import next from 'next';
 import { init as initServerData } from '@weco/common/server-data';
 import { apmErrorMiddleware } from '@weco/common/services/apm/errorMiddleware';
 import { redactUrl } from '@weco/identity/utils/logging';
+import { LOGIN_PATH, pauseLogin } from '@weco/identity/utils/login-pause';
 
 const startedAt = new Date().toISOString();
 
@@ -113,6 +114,8 @@ export async function createApp(): Promise<Koa> {
       };
     }
   );
+
+  router.get(LOGIN_PATH, pauseLogin);
 
   router.all('{/*path}', async ctx => {
     await nextHandler(ctx.req, ctx.res);
