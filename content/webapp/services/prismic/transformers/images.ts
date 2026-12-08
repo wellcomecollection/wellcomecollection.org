@@ -87,6 +87,7 @@ export function transformImagePromo(
     zone &&
     zone.find((slice: prismic.Slice) => slice.slice_type === 'editorialImage');
   const link = promoSlice && promoSlice.primary.link;
+
   // We introduced enforcing 16:9 half way through, so we have to do a check for it.
   const promoImage =
     promoSlice && cropType

@@ -134,6 +134,7 @@ const Icon: FunctionComponent<Props> = ({
           : typeof icon === 'function' &&
             (() => {
               const result = icon({});
+
               // Only render if result is not a Promise
               if (
                 result &&
@@ -143,6 +144,7 @@ const Icon: FunctionComponent<Props> = ({
                 // If it's a Promise, do not render anything
                 return null;
               }
+
               // Only render if result is not a Promise (i.e., is a valid ReactNode)
               return result as React.ReactNode;
             })()}

@@ -82,6 +82,7 @@ const InPageNavigation: FunctionComponent<Props> = ({
           if (element) {
             element.scrollIntoView();
           }
+
           // Restore previous browser scroll value after
           window.history.scrollRestoration = previousScrollRestoration;
         });
@@ -299,6 +300,7 @@ const InPageNavigation: FunctionComponent<Props> = ({
       layoutObserver.disconnect();
       cancelAnimationFrame(frame);
       navGridCell?.removeAttribute('data-in-page-nav-split');
+
       // React can reuse these elements on the next page, which may have no band
       root.querySelectorAll<HTMLElement>('h2, a').forEach(el => {
         el.style.removeProperty('--dark-from');

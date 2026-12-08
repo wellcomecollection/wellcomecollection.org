@@ -21,6 +21,7 @@ test('(1) | The user can search for instances of a topic and filter their result
   await selectAndWaitForFilter('Formats', 'W7TfJRAAAJ1D0eLK', page); // Articles
   await testIfFilterIsApplied('Article', page);
   await selectAndWaitForFilter('Contributors', 'WfLM2yoAAKKpVrxD', page);
+
   // Contributor (AW)
   await testIfFilterIsApplied('Alice White', page);
   await navigateToStoryResultAndConfirmTitleMatches(1, page);
@@ -31,6 +32,7 @@ test(`(2) | The user can see the correct contributor's name below the story titl
   context,
 }) => {
   await search(context, page, 'stories');
+
   // Article ID search
   await searchQuerySubmitAndWait('XLRmEBEAABp4vDEG', page);
 
@@ -70,6 +72,7 @@ test(`(4) | The user can sort their story search results by oldest and most rece
 
   await select.selectOption({ index: 1 });
   await expect(select).toHaveValue('publicationDate.asc');
+
   // As this is the oldest result, it should always be the first
   // story returned unless we change our relevancy formula
   await expect(page.getByTestId('story-search-result').first()).toContainText(

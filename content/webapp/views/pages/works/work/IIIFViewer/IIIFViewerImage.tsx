@@ -121,6 +121,7 @@ const IIIFViewerImage = (
           // so first off we try a smaller image
           if (tryLoadingSmallerImg) {
             setTryLoadingSmallerImg(false); // prevent looping if image fails to load again
+
             // we need to know the max size of the longest side first
             const imageMax = await getImageMax(currentTarget.src);
             if (imageMax) {
@@ -133,6 +134,7 @@ const IIIFViewerImage = (
               currentTarget.removeAttribute('sizes');
             }
           }
+
           // Even if we found a smaller size to retry, the failure may also be
           // because the authorisation cookie is missing/no longer valid, so
           // we always check that too

@@ -108,6 +108,7 @@ export const AppContextProvider: FunctionComponent<PropsWithChildren> = ({
   const [hasAcknowledgedCookieBanner, setHasAcknowledgedCookieBanner] =
     useState(() => {
       const cookies = getCookies();
+
       // Cookie banner is considered acknowledged if:
       // 1. The CookieControl cookie exists, OR
       // 2. We're in kiosk mode (consent is always granted)

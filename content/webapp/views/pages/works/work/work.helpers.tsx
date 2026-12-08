@@ -135,6 +135,7 @@ export function createDownloadTree(
     } as TreeDataRange,
     children: downloads,
   };
+
   // If skipObjectsNode is true don't wrap it in an objects range
   if (options?.skipObjectsNode) {
     return downloads;
@@ -179,6 +180,7 @@ export function getTreeCanvasIndexById(tree: UiTree): Record<string, number> {
       if (node.data.type === 'Canvas') {
         canvasIndexById[node.data.id] = index++;
       }
+
       // Recursively traverse children (if any)
       if (node.children) {
         traverse(node.children);

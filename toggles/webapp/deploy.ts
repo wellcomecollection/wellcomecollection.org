@@ -145,6 +145,7 @@ export const withDefaultPhaseUnmodified = (
 export async function deploy(client: S3Client): Promise<void> {
   // Widened, as an empty `as const` list has items of type never
   const localTests: readonly BetaTestDefinition[] = tests;
+
   // Check for duplicate IDs across feature flags, phased flags, tests, and modes
   const allIds = [
     ...localToggles.featureFlags.map(f => f.id),
@@ -202,6 +203,7 @@ export async function deploy(client: S3Client): Promise<void> {
   ) {
     await putTestsObject(client, { file: testsToDeploy, etag: published.etag });
   }
+
   // Every deploy, so a repeat run retries an invalidation that failed
   await invalidateTestsObject();
 

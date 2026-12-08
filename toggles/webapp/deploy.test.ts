@@ -22,6 +22,7 @@ const mockTestOne = {
   paths: ['/works'],
 };
 const mockTests: unknown[] = [mockTestOne];
+
 // A getter, as jest hoists this above mockTests
 jest.mock('./tests', () => ({
   __esModule: true,
@@ -356,6 +357,7 @@ describe('deploy', () => {
     expect(toggles.tests).toEqual([
       { id: 'testOne', title: 'Test one', paths: ['/works'], state: 'ready' },
     ]);
+
     // So a test command that wrote toggles.json since makes this fail
     expect(etag).toBe('"t"');
   });

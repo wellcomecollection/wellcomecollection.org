@@ -35,6 +35,7 @@ export type OptionalToUndefined<T> = {
 type RequiredProp<T> = {
   [P in keyof T]: undefined extends T[P] ? never : P;
 }[keyof T];
+
 // By undefinable we mean { prop: string | undefined }
 // as opposed to optional { prop?: string }
 type UndefinableProps<T> = {
