@@ -1,4 +1,4 @@
-import { Fragment, FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import styled from 'styled-components';
 
 import { useKiosk } from '@weco/common/contexts/KioskContext';
@@ -71,37 +71,45 @@ const Breadcrumb: FunctionComponent<BreadcrumbItems> = ({
       <BreadcrumbList>
         {visibleItems.map(({ text, url, prefix }, i) => {
           const LinkOrSpanTag = url ? 'a' : 'span';
-          const PrefixWrapper = prefix ? 'b' : Fragment;
+          const itemClassName = typography('body', 'sm', 'regular');
+
+          const itemContent = (
+            <>
+              {i > 0 && (
+                <Space
+                  as="span"
+                  $h={{
+                    size: 'xs',
+                    properties: ['margin-left', 'margin-right'],
+                  }}
+                  aria-hidden="true"
+                >
+                  |
+                </Space>
+              )}
+              {prefix}{' '}
+              <LinkOrSpanTag
+                className={classNames({
+                  [typography('body', 'sm', 'strong')]: Boolean(prefix),
+                })}
+                href={url}
+                data-gtm-trigger={url ? 'breadcrumb_link' : undefined}
+              >
+                {text}
+              </LinkOrSpanTag>
+            </>
+          );
 
           return (
             <BreadcrumbListItem
               key={prefix ? `${prefix}-${text}` : text}
-              className={typography('body', 'sm', 'regular')}
+              className={itemClassName}
             >
-              <PrefixWrapper>
-                {i > 0 && (
-                  <Space
-                    as="span"
-                    $h={{
-                      size: 'xs',
-                      properties: ['margin-left', 'margin-right'],
-                    }}
-                    aria-hidden="true"
-                  >
-                    |
-                  </Space>
-                )}
-                {prefix}{' '}
-                <LinkOrSpanTag
-                  className={classNames({
-                    [typography('body', 'sm', 'strong')]: Boolean(prefix),
-                  })}
-                  href={url}
-                  data-gtm-trigger={url ? 'breadcrumb_link' : undefined}
-                >
-                  {text}
-                </LinkOrSpanTag>
-              </PrefixWrapper>
+              {prefix ? (
+                <b className={itemClassName}>{itemContent}</b>
+              ) : (
+                itemContent
+              )}
             </BreadcrumbListItem>
           );
         })}
