@@ -40,4 +40,5 @@ tsconfig.tsbuildinfo
 # AI personal preferences
 .claude/*.local.*
 
-
+# Written by `next dev` in the dashboard
+dash/webapp/AGENTS.md

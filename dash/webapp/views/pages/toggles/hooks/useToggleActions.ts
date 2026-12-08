@@ -1,8 +1,8 @@
+import { getCookies } from 'cookies-next';
 import { useRouter } from 'next/router';
 import { Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 
 import {
-  ListedBetaTest,
   ModeDefinition,
   PublishedPhasedFlag,
   TOGGLE_OFF_VALUE,
@@ -19,7 +19,6 @@ import { ToggleMessage } from './useFloatingMessage';
 type ToggleActionsProps = {
   featureFlags: FeatureFlag[];
   phasedFlags: PublishedPhasedFlag[];
-  abTests: ListedBetaTest[];
   modes: ModeDefinition[];
   setToggleStates: Dispatch<SetStateAction<ToggleStates>>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
@@ -35,7 +34,6 @@ type ToggleActionsProps = {
 export const useToggleActions = ({
   featureFlags,
   phasedFlags,
-  abTests,
   modes,
   setToggleStates,
   setPhasedFlagStates,
@@ -142,29 +140,6 @@ export const useToggleActions = ({
     [setPhasedFlagStates, setMessage]
   );
 
-  const handleAbTest = useCallback(
-    (test: ListedBetaTest, action: 'enable' | 'disable') => {
-      if (action === 'enable') {
-        setCookieCustom(test.id, 'true');
-        setToggleStates(prev => ({ ...prev, [test.id]: true }));
-        setMessage({
-          text: `You're now in A/B test "${test.title}".`,
-          isError: false,
-          isEnabled: true,
-        });
-      } else {
-        deleteCookieCustom(test.id);
-        setToggleStates(prev => ({ ...prev, [test.id]: undefined }));
-        setMessage({
-          text: `A/B test "${test.title}" has been reset to random allocation.`,
-          isError: false,
-          isEnabled: false,
-        });
-      }
-    },
-    [setToggleStates, setMessage]
-  );
-
   const handleMode = useCallback(
     (mode: ModeDefinition, optionId: string | undefined) => {
       if (optionId === undefined) {
@@ -233,21 +208,6 @@ export const useToggleActions = ({
     []
   );
 
-  const resetAbTests = useCallback(() => {
-    setToggleStates(prev => {
-      const next = { ...prev };
-      for (const { id } of abTests) {
-        deleteCookieCustom(id);
-        delete next[id];
-      }
-      return next;
-    });
-    setMessage({
-      text: 'All A/B tests have been reset to random allocation.',
-      isError: false,
-    });
-  }, [abTests]);
-
   const resetPhasedFlags = useCallback(() => {
     phasedFlags.forEach(flag => deleteCookieCustom(flag.id));
     setPhasedFlagStates({});
@@ -268,14 +228,28 @@ export const useToggleActions = ({
 
   const resetEverything = useCallback(() => {
     reset();
-    resetAbTests();
     resetPhasedFlags();
     resetModes();
     setMessage({
       text: 'Everything has been reset to its default.',
       isError: false,
     });
-  }, [reset, resetAbTests, resetPhasedFlags, resetModes]);
+  }, [reset, resetPhasedFlags, resetModes]);
+
+  // Also clears the cookies of toggles that no longer exist, which nothing on
+  // the page lists, and a beta test's own cookie. Cookies belong to a domain,
+  // so this clears the ones for the domain the dashboard is on: the shared
+  // .wellcomecollection.org ones, or localhost's own when running locally.
+  const removeAllToggles = useCallback(() => {
+    resetEverything();
+    Object.keys(getCookies())
+      .filter(name => name.startsWith('toggle_'))
+      .forEach(name => deleteCookieCustom(name.slice('toggle_'.length)));
+    setMessage({
+      text: 'Every toggle cookie has been removed from this browser.',
+      isError: false,
+    });
+  }, [resetEverything]);
 
   useEffect(() => {
     if (
@@ -292,7 +266,6 @@ export const useToggleActions = ({
     const setOrResetToggle = (id: string, action: 'enable' | 'disable') => {
       const flag = featureFlags.find(f => f.id === id);
       const phasedFlag = phasedFlags.find(f => f.id === id);
-      const test = abTests.find(t => t.id === id);
       if (flag) {
         handleFeatureFlag(flag, action);
       } else if (phasedFlag) {
@@ -301,8 +274,6 @@ export const useToggleActions = ({
           action,
           action === 'enable' ? (phaseValue as string | undefined) : undefined
         );
-      } else if (test) {
-        handleAbTest(test, action);
       } else {
         missing('Toggle', id);
       }
@@ -338,21 +309,19 @@ export const useToggleActions = ({
     phaseValue,
     handleFeatureFlag,
     handlePhasedFlag,
-    handleAbTest,
     handleMode,
     setMessage,
     resetEverything,
     featureFlags,
     phasedFlags,
-    abTests,
     modes,
   ]);
 
   return {
     resetFlagGroup,
-    resetAbTests,
     resetPhasedFlags,
     resetModes,
     resetEverything,
+    removeAllToggles,
   };
 };

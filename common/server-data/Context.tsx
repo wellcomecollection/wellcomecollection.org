@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import { FeatureFlags, Modes, PhasedFlags, Tests } from '@weco/toggles';
+import { FeatureFlags, Modes, PhasedFlags } from '@weco/toggles';
 
 import { SimplifiedPrismicData } from './prismic';
 import { defaultServerData, ServerData } from './types';
@@ -28,11 +28,6 @@ export const useFeatureFlags = (): FeatureFlags => {
 export const usePhasedFlags = (): PhasedFlags => {
   const data = useContext(ServerDataContext);
   return data.toggles.phasedFlags;
-};
-
-export const useABTest = (): Tests => {
-  const data = useContext(ServerDataContext);
-  return data.toggles.tests;
 };
 
 export const useModes = (): Modes => {

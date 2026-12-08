@@ -28,6 +28,7 @@ const fromQuery: (params: ParsedUrlQuery) => EventsProps = params => {
 const toQuery: (props: EventsProps) => ParsedUrlQuery = props => {
   return encodeQuery<EventsProps>(props, codecMap);
 };
+
 // We want to exclude exhibitions when we fetch events,
 // but we don't want to show the negated value in the UI.
 // So we include the !exhibitions format value for the API query

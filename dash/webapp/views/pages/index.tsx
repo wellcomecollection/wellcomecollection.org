@@ -75,7 +75,7 @@ const Dashboard: FunctionComponent = () => {
             <Card href="/toggles" role="listitem">
               <CardTitle>Toggles</CardTitle>
               <CardDescription>
-                Manage and test feature flags, A/B tests, and modes.
+                Manage and test feature flags, phased flags and modes.
               </CardDescription>
               <CardStatus $type="neutral">View all toggles →</CardStatus>
             </Card>

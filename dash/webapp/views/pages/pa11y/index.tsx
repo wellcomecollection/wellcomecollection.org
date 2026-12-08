@@ -123,6 +123,7 @@ const Pa11yPage: FunctionComponent = () => {
 
   const successes = results.filter(({ score }) => score === 0);
   const pagesWithIssues = results.filter(({ score }) => score > 0);
+
   // Warnings are for checking by hand, so they don't make a page fail
   const pagesWithErrors = results.filter(({ errors }) => errors.length > 0);
   const pagesWithOnlyWarnings = results.filter(

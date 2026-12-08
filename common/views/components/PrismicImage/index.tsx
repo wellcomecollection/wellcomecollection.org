@@ -37,6 +37,7 @@ export function convertBreakpointSizesToSizes(
     ([breakpoint, ratio]: [Breakpoint, number]) => {
       const breakpointSizeRem = breakpointSizes[breakpoint];
       const breakpointSizePx = remToPx(breakpointSizeRem);
+
       // At lg we divide the max screen width by the ratio and return
       // exact px as 100vw will always be bigger than the largest the screen can go.
       const size =

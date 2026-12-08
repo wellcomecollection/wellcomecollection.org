@@ -164,6 +164,7 @@ function selectedValueToFilterOption(
         selected: true,
       };
 }
+
 /**
  * Sorting definition for FilterOptions.
  *
@@ -203,6 +204,7 @@ function mergeOptionCounts(options: FilterOption[]): Map<string, FilterOption> {
     return acc;
   }, new Map<string, FilterOption>());
 }
+
 /** Creates the label for a filter in the GUI.
  *
  * Note: we intentionally omit the count when we have a filter whose

@@ -193,6 +193,7 @@ export function applyStageCommand(
       }
     : null;
   const next = nextPercentages(test, current, input);
+
   // Unchanged, so a repeat run doesn't reorder the store and rewrite it
   if (next === current) return entries;
   const others = entries.filter(e => e.id !== test.id);
