@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   ModeDefinition,
+  parseBetaAssignments,
   personalFeatureFlagValue,
   personalPhaseValue,
   PublishedBetaTest,
@@ -33,6 +34,9 @@ export const useTogglesData = (
     Record<string, string>
   >({});
   const [betaTests, setBetaTests] = useState<PublishedBetaTest[]>([]);
+  const [betaAssignments, setBetaAssignments] = useState<
+    ReturnType<typeof parseBetaAssignments>
+  >({});
   // There's one message box, so a second failure has to add to the first
   // failure's text rather than replace it
   const failedLoads = useRef<string[]>([]);
@@ -65,6 +69,7 @@ export const useTogglesData = (
 
         const cookies = getCookies();
         const initialStates: ToggleStates = {};
+        setBetaAssignments(parseBetaAssignments(cookies.beta_tests));
 
         // Feature flags: cookie value or default
         for (const toggle of flags) {
@@ -159,6 +164,7 @@ export const useTogglesData = (
     featureFlags,
     phasedFlags,
     betaTests,
+    betaAssignments,
     modes,
     toggleStates,
     setToggleStates,

@@ -37,6 +37,8 @@ export const tokens = {
       // A muted amber, so warnings don't read as red or as bright yellow
       main: '#a8740a',
       light: '#fdf6e3',
+      // A notch darker than light, for a tag sitting on a light row
+      tint: '#f6e4b3',
       text: '#704c00',
     },
     // The selected star on a starred toggle, dark enough to read as a graphic on white
