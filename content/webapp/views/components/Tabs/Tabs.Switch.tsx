@@ -95,6 +95,7 @@ const TabsSwitch: FunctionComponent<Props> = ({
     if (!hasSyncedFromUrlRef.current) {
       hasSyncedFromUrlRef.current = true;
       const hash = window.location.hash.slice(1);
+
       // No anchor means the first tab, not "whatever the parent defaulted to".
       const matchingItem = hash ? findItemForAnchor(items, hash) : items[0];
       if (matchingItem && matchingItem.id !== selectedTab) {
@@ -133,6 +134,7 @@ const TabsSwitch: FunctionComponent<Props> = ({
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash.slice(1);
+
       // No anchor (e.g. navigating back past the first tab switch) means the
       // first tab, not leaving whatever was previously selected in place.
       const matchingItem = hash ? findItemForAnchor(items, hash) : items[0];

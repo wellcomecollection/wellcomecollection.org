@@ -73,6 +73,7 @@ test.describe('(2) | a Concept representing an Agent with no Images', () => {
 
     // The "works by" panel should be visible initially
     await expect(thackrahPage.worksByTabPanel).toBeVisible();
+
     // Live data is used in this test, so the actual number is not guaranteed
     // to remain stable. Hence asserting that it is not zero.
     await expect(
@@ -81,8 +82,10 @@ test.describe('(2) | a Concept representing an Agent with no Images', () => {
 
     // The "works about" panel is not expected to be seen ...
     await expect(thackrahPage.worksFeaturingTabPanel).not.toBeVisible();
+
     // Until the "works about" tab is clicked
     await thackrahPage.worksFeaturingTab.click();
+
     // The works about panel is expected to contain a list of works about the concept (spookily enough)
     // This list is expected to be populated.
     await expect(
@@ -132,6 +135,7 @@ test.describe('(3) | a Concept representing an Agent with Works and Images both 
         'source.contributors.agent.label': '"British Army"',
       })
     );
+
     // ...and images about
     await expect(armyPage.allImagesAboutLink).toHaveAttribute(
       'href',
@@ -147,6 +151,7 @@ test.describe('(4) | a Concept representing a Genre with works and images both a
     paintingsPage,
   }) => {
     const title = encodeURIComponent('"Paintings"');
+
     // It has two tabs (works)
     await expect(paintingsPage.worksAboutTab).toBeVisible();
     await expect(paintingsPage.worksInTab).toBeVisible();

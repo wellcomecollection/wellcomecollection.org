@@ -187,6 +187,7 @@ export function getDownloadOptionsFromManifestRendering(
   return rendering
     .filter((item): item is RenderingWithId => {
       const { id, format } = item;
+
       // Removing application/zip (for now?) as we haven't had these before
       // and the example I've seen is 404ing:
       // (Work) https://wellcomecollection.org/works/mg56yqa4 ->
@@ -295,6 +296,7 @@ export function getIIIFMetadata(
     data => getPreferredDisplayLabel(data.label) === label
   );
 }
+
 /**
  * The access conditions on a work, read from our access-control-hints
  * service. Falls back to ['Open'] when the manifest doesn't say.
@@ -560,6 +562,7 @@ export function transformCanvas(canvas: Canvas): TransformedCanvas {
   const label = getCanvasLabel(canvas);
   const textServiceId = getCanvasTextServiceId(canvas);
   const thumbnailImage = getThumbnailImage(canvas);
+
   // TODO: size images from their painting rather than the canvas
   // https://github.com/wellcomecollection/wellcomecollection.org/issues/13996
   const { id, type, width, height } = canvas;
@@ -569,10 +572,12 @@ export function transformCanvas(canvas: Canvas): TransformedCanvas {
   // This is what we use for displayData.
   const paintings = getAnnotationsOfMotivation(canvas.items || [], 'painting');
   const painting = paintings.map(getDisplayData).flat();
+
   // A rendering item with a behavior value that includes 'original'
   // will be present when something is considered Born Digital, this is what we'll need
   // in order to offer a download of the original file.
   const original = getOriginal(canvas.rendering || []);
+
   // Resources associated with a Canvas by an Annotation that has the motivation value supplementing
   // may be presented to the user as part of the representation of the Canvas, or
   // may be presented in a different part of the user interface.

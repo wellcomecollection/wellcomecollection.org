@@ -83,6 +83,7 @@ const coreColorSource = coreColorKeys.reduce<Record<string, unknown>>(
   },
   {}
 );
+
 // …so the flattened result only contains the keys the `DesignSystemColor` type
 // expects (we deliberately filter out the 'legacy' stuff)
 const designSystemColors = flattenColors(coreColorSource) as Record<

@@ -121,6 +121,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
   const transformedManifest = iiifManifest && transformManifest(iiifManifest);
 
   const { isCollectionManifest, manifests } = { ...transformedManifest };
+
   // If the manifest is actually a Collection, .i.e. a manifest of manifests,
   // then we get the first child manifest and use the data from that
   // see: https://iiif.wellcomecollection.org/presentation/v2/b21293302
