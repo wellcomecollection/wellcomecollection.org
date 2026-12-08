@@ -1,4 +1,5 @@
-import { FunctionComponent } from 'react';
+import { Fragment, FunctionComponent } from 'react';
+import styled from 'styled-components';
 
 import { useKiosk } from '@weco/common/contexts/KioskContext';
 import { BreadcrumbItems, Breadcrumbs } from '@weco/common/model/breadcrumbs';
@@ -6,7 +7,16 @@ import { classNames, typography } from '@weco/common/utils/classnames';
 import { serialiseForInlineScript } from '@weco/common/utils/json';
 import { breadcrumbsLd } from '@weco/common/utils/json-ld';
 import { links } from '@weco/common/views/components/Header';
+import { plainListStyles } from '@weco/common/views/components/styled/PlainList';
 import Space from '@weco/common/views/components/styled/Space';
+
+const BreadcrumbList = styled.ol`
+  ${plainListStyles};
+`;
+
+const BreadcrumbListItem = styled.li`
+  display: inline;
+`;
 
 export function getBreadcrumbItems(
   siteSection?: string,
@@ -52,52 +62,57 @@ const Breadcrumb: FunctionComponent<BreadcrumbItems> = ({
 
   return (
     // Hidden in print, as the breadcrumbs aren't useful enough there
-    <div
+    <nav
+      aria-label="Breadcrumb"
       data-component="breadcrumb"
       className="is-hidden-print"
       data-testid="breadcrumbs"
     >
-      {visibleItems.map(({ text, url, prefix }, i) => {
-        const LinkOrSpanTag = url ? 'a' : 'span';
+      <BreadcrumbList>
+        {visibleItems.map(({ text, url, prefix }, i) => {
+          const LinkOrSpanTag = url ? 'a' : 'span';
+          const PrefixWrapper = prefix ? 'b' : Fragment;
 
-        return (
-          <Space
-            key={prefix ? `${prefix}-${text}` : text}
-            as={prefix ? 'b' : 'span'}
-            className={typography('body', 'sm', 'regular')}
-          >
-            {i > 0 && (
-              <Space
-                as="span"
-                $h={{
-                  size: 'xs',
-                  properties: ['margin-left', 'margin-right'],
-                }}
-                aria-hidden="true"
-              >
-                |
-              </Space>
-            )}
-            {prefix}{' '}
-            <LinkOrSpanTag
-              className={classNames({
-                [typography('body', 'sm', 'strong')]: Boolean(prefix),
-              })}
-              href={url}
-              data-gtm-trigger={url ? 'breadcrumb_link' : undefined}
+          return (
+            <BreadcrumbListItem
+              key={prefix ? `${prefix}-${text}` : text}
+              className={typography('body', 'sm', 'regular')}
             >
-              {text}
-            </LinkOrSpanTag>
-          </Space>
-        );
-      })}
+              <PrefixWrapper>
+                {i > 0 && (
+                  <Space
+                    as="span"
+                    $h={{
+                      size: 'xs',
+                      properties: ['margin-left', 'margin-right'],
+                    }}
+                    aria-hidden="true"
+                  >
+                    |
+                  </Space>
+                )}
+                {prefix}{' '}
+                <LinkOrSpanTag
+                  className={classNames({
+                    [typography('body', 'sm', 'strong')]: Boolean(prefix),
+                  })}
+                  href={url}
+                  data-gtm-trigger={url ? 'breadcrumb_link' : undefined}
+                >
+                  {text}
+                </LinkOrSpanTag>
+              </PrefixWrapper>
+            </BreadcrumbListItem>
+          );
+        })}
+      </BreadcrumbList>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: serialiseForInlineScript(breadcrumbsLd({ items })),
         }}
       />
-    </div>
+    </nav>
   );
 };
 export default Breadcrumb;
