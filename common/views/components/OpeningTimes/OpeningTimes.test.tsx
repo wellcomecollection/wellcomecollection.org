@@ -6,6 +6,15 @@ import { renderWithTheme } from '@weco/common/test/fixtures/test-helpers';
 
 import OpeningTimes from '.';
 
+// SWC compiles exports to read-only getters, which jest.spyOn can't replace,
+// so this mocks the module with a plain, writable copy. The spread drops the
+// non-enumerable `__esModule` flag; without it, the test's `import * as` wraps
+// the copy in a new object, and spies on that never reach the component.
+jest.mock('@weco/common/services/prismic/opening-times', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/services/prismic/opening-times'),
+}));
+
 describe('OpeningTimes', () => {
   const spyOnGetTodaysVenueHours = jest.spyOn(
     serviceOpeningTimes,

@@ -36,6 +36,11 @@ const closedExceptionalMonday: ExceptionalOpeningHoursDay = {
   isClosed: true,
 };
 
+const boldText = (container: HTMLElement) =>
+  [...container.querySelectorAll('*')]
+    .filter(el => getComputedStyle(el).fontWeight === 'bold')
+    .map(el => el.textContent);
+
 describe('UnusualOpeningHours', () => {
   describe('Case 1: the venue is closed, and would have been on a regular day', () => {
     it('renders a regular “Closed” time if the venue was already closed this day', () => {
@@ -46,6 +51,7 @@ describe('UnusualOpeningHours', () => {
         />
       );
 
+      expect(boldText(component.container)).toEqual([]);
       expect(component.container.textContent).toEqual(
         'Monday 26 December Closed'
       );
@@ -61,9 +67,7 @@ describe('UnusualOpeningHours', () => {
         />
       );
 
-      expect(
-        component.container.outerHTML.includes('DifferentToRegularTime')
-      ).toBe(true);
+      expect(boldText(component.container)).toEqual(['Closed']);
       expect(component.container.textContent).toBe('Monday 26 December Closed');
     });
   });
@@ -76,9 +80,7 @@ describe('UnusualOpeningHours', () => {
           exceptional={openExceptionalMonday}
         />
       );
-      expect(
-        component.container.outerHTML.includes('DifferentToRegularTime')
-      ).toBe(true);
+      expect(boldText(component.container)).toEqual(['10:00 – 18:00']);
       expect(component.container.textContent).toBe(
         'Monday 26 December 10:00 – 18:00'
       );
@@ -94,9 +96,7 @@ describe('UnusualOpeningHours', () => {
         />
       );
 
-      expect(
-        component.container.outerHTML.includes('DifferentToRegularTime')
-      ).toBe(false);
+      expect(boldText(component.container)).toEqual([]);
       expect(component.container.textContent).toBe(
         'Monday 26 December 10:00 – 18:00'
       );
@@ -109,9 +109,7 @@ describe('UnusualOpeningHours', () => {
           exceptional={{ ...openExceptionalMonday, opens: '02:00' }}
         />
       );
-      expect(
-        component.container.outerHTML.includes('DifferentToRegularTime')
-      ).toBe(true);
+      expect(boldText(component.container)).toEqual(['02:00']);
       expect(component.container.textContent).toBe(
         'Monday 26 December 02:00 – 18:00'
       );
@@ -124,9 +122,7 @@ describe('UnusualOpeningHours', () => {
           exceptional={{ ...openExceptionalMonday, closes: '23:00' }}
         />
       );
-      expect(
-        component.container.outerHTML.includes('DifferentToRegularTime')
-      ).toBe(true);
+      expect(boldText(component.container)).toEqual(['23:00']);
       expect(component.container.textContent).toBe(
         'Monday 26 December 10:00 – 23:00'
       );
@@ -143,13 +139,7 @@ describe('UnusualOpeningHours', () => {
           }}
         />
       );
-      expect(
-        component.container.outerHTML.includes('DifferentToRegularTime')
-      ).toBe(true);
-      expect(
-        (component.container.outerHTML.match(/DifferentToRegularTime/g) || [])
-          .length
-      ).toBe(2);
+      expect(boldText(component.container)).toEqual(['02:00', '23:00']);
       expect(component.container.textContent).toBe(
         'Monday 26 December 02:00 – 23:00'
       );
