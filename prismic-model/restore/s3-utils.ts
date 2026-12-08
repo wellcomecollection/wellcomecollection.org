@@ -10,6 +10,7 @@ import { pipeline } from 'stream/promises';
 
 const SNAPSHOT_PREFIX = 'snapshots/prismic-snapshot-';
 const SNAPSHOT_OUTPUT_DIR = path.resolve('./restore/snapshot/');
+
 // Fixed output filename produced by transform-snapshot.ts — exported so that script
 // can import from one place rather than maintaining a duplicate constant.
 export const REWRITTEN_SNAPSHOT_FILENAME = 'prismic-snapshot-rewritten.json';

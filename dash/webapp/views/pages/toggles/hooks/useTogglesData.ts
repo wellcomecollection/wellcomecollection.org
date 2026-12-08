@@ -33,6 +33,7 @@ export const useTogglesData = (
     Record<string, string>
   >({});
   const [betaTests, setBetaTests] = useState<PublishedBetaTest[]>([]);
+
   // There's one message box, so a second failure has to add to the first
   // failure's text rather than replace it
   const failedLoads = useRef<string[]>([]);
