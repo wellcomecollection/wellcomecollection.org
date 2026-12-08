@@ -109,6 +109,7 @@ function shouldShowMessage(event: Event): boolean {
     !(event.schedule && event.schedule.length > 1)
   );
 }
+
 // We should show the 'Arrive early to register' message if:
 // - event.hasEarlyRegistration is true AND
 // - the event isn't past AND

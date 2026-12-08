@@ -52,6 +52,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
   rowIndexById,
 }) => {
   const { isEnhanced } = useAppContext();
+
   // Safe assertion: this renderer is only used in the archive collection
   // contents tree, where data is always TreeDataWork
   const data = item.data as TreeDataWork;
@@ -63,6 +64,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
   const indentPx =
     level > 1 ? (level - 1) * compactControlDimensions.controlWidth : 0;
   const rowIndex = rowIndexById?.[data.id];
+
   // The collection root (level 1) represents the archive as a whole,
   // so it gets the archive icon instead of the folder/file icons
   // Below that, the icon is driven by data.type

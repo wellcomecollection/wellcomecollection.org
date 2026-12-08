@@ -207,6 +207,7 @@ const useMasonryLayout = (
       const columnHeights = Array(columns).fill(0);
       items.forEach((item, i) => {
         const column = locked[i];
+
         // All of grid-row, as the stylesheet's `span` sits on the row start
         item.style.setProperty('grid-column', `${column + 1}`);
         item.style.setProperty(
@@ -263,6 +264,7 @@ const CatalogueImageGalleryMasonry: FunctionComponent<Props> = ({
           const isSelected = image.id === selectedImageId;
           const aspectRatio = displayAspectRatio(image);
           const iiifUrl = image.locations[0].url;
+
           // Choosing the image that's open in the sidebar closes it
           const tooltip = isSelected
             ? 'Close image details'

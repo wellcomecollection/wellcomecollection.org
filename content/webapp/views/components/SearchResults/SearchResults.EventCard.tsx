@@ -54,6 +54,7 @@ const EventCard: FunctionComponent<Props> = ({ event, xOfY }) => {
         end={lastTime.range.endDateTime}
       />
     ) : undefined;
+
   // …and they display online availability information.
   const ExtraInfo =
     event.isPast && event.availableOnline ? (

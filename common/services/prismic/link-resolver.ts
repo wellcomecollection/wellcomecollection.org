@@ -41,6 +41,7 @@ function linkResolver(doc: Props | DataProps): string {
   if (!doc) return '/';
 
   const { uid, type: docType } = doc;
+
   // The type of a document can be slightly different depending on whether we retrieve it
   // from Prismic or the Content API, e.g. articles vs article,
   // but we want to construct the same urls for them

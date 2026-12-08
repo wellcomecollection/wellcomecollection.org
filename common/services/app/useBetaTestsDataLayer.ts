@@ -33,6 +33,7 @@ const useBetaTestsDataLayer = (betaTestPaths?: BetaTestPaths): void => {
       const valueFor = win[BETA_TESTS_VALUE_FUNCTION];
       if (!valueFor || !win.dataLayer) return;
       const { pathname } = new URL(url, window.location.origin);
+
       // undefined clears the value on a page no test covers
       const value = valueFor(pathname, latestPaths.current) || undefined;
       if (value !== published) {

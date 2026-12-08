@@ -749,6 +749,7 @@ test.describe('GTM trigger check', () => {
     await page.getByRole('link', { name: 'Download' }).first().click();
 
     const DOWNLOAD_TABLE_LINK_TRIGGER = '31009043_218'; // ID that is discoverable through GTM preview
+
     // GTM's click listener processes the click and pushes to dataLayer
     // asynchronously, so this has to poll rather than read it once
     // immediately after the click - otherwise it's a race, and fails
