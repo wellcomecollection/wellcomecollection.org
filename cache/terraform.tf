@@ -116,7 +116,3 @@ output "latest_edge_lambda_origin_request_version" {
   value = aws_lambda_function.edge_lambda_request.version
 }
 
-output "latest_edge_lambda_origin_response_version" {
-  value = aws_lambda_function.edge_lambda_response.version
-}
-
