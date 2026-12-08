@@ -1,5 +1,5 @@
 import { NOW, running } from './fixtures';
-import { checkPublicValue, checkVariantAhead } from './flags';
+import { checkFlagFree, checkPublicValue, checkVariantAhead } from './flags';
 import { applyCommand } from './state';
 
 describe('checkVariantAhead', () => {
@@ -36,6 +36,35 @@ describe('checkVariantAhead', () => {
         publicFlags(null)
       )
     ).toThrow(/same as its control/);
+  });
+});
+
+describe('checkFlagFree', () => {
+  const test = { id: 'testOne', flag: 'somePhases' };
+
+  it('refuses when another running test has the same flag', () => {
+    expect(() =>
+      checkFlagFree(test, [{ id: 'testTwo', flag: 'somePhases' }])
+    ).toThrow(/somePhases already has a running beta test, testTwo/);
+  });
+
+  it('allows running tests on other flags, or with no flag', () => {
+    expect(() =>
+      checkFlagFree(test, [
+        { id: 'testTwo', flag: 'otherFlag' },
+        { id: 'testThree' },
+      ])
+    ).not.toThrow();
+  });
+
+  it('allows a test with no flag', () => {
+    expect(() =>
+      checkFlagFree({ id: 'testOne' }, [{ id: 'testTwo' }])
+    ).not.toThrow();
+  });
+
+  it("ignores the test's own entry, so a repeat start still runs", () => {
+    expect(() => checkFlagFree(test, [test])).not.toThrow();
   });
 });
 

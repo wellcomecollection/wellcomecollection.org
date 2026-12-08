@@ -41,6 +41,23 @@ export function checkVariantAhead(
 }
 
 /**
+ * Throws if another running test varies the same flag, as visitors in both
+ * would be given two values for it.
+ */
+export function checkFlagFree(
+  test: { id: string; flag?: string },
+  running: readonly { id: string; flag?: string }[]
+): void {
+  if (test.flag === undefined) return;
+  const other = running.find(t => t.id !== test.id && t.flag === test.flag);
+  if (other) {
+    throw new Error(
+      `${test.flag} already has a running beta test, ${other.id}. Finish it first: only one beta test runs on a flag at a time.`
+    );
+  }
+}
+
+/**
  * Checks a new public value for a flag against the running tests that use
  * it. Throws if the new value is later than a test's variant, because visitors
  * in the variant would then get an older version than everyone else. Returns a

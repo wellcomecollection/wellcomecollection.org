@@ -97,7 +97,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 To preview a ready test, set its own cookie, `toggle_ID=true` for the variant or `false` for the control. That only affects code that reads the test directly. A test with a `flag` only sets the flag once the test is running, so before then, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
 
-Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
+Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first. `startTest` also refuses if another test on the same flag is running, on the same environment: only one beta test runs on a flag at a time.
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 

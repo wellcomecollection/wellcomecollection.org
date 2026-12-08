@@ -299,6 +299,52 @@ describe('runCommand checks the variant', () => {
   });
 });
 
+describe('runCommand checks the flag is free', () => {
+  // testOne and testTwo both vary somePhases
+  const twoOnOneFlag = (): TestsFile => {
+    const file = readyFile();
+    Object.assign(file.tests[0], { flag: 'somePhases', value: 'phase2' });
+    file.tests.push({
+      ...file.tests[0],
+      id: 'testTwo',
+      title: 'Test two',
+    });
+    return file;
+  };
+
+  it('refuses to start a second test on a flag on prod', async () => {
+    const { state, deps } = fakeDeps(twoOnOneFlag());
+    await runCommand(deps, 'prod', { command: 'start', id: 'testOne' }, NOW);
+    const writes = [...state.writes];
+    await expect(
+      runCommand(deps, 'prod', { command: 'start', id: 'testTwo' }, NOW)
+    ).rejects.toThrow(/somePhases already has a running beta test, testOne/);
+    expect(state.writes).toEqual(writes);
+  });
+
+  it('refuses to start a second test on a flag on stage', async () => {
+    const { state, deps } = fakeDeps(twoOnOneFlag());
+    await runCommand(deps, 'stage', { command: 'start', id: 'testOne' }, NOW);
+    await expect(
+      runCommand(deps, 'stage', { command: 'start', id: 'testTwo' }, NOW)
+    ).rejects.toThrow(/somePhases already has a running beta test, testOne/);
+    expect(state.stores.stage.map(e => e.id)).toEqual([
+      'betaTestsCanary',
+      'testOne',
+    ]);
+  });
+
+  it('still lets a running test be started again', async () => {
+    const { deps } = fakeDeps(twoOnOneFlag());
+    for (const env of ['prod', 'stage'] as const) {
+      await runCommand(deps, env, { command: 'start', id: 'testOne' }, NOW);
+      await expect(
+        runCommand(deps, env, { command: 'start', id: 'testOne' }, NOW)
+      ).resolves.toBeUndefined();
+    }
+  });
+});
+
 describe('describeTests checks the prod store against tests.json', () => {
   const runningFile = (): TestsFile => {
     const [test] = readyFile().tests;
