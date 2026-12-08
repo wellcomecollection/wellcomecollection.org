@@ -1,6 +1,7 @@
 import { AccessTokenError } from '@auth0/nextjs-auth0/errors';
 import { NextApiRequest, NextApiResponse } from 'next';
 
+import { requestingDisabled } from '@weco/common/data/microcopy';
 import auth0 from '@weco/identity/utils/auth0';
 import { FetchClient } from '@weco/identity/utils/fetch-helpers';
 import {
@@ -10,6 +11,7 @@ import {
   identityApiV1,
   identityApiV2,
   isAuth0StoredUser,
+  isRequestingDisabled,
   patronIp,
   subFromAccessToken,
 } from '@weco/identity/utils/identity-api';
@@ -50,6 +52,14 @@ const handleIdentityApiRequest = auth0.withApiAuthRequired(
     if (!allowedMethods.includes(method)) {
       return res.status(405).json({ message: 'Method not allowed' });
     }
+    if (
+      route === 'me/item-requests' &&
+      method === 'POST' &&
+      (await isRequestingDisabled(req))
+    ) {
+      // The request dialog shows `description`; a 4xx keeps the pause out of 5xx alarms
+      return res.status(409).json({ description: requestingDisabled });
+    }
 
     try {
       const { token } = await auth0.getAccessToken(req, res);
@@ -61,6 +71,7 @@ const handleIdentityApiRequest = auth0.withApiAuthRequired(
         folioUserIdFromAccessToken(token),
         sub
       );
+
       // Only where v2 doesn't exist, since v1 can't serve these users
       if (api.version === 1 && isAuth0StoredUser(sub)) {
         return res
@@ -103,6 +114,7 @@ const handleIdentityApiRequest = auth0.withApiAuthRequired(
           if (error.response) {
             return error.response;
           }
+
           // This can occur if, e.g. the TLS certificate for the API has expired.
           console.error('Connection-level error (no response received)', error);
           return {

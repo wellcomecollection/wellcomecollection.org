@@ -7,6 +7,7 @@ test('(1) | single event pages include the scheduled events', async ({
 }) => {
   await event('XagmOxAAACIAo0v8', context, page);
   const pastEventsLocator = page.getByRole('heading', { name: 'Past events' });
+
   // The dates for events are present in two places:
   //  - in a list of dates for events
   //  - a heading for the section showing the events happening on that day
@@ -14,6 +15,7 @@ test('(1) | single event pages include the scheduled events', async ({
   const dateLocator = page.getByRole('heading', {
     name: 'Saturday 30 November 2019',
   });
+
   // Heart n Soul Radio occured twice, once in November, once in December
   const eventNameLocator = page
     .getByRole('heading', { name: 'Powerful Portraits' })

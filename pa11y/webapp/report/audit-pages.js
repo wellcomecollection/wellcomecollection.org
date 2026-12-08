@@ -96,6 +96,7 @@ const componentsForIssues = (page, issues) =>
             const component = element
               ?.closest('[data-component]')
               ?.getAttribute('data-component');
+
             // Fall back to the element itself, so unrelated issues outside
             // any component don't all land in one group
             return (

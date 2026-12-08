@@ -33,6 +33,7 @@ const sharedRules = {
       'newlines-between': 'always',
     },
   ],
+  'local-rules/blank-line-before-comment': 'warn',
   'local-rules/data-component-declared': 'warn',
   'no-mixed-operators': 'warn',
   'no-multi-spaces': 'warn',

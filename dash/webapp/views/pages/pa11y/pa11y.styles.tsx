@@ -4,7 +4,7 @@ import { tokens } from '@weco/dash/views/themes/tokens';
 
 export const Pre = styled.pre`
   white-space: pre-wrap;
-  word-wrap: break-word;
+  overflow-wrap: break-word;
   background: ${tokens.colors.background.paper};
   color: ${tokens.colors.text.primary};
   margin: ${tokens.spacing.sm} 0;

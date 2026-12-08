@@ -95,7 +95,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 `enrolment` and `split` can't be edited in `tests.ts` while the test runs.
 
-To preview a ready test, set its own cookie, `toggle_ID=true` for the variant or `false` for the control. That only affects code that reads the test directly. A test with a `flag` only sets the flag once the test is running, so before then, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
+To preview a running test, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. Unlike setting only the flag's cookie, this tells the edge function it's a preview, so you aren't assigned or counted in the results. Before a test is running, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
 
 Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
 
@@ -159,11 +159,13 @@ Pages report the visitor's running tests to GA in the `toggles` dataLayer value,
 
 Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` cookie. Set it from the [dashboard](https://dash.wellcomecollection.org/toggles/), the on-site toggle widget, or a [`?toggle=` link](#preset-links). It never changes what the public sees.
 
-| Toggle      | Cookie value                                   | No cookie, or anything else |
-| ----------- | ---------------------------------------------- | --------------------------- |
-| Phased flag | A phase id, or `off` once a phase is public    | The public phase            |
-| Mode        | An option id                                   | Inactive                    |
-| Beta test   | `true` (variant) or `false` (control)          | Assigned by the test        |
+The dashboard and the site share these cookies on `*.wellcomecollection.org`. Cookies belong to a domain, so one set on `localhost` isn't seen by the deployed dashboard or site, and the reverse.
+
+| Toggle      | Cookie value                                | No cookie, or anything else |
+| ----------- | ------------------------------------------- | --------------------------- |
+| Phased flag | A phase id, or `off` once a phase is public | The public phase            |
+| Mode        | An option id                                | Inactive                    |
+| Beta test   | `true` (variant) or `false` (control)       | Assigned by the test        |
 
 Feature flags depend on their type and on whether they're public (`defaultValue: true`). What you see for each cookie value:
 
@@ -186,7 +188,6 @@ Client-side, use the following hooks:
 - `useFeatureFlags()` — returns feature flag values
 - `usePhasedFlags()` — returns each phased flag's current phase, bundled with its ordered phase list
 - `useModes()` — returns mode values (the selected option id, or `null` if inactive)
-- `useABTest()` — returns A/B test values
 
 Combine `usePhasedFlags()` with `phaseIsAtLeast()` (from `@weco/toggles`) rather than comparing the phase id directly, since a later phase should always satisfy an earlier check:
 
@@ -275,16 +276,17 @@ The dashboard links show a confirmation (or an error for a typo) along with all 
 
 Copy a whole link and swap in the ids:
 
-| Toggle                                            | Set                                                                                           | Reset                                                                                                          |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Feature flag                                      | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}`                       | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to its default value)           |
-| Phased flag                                       | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}&phaseValue={phase_id}` | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to the public phase)            |
-| Phased flag, off for you (once a phase is public) | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}&phaseValue=off`        | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to the public phase)            |
-| Mode                                              | `https://dash.wellcomecollection.org/toggles/?enableMode={mode_id}&modeValue={option_id}`     | `https://dash.wellcomecollection.org/toggles/?disableMode={mode_id}`                                           |
-| A/B test                                          | `https://dash.wellcomecollection.org/toggles/?enableToggle={test_id}` (count me in)           | `https://dash.wellcomecollection.org/toggles/?disableToggle={test_id}` (back to random allocation)             |
-| Everything                                        |                                                                                               | `https://dash.wellcomecollection.org/toggles/?resetToggles` (feature flags, phased flags, A/B tests and modes) |
+| Toggle                                            | Set                                                                                           | Reset                                                                                                                   |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Feature flag                                      | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}`                       | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to its default value)                    |
+| Phased flag                                       | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}&phaseValue={phase_id}` | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to the public phase)                     |
+| Phased flag, off for you (once a phase is public) | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}&phaseValue=off`        | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to the public phase)                     |
+| Mode                                              | `https://dash.wellcomecollection.org/toggles/?enableMode={mode_id}&modeValue={option_id}`     | `https://dash.wellcomecollection.org/toggles/?disableMode={mode_id}`                                                    |
+| Everything                                        |                                                                                               | `https://dash.wellcomecollection.org/toggles/?resetToggles` (feature flags, phased flags and modes) |
 
-There's no dashboard link for the A/B test control group, or for turning an experimental feature flag off for yourself - use the website link or the dashboard's switch.
+A test preview set with a `?toggle=` link isn't listed on the page, so reset won't clear it. Use `?toggle=ID:reset` on the website, or "Remove all existing and former toggles" on the page.
+
+There's no dashboard link for turning an experimental feature flag off for yourself - use the website link or the dashboard's switch.
 
 ## Useful links
 

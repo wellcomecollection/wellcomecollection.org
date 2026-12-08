@@ -20,6 +20,7 @@ type RawManifest = { id: string };
 const location = (url: string): DigitalLocation => ({ url }) as DigitalLocation;
 
 let urlCounter = 0;
+
 // Each test gets its own url(s), since the hook's caches are module-level
 // singletons shared across every renderHook call in this file.
 const uniqueUrl = () => `https://iiif.example.com/manifest/${urlCounter++}`;

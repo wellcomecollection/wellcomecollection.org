@@ -29,6 +29,7 @@ const SearchFilters: FunctionComponent<Props> = ({
   hasNoResults,
 }: Props): ReactElement<Props> => {
   const { windowSize } = useAppContext();
+
   // We use the setIsomorphicLayoutEffect here as we can't use CSS to
   // create a responsive layout here.
   // See: https://github.com/wellcomecollection/wellcomecollection.org/issues/6268

@@ -60,6 +60,7 @@ describe('IIIFItem restricted access', () => {
     expect(
       screen.getByRole('link', { name: 'collections@wellcomecollection.org' })
     ).toBeInTheDocument();
+
     // ...and the underlying item (the PDF "Open" link) is not rendered.
     expect(
       screen.queryByRole('link', { name: /open/i })

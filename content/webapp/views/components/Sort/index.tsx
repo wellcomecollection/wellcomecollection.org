@@ -62,6 +62,7 @@ const Sort: FunctionComponent<Props> = ({
   const valueFromQuery = currentSortType
     ? `${currentSortType}.${currentSortOrder}`
     : '';
+
   // Which option the select shows, most specific source first: the choice just
   // made, then the sort the page resolved, then whatever's in the URL. Taking it
   // from the URL rather than state is what keeps the select in step through the
