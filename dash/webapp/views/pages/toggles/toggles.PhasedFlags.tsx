@@ -179,6 +179,7 @@ type PhasedFlagsProps = {
   phasedFlags: PublishedPhasedFlag[];
   betaTests: PublishedBetaTest[];
   betaAssignments: ReturnType<typeof parseBetaAssignments>;
+  betaPreviews: Record<string, string>;
   phasedFlagStates: Record<string, string>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
   onReset: () => void;
@@ -188,6 +189,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
   phasedFlags,
   betaTests,
   betaAssignments,
+  betaPreviews,
   phasedFlagStates,
   setPhasedFlagStates,
   onReset,
@@ -222,7 +224,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         // The browser's own choice takes priority over what a beta gives it
         const betaPhase =
           personal === undefined
-            ? assignedBetaPhase(flag, betaTest, betaAssignments)
+            ? assignedBetaPhase(flag, betaTest, betaAssignments, betaPreviews)
             : undefined;
         const steps = phaseLadder(flag, betaPhase ?? personal);
 

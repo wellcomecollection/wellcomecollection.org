@@ -49,6 +49,15 @@ describe('assignedBetaPhase', () => {
     expect(assignedBetaPhase(flag, test, {})).toBeUndefined();
   });
 
+  it('follows a preview cookie over the assignment', () => {
+    expect(assignedBetaPhase(flag, test, {}, { testOne: 'true' })).toBe(
+      'phase3'
+    );
+    expect(
+      assignedBetaPhase(flag, test, variant, { testOne: 'false' })
+    ).toBeUndefined();
+  });
+
   it('is nothing when there is no running test', () => {
     expect(assignedBetaPhase(flag, undefined, variant)).toBeUndefined();
     expect(

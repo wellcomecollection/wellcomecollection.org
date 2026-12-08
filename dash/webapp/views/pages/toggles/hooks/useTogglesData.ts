@@ -1,5 +1,5 @@
 import { getCookie, getCookies } from 'cookies-next';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ModeDefinition,
@@ -49,6 +49,19 @@ export const useTogglesData = (
       });
     },
     [setMessage]
+  );
+  // A test's own cookie: `true` previews its variant, `false` its control
+  const betaPreviews = useMemo(
+    () =>
+      Object.fromEntries(
+        betaTests.flatMap(test => {
+          const value = getCookie(`toggle_${test.id}`);
+          return value === 'true' || value === 'false'
+            ? [[test.id, value]]
+            : [];
+        })
+      ),
+    [betaTests]
   );
   const [modes, setModes] = useState<ModeDefinition[]>([]);
   const [modeStates, setModeStates] = useState<Record<string, string>>({});
@@ -165,6 +178,7 @@ export const useTogglesData = (
     phasedFlags,
     betaTests,
     betaAssignments,
+    betaPreviews,
     modes,
     toggleStates,
     setToggleStates,
