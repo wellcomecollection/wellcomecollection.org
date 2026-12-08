@@ -95,7 +95,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 `enrolment` and `split` can't be edited in `tests.ts` while the test runs.
 
-To preview a ready test, set its own cookie, `toggle_ID=true` for the variant or `false` for the control. That only affects code that reads the test directly. A test with a `flag` only sets the flag once the test is running, so before then, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
+To preview a running test, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. Unlike setting only the flag's cookie, this tells the edge function it's a preview, so you aren't assigned or counted in the results. Before a test is running, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
 
 Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
 
@@ -282,7 +282,9 @@ Copy a whole link and swap in the ids:
 | Phased flag                                       | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}&phaseValue={phase_id}` | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to the public phase)                     |
 | Phased flag, off for you (once a phase is public) | `https://dash.wellcomecollection.org/toggles/?enableToggle={toggle_id}&phaseValue=off`        | `https://dash.wellcomecollection.org/toggles/?disableToggle={toggle_id}` (back to the public phase)                     |
 | Mode                                              | `https://dash.wellcomecollection.org/toggles/?enableMode={mode_id}&modeValue={option_id}`     | `https://dash.wellcomecollection.org/toggles/?disableMode={mode_id}`                                                    |
-| Everything                                        |                                                                                               | `https://dash.wellcomecollection.org/toggles/?resetToggles` (feature flags, phased flags, modes and beta test previews) |
+| Everything                                        |                                                                                               | `https://dash.wellcomecollection.org/toggles/?resetToggles` (feature flags, phased flags and modes) |
+
+A test preview set with a `?toggle=` link isn't listed on the page, so reset won't clear it. Use `?toggle=ID:reset` on the website, or "Remove all existing and former toggles" on the page.
 
 There's no dashboard link for turning an experimental feature flag off for yourself - use the website link or the dashboard's switch.
 
