@@ -200,10 +200,18 @@ export const ToggleRow = styled.div`
   margin-bottom: ${tokens.spacing.md};
 `;
 
+export const ToggleHead = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: ${tokens.spacing.sm};
+`;
+
 export const ToggleInfo = styled.div`
+  flex: 1 1 20rem;
   min-width: 0;
 
-  /* Keep prose a readable length while the heading row (and its badge) spans the card */
+  /* Keep prose a readable length while the badges sit at the card's edge */
   p {
     max-width: 70ch;
   }
@@ -231,13 +239,16 @@ export const ToggleListItem = styled.li`
 export const ToggleHeadingRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: ${tokens.spacing.sm};
   margin-bottom: ${tokens.spacing.xs};
 `;
 
-/** Pushes a toggle's status badge to the right of its heading row. */
 export const ToggleBadge = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: ${tokens.spacing.xs};
   margin-left: auto;
 `;
 

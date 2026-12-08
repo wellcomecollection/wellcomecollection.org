@@ -11,15 +11,15 @@ import {
 } from '@weco/content/services/wellcome';
 import { toIsoDateString } from '@weco/content/services/wellcome/catalogue/index';
 import {
-  getRelatedArchivesQueryIds,
-  rankRelatedArchives,
-} from '@weco/content/utils/related-archives';
-import { isArchiveCollectionRoot } from '@weco/content/utils/works';
-import {
   emptyWorksProps,
   toQuery,
   WorksProps,
 } from '@weco/content/utils/links/search/works';
+import {
+  getRelatedArchivesQueryIds,
+  rankRelatedArchives,
+} from '@weco/content/utils/related-archives';
+import { isArchiveCollectionRoot } from '@weco/content/utils/works';
 
 import { catalogueQuery, looksLikeCanonicalId, notFound } from '.';
 import {

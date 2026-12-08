@@ -1,4 +1,7 @@
-import type { ListedBetaTest } from './beta-tests/definitions';
+import type {
+  ListedBetaTest,
+  PublishedBetaTest,
+} from './beta-tests/definitions';
 import type betaTests from './tests';
 import toggleConfig, {
   ModeDefinition,
@@ -15,9 +18,12 @@ export type {
   ModeOption,
   PhaseDefinition,
   PhasedFlagDefinition,
+  PublishedBetaTest,
   PublishedFeatureFlag,
   PublishedPhasedFlag,
 };
+
+export { betaShare, runningTestFor } from './beta-tests/share';
 
 /**
  * The `?toggle=id:reset` value the website uses to delete a toggle's cookie,

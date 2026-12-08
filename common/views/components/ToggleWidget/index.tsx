@@ -3,7 +3,6 @@ import { FunctionComponent, useEffect, useRef, useState } from 'react';
 
 import { cross, filter } from '@weco/common/icons';
 import {
-  useABTest,
   useFeatureFlags,
   useModes,
   usePhasedFlags,
@@ -45,7 +44,7 @@ const DASH_URL = 'https://dash.wellcomecollection.org/toggles';
 
 type Option = { id: string; label: string };
 
-type EntryKind = 'featureFlag' | 'mode' | 'abTest' | 'phasedFlag';
+type EntryKind = 'featureFlag' | 'mode' | 'phasedFlag';
 
 type StarredEntry = {
   kind: EntryKind;
@@ -68,12 +67,6 @@ type StarredEntry = {
   /** Phased flags: their steps, in place of `current` and `options`. */
   ladder?: PhaseLadderStep[];
 };
-
-const AB_TEST_OPTIONS: Option[] = [
-  { id: 'true', label: 'Count me in' },
-  { id: 'false', label: 'No thanks' },
-  { id: 'random', label: 'Randomly allocate me' },
-];
 
 // The option that matches what everyone sees has the empty id, which clears the
 // cookie (see applyOverride), so going back to the public value keeps no cookie
@@ -111,8 +104,7 @@ function cookieDomainOptions() {
 
 /**
  * Sets the override cookie for a starred toggle's chosen option - or clears
- * it for the sentinel ids that mean "no override" (a mode's "Off", an A/B
- * test's "Randomly allocate me"). Matches dash's own 1-year expiry
+ * it for the sentinel id that means "no override" (a mode's "Off"). Matches dash's own 1-year expiry
  * (toggles.helpers.ts's standardCookieOptions()) - setting this cookie
  * without one would silently downgrade an existing dash-set override to a
  * session cookie, since a cookie's attributes are replaced wholesale by
@@ -121,7 +113,7 @@ function cookieDomainOptions() {
 function applyOverride(id: string, optionId: string) {
   const { domain, secure, expires } = cookieDomainOptions();
 
-  if (optionId === '' || optionId === 'random') {
+  if (optionId === '') {
     deleteCookie(`toggle_${id}`, { domain, path: '/' });
   } else {
     setCookie(`toggle_${id}`, optionId, { domain, path: '/', secure, expires });
@@ -154,7 +146,6 @@ function dismissWidget() {
 const ToggleWidget: FunctionComponent = () => {
   const featureFlags = useFeatureFlags();
   const modes = useModes();
-  const abTests = useABTest();
   const phasedFlags = usePhasedFlags();
 
   const [togglesJson, setTogglesJson] = useState<TogglesResp | undefined>(
@@ -252,25 +243,6 @@ const ToggleWidget: FunctionComponent = () => {
               title: mode.title,
               current: current ?? '',
               options: modeOptions(mode.options),
-            };
-          }
-
-          const abTest = togglesJson.tests.find(t => t.id === id);
-          if (abTest) {
-            const current = (abTests as Record<string, boolean | undefined>)[
-              id
-            ];
-            return {
-              kind: 'abTest',
-              id,
-              title: abTest.title,
-              current:
-                current === true
-                  ? 'true'
-                  : current === false
-                    ? 'false'
-                    : 'random',
-              options: AB_TEST_OPTIONS,
             };
           }
 

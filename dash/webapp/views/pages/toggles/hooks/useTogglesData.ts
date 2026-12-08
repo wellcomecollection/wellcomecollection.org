@@ -1,11 +1,11 @@
 import { getCookie, getCookies } from 'cookies-next';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
-  ListedBetaTest,
   ModeDefinition,
   personalFeatureFlagValue,
   personalPhaseValue,
+  PublishedBetaTest,
   PublishedPhasedFlag,
 } from '@weco/toggles';
 
@@ -32,7 +32,20 @@ export const useTogglesData = (
   const [phasedFlagStates, setPhasedFlagStates] = useState<
     Record<string, string>
   >({});
-  const [abTests, setAbTests] = useState<ListedBetaTest[]>([]);
+  const [betaTests, setBetaTests] = useState<PublishedBetaTest[]>([]);
+  // There's one message box, so a second failure has to add to the first
+  // failure's text rather than replace it
+  const failedLoads = useRef<string[]>([]);
+  const reportFailedLoad = useCallback(
+    (what: string) => {
+      failedLoads.current.push(what);
+      setMessage({
+        text: `Failed to load ${failedLoads.current.join(' and ')}. Please try refreshing.`,
+        isError: true,
+      });
+    },
+    [setMessage]
+  );
   const [modes, setModes] = useState<ModeDefinition[]>([]);
   const [modeStates, setModeStates] = useState<Record<string, string>>({});
   const [starredIds, setStarredIds] = useState<string[]>([]);
@@ -44,12 +57,10 @@ export const useTogglesData = (
         const flags: FeatureFlag[] = json.featureFlags ?? [];
         const phasedFlagDefinitions: PublishedPhasedFlag[] =
           json.phasedFlags ?? [];
-        const tests: ListedBetaTest[] = json.tests ?? [];
         const modeDefinitions: ModeDefinition[] = json.modes ?? [];
 
         setFeatureFlags(flags);
         setPhasedFlags(phasedFlagDefinitions);
-        setAbTests(tests);
         setModes(modeDefinitions);
 
         const cookies = getCookies();
@@ -80,14 +91,6 @@ export const useTogglesData = (
         }
         setPhasedFlagStates(initialPhasedFlagStates);
 
-        // AB tests: cookie value or undefined (= randomly allocate)
-        for (const test of tests) {
-          const cookieKey = `toggle_${test.id}`;
-          if (cookieKey in cookies) {
-            initialStates[test.id] = cookies[cookieKey] === 'true';
-          }
-        }
-
         // Modes: read plain string cookie values
         const initialModeStates: Record<string, string> = {};
         for (const mode of modeDefinitions) {
@@ -106,7 +109,6 @@ export const useTogglesData = (
         const validIds = new Set([
           ...flags.map(f => f.id),
           ...phasedFlagDefinitions.map(f => f.id),
-          ...tests.map(t => t.id),
           ...modeDefinitions.map(m => m.id),
         ]);
 
@@ -127,13 +129,19 @@ export const useTogglesData = (
 
         setToggleStates(initialStates);
       })
-      .catch(() =>
-        setMessage({
-          text: 'Failed to load toggles. Please try refreshing.',
-          isError: true,
-        })
-      );
-  }, [setMessage]);
+      .catch(() => reportFailedLoad('toggles'));
+  }, [reportFailedLoad]);
+
+  useEffect(() => {
+    // The rest of the page works without it, but say so rather than show no betas
+    fetch('https://toggles.wellcomecollection.org/tests.json')
+      .then(resp => {
+        if (!resp.ok) throw new Error(`tests.json returned ${resp.status}`);
+        return resp.json();
+      })
+      .then(json => setBetaTests(json.tests ?? []))
+      .catch(() => reportFailedLoad('beta tests'));
+  }, [reportFailedLoad]);
 
   const handleToggleStar = useCallback((id: string) => {
     setStarredIds(prev => {
@@ -151,7 +159,7 @@ export const useTogglesData = (
   return {
     featureFlags,
     phasedFlags,
-    abTests,
+    betaTests,
     modes,
     toggleStates,
     setToggleStates,
