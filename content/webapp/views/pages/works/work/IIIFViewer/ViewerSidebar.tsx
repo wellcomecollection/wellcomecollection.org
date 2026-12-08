@@ -8,6 +8,8 @@ import {
 import styled from 'styled-components';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
+import { useKiosk } from '@weco/common/contexts/KioskContext';
+import { useSearchContext } from '@weco/common/contexts/SearchContext';
 import { useUserContext } from '@weco/common/contexts/UserContext';
 import { arrow, chevron } from '@weco/common/icons';
 import { DigitalLocation } from '@weco/common/model/catalogue';
@@ -25,6 +27,7 @@ import LinkLabels from '@weco/content/views/components/LinkLabels';
 import WorkLink from '@weco/content/views/components/WorkLink';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 import NestedList from '@weco/content/views/pages/works/work/NestedList';
+import BackToResults from '@weco/content/views/pages/works/work/work.BackToResults';
 import DownloadItemRenderer from '@weco/content/views/pages/works/work/work.DownloadItemRenderer';
 import RestrictedItemMessage from '@weco/content/views/pages/works/work/work.RestrictedItemMessage';
 import WorksTree from '@weco/content/views/pages/works/work/WorkDetails/WorkDetails.Tree';
@@ -176,6 +179,11 @@ const ViewerSidebar: FunctionComponent<ViewerSidebarProps> = ({
     canvasIndexById,
   } = useItemViewerContext();
   const { userIsStaffWithRestricted } = useUserContext();
+  const { link: searchLink } = useSearchContext();
+  const { isKiosk, isLibraryEntranceKiosk } = useKiosk();
+  const showBackToImageResults =
+    searchLink.href.pathname === '/search/images' &&
+    (!isKiosk || isLibraryEntranceKiosk);
 
   const [tabbableId, setTabbableId] = useState<string>();
 
@@ -231,6 +239,12 @@ const ViewerSidebar: FunctionComponent<ViewerSidebarProps> = ({
       )}
 
       <Inner className={typography('body', 'md', 'strong')}>
+        {showBackToImageResults && (
+          <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
+            <BackToResults />
+          </Space>
+        )}
+
         {manifestLabel && (
           <span
             data-testid="multi-volume-label"
