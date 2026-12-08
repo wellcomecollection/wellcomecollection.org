@@ -106,7 +106,7 @@ Three categories, all defined in `toggles/webapp/toggles.ts`:
 - **Modes** — like a feature flag but the value is a selected option string rather than a boolean, activated via a cookie holding the chosen option's `id`. Defined in the `modes` array (e.g. `kioskMode` for Reading Room / Tenderness & Rage devices, `cataloguePipeline` for routing catalogue API queries to a specific Elasticsearch cluster via an `elasticCluster` param).
 
 Access patterns:
-- Client-side: `useFeatureFlags()` / `useABTest()` / `useModes()` from `@weco/common/server-data/Context`.
+- Client-side: `useFeatureFlags()` / `usePhasedFlags()` / `useModes()` from `@weco/common/server-data/Context`.
 - Server-side: `serverData.toggles.someFlag.value` (or `serverData.toggles.modes.someMode`) inside `getServerSideProps`; the same `serverData.toggles` object is threaded into API clients (catalogue, etc.) that need toggle- or mode-gated behaviour.
 - Server-side toggle *cookie* resolution (`common/server-data/toggles.ts`) validates against the deployed `toggles.wellcomecollection.org/toggles.json` — a flag or mode added locally to `toggles.ts` won't resolve from its cookie until the toggles package has actually been deployed.
 

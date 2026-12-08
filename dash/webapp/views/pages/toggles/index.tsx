@@ -18,7 +18,6 @@ import {
 import { useToggleActions } from './hooks/useToggleActions';
 import { useTogglesData } from './hooks/useTogglesData';
 import ListOfToggles from './ListOfToggles';
-import ABTests from './toggles.ABTests';
 import Modes from './toggles.Modes';
 import PhasedFlags from './toggles.PhasedFlags';
 import ResetIcon from './toggles.ResetIcon';
@@ -44,7 +43,6 @@ const TogglesPage: FunctionComponent = () => {
   const {
     featureFlags,
     phasedFlags,
-    abTests,
     betaTests,
     modes,
     toggleStates,
@@ -58,14 +56,13 @@ const TogglesPage: FunctionComponent = () => {
   } = useTogglesData(setMessage);
   const {
     resetFlagGroup,
-    resetAbTests,
     resetPhasedFlags,
     resetModes,
     resetEverything,
+    removeAllToggles,
   } = useToggleActions({
     featureFlags,
     phasedFlags,
-    abTests,
     modes,
     setToggleStates,
     setPhasedFlagStates,
@@ -92,12 +89,11 @@ const TogglesPage: FunctionComponent = () => {
     experimentalFeatureFlags,
     stageFeatureFlags,
     filteredPhasedFlags,
-    filteredAbTests,
     filteredModes,
     hasPermanent,
     hasWorkInProgress,
     totalResults,
-  } = filterToggles({ featureFlags, phasedFlags, abTests, modes }, searchQuery);
+  } = filterToggles({ featureFlags, phasedFlags, modes }, searchQuery);
 
   // Starring is only useful once you can actually see the widget it feeds -
   // toggleStates reflects this user's own cookie override, or the public
@@ -106,7 +102,6 @@ const TogglesPage: FunctionComponent = () => {
 
   const hasOverrides =
     featureFlags.some(flag => toggleStates[flag.id] !== flag.defaultValue) ||
-    abTests.some(test => toggleStates[test.id] !== undefined) ||
     Object.keys(phasedFlagStates).length > 0 ||
     Object.keys(modeStates).length > 0;
 
@@ -127,10 +122,10 @@ const TogglesPage: FunctionComponent = () => {
           <PageHeader>
             <PageTitle>Toggles</PageTitle>
             <PageDescription>
-              Manage and test feature flags, A/B tests, and modes; changes only
-              affect your own browser. Feature flags also have a public status
-              which is set for 100% of users, which is done through devs running
-              a script.
+              Manage and test feature flags, phased flags and modes; changes
+              only affect your own browser. Feature flags also have a public
+              status which is set for 100% of users, which is done through devs
+              running a script.
             </PageDescription>
           </PageHeader>
 
@@ -185,9 +180,6 @@ const TogglesPage: FunctionComponent = () => {
                   </li>
                   <li>
                     <a href="#staging">Staging</a>
-                  </li>
-                  <li>
-                    <a href="#ab-tests">A/B tests</a>
                   </li>
                 </TableOfContentsSublist>
               </li>
@@ -314,15 +306,6 @@ const TogglesPage: FunctionComponent = () => {
                   setToggleStates={setToggleStates}
                 />
               )}
-
-              {(filteredAbTests.length > 0 || !searchQuery) && (
-                <ABTests
-                  filteredAbTests={filteredAbTests}
-                  toggleStates={toggleStates}
-                  setToggleStates={setToggleStates}
-                  onReset={resetAbTests}
-                />
-              )}
             </SectionInner>
           </Section>
         )}
@@ -342,6 +325,18 @@ const TogglesPage: FunctionComponent = () => {
             </SectionInner>
           </Section>
         )}
+
+        <PageContainer>
+          <p style={{ color: tokens.colors.text.secondary }}>
+            Reset everything leaves the cookies of toggles that have been
+            removed. This clears every <code>toggle_</code> cookie in this
+            browser, including those and any beta test preview.
+          </p>
+          <ResetButton onClick={removeAllToggles}>
+            <ResetIcon />
+            Remove all existing and former toggles
+          </ResetButton>
+        </PageContainer>
       </main>
 
       <MessageRegion role="status" aria-live="polite">
