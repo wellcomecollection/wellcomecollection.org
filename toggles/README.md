@@ -95,7 +95,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 `enrolment` and `split` can't be edited in `tests.ts` while the test runs.
 
-Your own choice for a flag, set on the dashboard or with a `?toggle=` link (for example `toggle_imageSidebarPhases=phase3`), wins over any test on that flag, and you aren't assigned or counted in its results while you have it. To see a running test's versions as the test shows them, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. That isn't counted either.
+Your own choice for a flag, set on the dashboard or with a `?toggle=` link (for example `toggle_imageSidebarPhases=phase3`), wins over any test on that flag, and you aren't assigned or counted in its results while you have it. To see a running test's versions as the test shows them, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. That isn't counted either. [Which value applies](#which-value-applies) sets out how these and your other choices combine.
 
 Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
 
@@ -157,7 +157,7 @@ Pages report the visitor's running tests to GA in the `toggles` dataLayer value,
 
 ## Overriding toggles for yourself
 
-Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` cookie. Set it from the [dashboard](https://dash.wellcomecollection.org/toggles/), the on-site toggle widget, or a [`?toggle=` link](#preset-links). It never changes what the public sees.
+Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` cookie. Set it from the [dashboard](https://dash.wellcomecollection.org/toggles/), the on-site toggle widget, or a [`?toggle=` link](#preset-links). It never changes what the public sees. When more than one thing sets a toggle, [Which value applies](#which-value-applies) says which wins.
 
 The dashboard and the site share these cookies on `*.wellcomecollection.org`. Cookies belong to a domain, so one set on `localhost` isn't seen by the deployed dashboard or site, and the reverse.
 
@@ -165,7 +165,7 @@ The dashboard and the site share these cookies on `*.wellcomecollection.org`. Co
 | ----------- | ------------------------------------------- | --------------------------- |
 | Phased flag | A phase id, or `off` once a phase is public | The public phase            |
 | Mode        | An option id                                | Inactive                    |
-| Beta test   | `true` (variant) or `false` (control)       | Assigned by the test        |
+| Beta test   | `true` (variant) or `false` (control)       | Your group in the test      |
 
 Feature flags depend on their type and on whether they're public (`defaultValue: true`). What you see for each cookie value:
 
@@ -180,6 +180,25 @@ Feature flags depend on their type and on whether they're public (`defaultValue:
 - `off` on a phased flag works once a phase is public, and shows the version from before its first phase. While nothing is public it's ignored, as it would hold you on the old version after release.
 - `false` means no preference, so the public value applies. Older versions of the dashboard wrote it when you switched a flag off, which is why it's still accepted.
 - Resetting deletes the cookie, so you'll follow any later change to the public value.
+
+### Which value applies
+
+A toggle can be set in several places at once. On a page, a feature flag or phased flag takes the first of these that applies:
+
+1. `?toggleOverride=` on the URL, for that page load only. Nothing is saved.
+2. `?toggle=` on the URL, for that page load, and saved as your cookie for later ones.
+3. A beta test preview, a `toggle_{test_id}` cookie of `true`, on the test's pages. It gives the test's new version.
+4. Your own `toggle_{toggle_id}` cookie, from the dashboard, the toggle widget or an earlier `?toggle=` link.
+5. A running beta test, on its pages, if you're in its variant.
+6. The public value. Stage flags are always off outside stage.
+
+A preview of `false` sets nothing itself, so you get 4 or 6. Modes work the same way, without 3 and 5. Steps 3 and 5 happen at CloudFront, before the page is fetched, so the site only sees the flag's cookie (see [the beta test functions](../cache#beta-test-functions)).
+
+Your choices also decide whether you're counted in a beta test's results. You aren't counted while you have a preview cookie for the test or your own cookie for its flag, or with `betaTestsExempt` on, on a kiosk, or without analytics consent. A few edge cases:
+
+- Any cookie for the flag keeps you out of its tests, even a value the site ignores, such as an old `false`. You then see the public value.
+- The page load that opens a `?toggle=` link happens before your new cookie exists, so CloudFront can still assign and count you on that one request. Later ones aren't.
+- `?toggleOverride=` only changes what that page shows. It doesn't change your group or whether you're counted.
 
 ## Accessing toggles in code
 

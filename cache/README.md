@@ -11,7 +11,7 @@ We use CloudFront for the cache of wellcomecollection.org.
 
 Two CloudFront Functions assign visitors to beta tests before the cache lookup ([RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests)). The request function reads the running tests from a KeyValueStore. When a visitor is in a test's variant, it sets that test's flag on the request. The response function stores the visitor's `beta_bucket` and `beta_tests` cookies. Only visitors who have accepted analytics cookies are assigned. Kiosks are never assigned, and staff can leave every test with the `betaTestsExempt` toggle.
 
-How the functions handle a visitor's request. The commands that change the running tests are in the [toggles README](../toggles/README.md#4-beta-tests).
+How the functions handle a visitor's request. The commands that change the running tests are in the [toggles README](../toggles/README.md#4-beta-tests), and how a test combines with a person's own toggle choices is in [Which value applies](../toggles/README.md#which-value-applies).
 
 ```mermaid
 sequenceDiagram
