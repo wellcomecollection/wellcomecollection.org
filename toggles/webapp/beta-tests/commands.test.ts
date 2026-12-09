@@ -344,6 +344,7 @@ describe('runCommand checks the flag is free', () => {
 
   it('lets the next test start once the running one has finished', async () => {
     const { deps } = fakeDeps(twoOnOneFlag());
+
     // Stage first, as a test finished on prod can't start again anywhere
     for (const env of ['stage', 'prod'] as const) {
       await runCommand(deps, env, { command: 'start', id: 'testOne' }, NOW);

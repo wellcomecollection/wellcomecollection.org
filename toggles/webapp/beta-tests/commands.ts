@@ -124,6 +124,7 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
     checkVariantAhead(test, (await deps.getToggles()).toggles);
   }
   const entries = withStageCanary(applyStageCommand(current, test, input));
+
   // After applyStageCommand, so a finished test says so instead
   if (isStart && !isInStageStore) checkFlagFree(test, current, 'stage');
   checkStoreValue(entries);
