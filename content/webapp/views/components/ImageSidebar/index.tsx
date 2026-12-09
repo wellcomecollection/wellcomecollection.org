@@ -389,6 +389,7 @@ const ImageSidebar: FunctionComponent<Props> = ({
               style={{ [COLUMNS_PROPERTY]: columns } as CSSProperties}
               data-component="image-sidebar"
               aria-label="Image details"
+              tabIndex={isFullScreen ? -1 : undefined}
               data-lock-scroll={isFullScreen && state !== 'exited'}
               inert={!isOpen}
               onKeyDown={handleKeyDown}
