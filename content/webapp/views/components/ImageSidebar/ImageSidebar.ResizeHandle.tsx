@@ -36,18 +36,21 @@ const roundColumns = (columns: number) => Math.round(columns * 100) / 100;
 // still heard
 const announcedColumns = (columns: number) => Math.round(columns * 10) / 10;
 
+type ResizeMethod = 'drag' | 'keyboard' | 'double_click';
+
 /**
  * Records a finished resize: one event per drag, and one per run of key
  * presses. The width sent is the announced one, so it matches what the handle
  * said at the time, and a move too small to change it isn't an event.
  */
-const trackResize = (from: number, to: number) => {
+const trackResize = (from: number, to: number, method: ResizeMethod) => {
   const fromWidth = announcedColumns(from);
   const width = announcedColumns(to);
   if (width === fromWidth) return;
 
   window.dataLayer?.push({
     event: 'sidebar_resize',
+    resize_method: method,
     resize_direction: width > fromWidth ? 'increase' : 'decrease',
     width,
   });
@@ -89,6 +92,17 @@ type Measured = ReturnType<typeof measureColumns>;
 
 const clampColumns = (columns: number, maxColumns: number) =>
   Math.min(maxColumns, Math.max(SIDEBAR_COLUMNS.min, columns));
+
+const PRESET_COLUMNS = [
+  SIDEBAR_COLUMNS.min,
+  SIDEBAR_COLUMNS.default,
+  SIDEBAR_COLUMNS.max,
+];
+
+const nextPresetColumns = (shownColumns: number, maxColumns: number) =>
+  PRESET_COLUMNS.map(preset =>
+    roundColumns(clampColumns(preset, maxColumns))
+  ).find(preset => preset > roundColumns(shownColumns)) ?? SIDEBAR_COLUMNS.min;
 
 type Props = {
   ref?: Ref<HTMLDivElement>;
@@ -139,6 +153,8 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     }
   >(undefined);
 
+  const lastPointerDragged = useRef(false);
+
   // The arrow keys commit a column each, so presses are collected and recorded
   // once the person stops
   const keyboardResize = useRef<{
@@ -154,7 +170,7 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
 
     clearTimeout(pending.timeout);
     keyboardResize.current = undefined;
-    trackResize(pending.from, pending.to);
+    trackResize(pending.from, pending.to, 'keyboard');
   };
 
   const setSidebarColumns = (n: number) =>
@@ -221,6 +237,8 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
   }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    lastPointerDragged.current = false;
+
     // One drag at a time, even with a mouse and a touch screen
     if (drag.current || !event.isPrimary || event.button !== 0) return;
 
@@ -298,11 +316,13 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
     if (!current) return;
     if (!current.hasMoved) return;
 
+    lastPointerDragged.current = true;
+
     // To a hundredth, so the arrow keys then move to the nearest whole column
     const rounded = roundColumns(current.columns);
     setSidebarColumns(rounded);
     setColumns(rounded);
-    trackResize(current.startColumns, rounded);
+    trackResize(current.startColumns, rounded, 'drag');
   };
 
   // Uses the stored maximum rather than measuring, since measuring lays the
@@ -329,6 +349,15 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
       from: pending?.from ?? shownColumns,
       to: next,
     };
+  };
+
+  const onDoubleClick = () => {
+    if (lastPointerDragged.current) return;
+
+    flushKeyboardResize();
+    const next = nextPresetColumns(shownColumns, measured.maxColumns);
+    setColumns(next);
+    trackResize(shownColumns, next, 'double_click');
   };
 
   // The run of presses is over once the key is up and nothing follows it
@@ -362,6 +391,7 @@ const ImageSidebarResizeHandle: FunctionComponent<Props> = ({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onLostPointerCapture={endDrag}
+      onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       // Nothing will say when the keys come up once the handle loses focus
