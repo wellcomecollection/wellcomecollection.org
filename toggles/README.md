@@ -192,12 +192,11 @@ A toggle can be set in several places at once. On a page, a feature flag or phas
 5. A running beta test, on its pages, if you're in its variant.
 6. The public value. Stage flags are always off outside stage.
 
-A preview of `false` sets nothing itself, so you get 4 or 6. Modes work the same way, without 3 and 5. Steps 3 and 5 happen at CloudFront, before the page is fetched, so the site only sees the flag's cookie (see [the beta test functions](../cache#beta-test-functions)).
+A preview of `false` sets nothing itself, so you get 4 or 6. Modes work the same way, without 3 and 5. Steps 3 and 5 happen at CloudFront, before the page is fetched, so the site only sees the flag's cookie (see [the beta test functions](../cache#beta-test-functions)). CloudFront reads a `?toggle=` link as well as your cookies, so a link for a test or a flag works from the page it opens.
 
 Your choices also decide whether you're counted in a beta test's results. You aren't counted while you have a preview cookie for the test or your own cookie for its flag, or with `betaTestsExempt` on, on a kiosk, or without analytics consent. A few edge cases:
 
 - Any cookie for the flag keeps you out of its tests, even a value the site ignores, such as an old `false`. You then see the public value.
-- The page load that opens a `?toggle=` link happens before your new cookie exists, so CloudFront can still assign and count you on that one request. Later ones aren't.
 - `?toggleOverride=` only changes what that page shows. It doesn't change your group or whether you're counted.
 
 ## Accessing toggles in code

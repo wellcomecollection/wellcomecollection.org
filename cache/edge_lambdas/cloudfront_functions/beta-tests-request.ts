@@ -100,17 +100,53 @@ function covers(test: RunningTest, path: string): boolean {
   return false;
 }
 
+// The visitor's own toggle values by id: their toggle_ cookies, then a
+// ?toggle= link on this request, read the way the webapp reads it, so a link
+// works on the page it opens and not only from the next one
+function personalToggles(request: CloudFrontRequest): Record<string, string> {
+  const toggles = Object.create(null) as Record<string, string>;
+  const names = Object.keys(request.cookies);
+  for (let i = 0; i < names.length; i++) {
+    if (names[i].indexOf('toggle_') === 0) {
+      toggles[names[i].slice(7)] = request.cookies[names[i]].value;
+    }
+  }
+
+  const param = request.querystring.toggle;
+  if (!param) return toggles;
+  const values = param.multiValue
+    ? param.multiValue.map(v => v.value)
+    : [param.value];
+  let raw: string;
+  try {
+    raw = decodeURIComponent(values.join(','));
+  } catch {
+    return toggles;
+  }
+  const pairs = raw.split(',');
+  for (let j = 0; j < pairs.length; j++) {
+    const separator = pairs[j].indexOf(':');
+    const id = (
+      separator === -1 ? pairs[j] : pairs[j].slice(0, separator)
+    ).trim();
+    const value =
+      separator === -1 ? 'true' : pairs[j].slice(separator + 1).trim();
+    if (!id) continue;
+    if (value === 'reset') delete toggles[id];
+    else toggles[id] = value;
+  }
+  return toggles;
+}
+
 // Staff previewing the variant get its flag value, as an assigned visitor would
 function addPreviewFlag(
   test: RunningTest,
-  cookies: CloudFrontRequest['cookies'],
+  personal: Record<string, string>,
   path: string,
   requestCookies: Record<string, string>
 ) {
-  const personal = cookies[`toggle_${test.id}`];
   if (
-    personal &&
-    personal.value === 'true' &&
+    personal[test.id] === 'true' &&
     test.flag &&
     test.value &&
     covers(test, path)
@@ -177,10 +213,8 @@ async function handler(
 
     // Staff leave tests with the betaTestsExempt toggle. It stays on the
     // request so the toggle widget can show it, like any other toggle cookie.
-    const isExempt = Boolean(
-      cookies.toggle_betaTestsExempt &&
-      cookies.toggle_betaTestsExempt.value === 'true'
-    );
+    const personal = personalToggles(request);
+    const isExempt = personal.betaTestsExempt === 'true';
 
     // Kiosks show a different version of the site to a different audience
     if (cookies.toggle_kioskMode) return request;
@@ -199,7 +233,7 @@ async function handler(
     if (tests.length === 0 || isExempt || !hasAnalyticsConsent(cookies)) {
       // Not enrolled, but their previews still work
       for (let i = 0; i < tests.length; i++) {
-        addPreviewFlag(tests[i], cookies, path, requestCookies);
+        addPreviewFlag(tests[i], personal, path, requestCookies);
       }
       setCookies(cookies, requestCookies);
       request.headers[HANDOFF_HEADER] = { value: 'clear' };
@@ -217,22 +251,19 @@ async function handler(
     const removeCookies: string[] = [];
     for (let i = 0; i < tests.length; i++) {
       const test = tests[i];
-      const personal = cookies[`toggle_${test.id}`];
+      const preview = personal[test.id];
 
       // Staff previews take priority and are not recorded
-      if (
-        personal &&
-        (personal.value === 'true' || personal.value === 'false')
-      ) {
+      if (preview === 'true' || preview === 'false') {
         const kept = stored[test.id];
         if (kept) entries.push(`${test.id}:${kept.version}:${kept.cohort}`);
-        addPreviewFlag(test, cookies, path, requestCookies);
+        addPreviewFlag(test, personal, path, requestCookies);
         continue;
       }
 
       // A personal choice for the test's flag wins over the test, and leaving
       // the test out of beta_tests keeps the visitor out of its results
-      if (test.flag && cookies[`toggle_${test.flag}`]) {
+      if (test.flag && personal[test.flag] !== undefined) {
         if (covers(test, path)) removeCookies.push(`toggle_${test.id}`);
         continue;
       }
@@ -241,6 +272,7 @@ async function handler(
       entries.push(`${test.id}:${assignment.version}:${assignment.cohort}`);
 
       if (!covers(test, path)) continue;
+
       // Only a staff preview keeps the test's own cookie, so any other value
       // is stray and would vary the cache key for nothing
       removeCookies.push(`toggle_${test.id}`);
