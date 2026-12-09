@@ -97,7 +97,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 To preview a running test, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. Unlike setting only the flag's cookie, this tells the edge function it's a preview, so you aren't assigned or counted in the results. Before a test is running, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
 
-Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
+Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first. `startTest` also refuses if another test on the same flag is running on the same environment, as only one beta test can run on a flag at a time there.
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 
