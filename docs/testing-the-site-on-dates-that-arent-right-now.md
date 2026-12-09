@@ -2,7 +2,7 @@ Datetime logic is fiddly and we don't always get it right.
 
 To help us test date logic, you can make the site think it's running at a particular date/time, rather than "right now" – for example, you could make it think it's the final day of an exhibition, and test how it behaves.
 
-1.  Change the return value of `today()` in @weco/common/utils/dates to return the value of the time you want to simulate: https://github.com/wellcomecollection/wellcomecollection.org/blob/main/common/utils/dates.ts#L4-L19
+1.  Change the return value of `today()` in [`common/utils/dates.ts`](../common/utils/dates.ts) to return the value of the time you want to simulate.
 
 2.  Add a debugging snippet somewhere on the page that reports the current value of today(), e.g. add the following to the top of the PageLayout component:
 

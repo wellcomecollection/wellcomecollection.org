@@ -283,7 +283,9 @@ describe('groupEventsByDay', () => {
 });
 
 describe('isEventPast', () => {
-  mockToday({ as: new Date('2011-01-01T12:00:00Z') });
+  beforeEach(() => {
+    mockToday({ as: new Date('2011-01-01T12:00:00Z') });
+  });
 
   it('marks an event as past if every time is in the past', () => {
     const event = {

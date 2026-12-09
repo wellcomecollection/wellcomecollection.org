@@ -35,8 +35,8 @@ import {
 } from '@weco/content/views/pages/works/work/work.helpers';
 import { UiTree } from '@weco/content/views/pages/works/work/work.types';
 
-import { DelayVisibility } from '.';
 import GridViewer from './GridViewer';
+import { DelayVisibility } from './IIIFViewer.styles';
 import ImageViewer from './ImageViewer';
 import ImageViewerControls from './ImageViewerControls';
 import MainViewer from './MainViewer';
