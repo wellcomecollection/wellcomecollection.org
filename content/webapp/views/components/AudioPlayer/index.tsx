@@ -50,6 +50,7 @@ const AudioPlayer: FunctionComponent<AudioPlayerProps> = ({
   const [duration, setDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMetadataLoaded, setIsMetadataLoaded] = useState(false);
+
   // We need static value set to the time that playback begins, to be used as a
   // one-time announcement for screenreaders. Using `currentTime` causes an
   // announcement every second.
@@ -63,9 +64,11 @@ const AudioPlayer: FunctionComponent<AudioPlayerProps> = ({
 
   useEffect(() => {
     if (!progressBarRef.current) return;
+
     // If we change the player dynamically, we need to reset the play/pause
     // button to the appropriate state
     setIsPlaying(false);
+
     // iOS needs a manual update to currentTime and the progressBarRef
     // to reset the time and the range slider thumb correctly
     // after an audioFile change

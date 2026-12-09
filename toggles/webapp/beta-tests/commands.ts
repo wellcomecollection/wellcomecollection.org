@@ -66,6 +66,7 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
       );
       checkGaLength(started, prodStoreValue(file));
     }
+
     // Not only on the first start: if a start was recorded but the store write
     // failed, the flag may have gone public since, so a repeat run checks again
     checkVariantAhead(started, toggles);
@@ -78,6 +79,7 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
   } else {
     deps.log('tests.json already has this change');
   }
+
   // Every run, so a repeat run retries an invalidation that failed
   await deps.invalidateTests();
 
@@ -88,6 +90,7 @@ async function runOnProd(deps: CommandDeps, input: CommandInput, now: string) {
     await deps.putToggles({ ...toggles, tests: listed }, togglesEtag);
     deps.log('Updated the tests in toggles.json');
   }
+
   // Every run, so a repeat run retries an invalidation that failed
   await deps.invalidateToggles();
 
@@ -115,6 +118,7 @@ async function runOnStage(deps: CommandDeps, input: CommandInput) {
   const { entries: current, etag } = await store.read();
   const isStart = input.command === 'start';
   const isInStageStore = current.some(e => e.id === test.id);
+
   // A repeat start leaves the store as it is, so only a new start needs the check
   if (isStart && !isInStageStore) {
     checkVariantAhead(test, (await deps.getToggles()).toggles);

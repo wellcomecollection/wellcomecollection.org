@@ -55,10 +55,13 @@ async function main() {
   const sliceNames = Object.keys(components);
 
   const sliceCounter = new Map(sliceNames.map(sliceName => [sliceName, 0]));
+
   // Create list made of the content type where the slice is used
   const contentTypeMatches: MatchesProps = [];
+
   // How often is the slice used in total on the website
   let slicesMatches = 0;
+
   // Get all the types where the slice is used
   const contentTypes: string[] = [];
 

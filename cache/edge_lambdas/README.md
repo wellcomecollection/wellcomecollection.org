@@ -56,13 +56,12 @@ You can still use the Docker-based approach if preferred:
     terraform apply terraform.plan
     ```
 
-    Among the outputs will be the edge Lambda version IDs, e.g.
+    Among the outputs will be the edge Lambda version ID, e.g.
 
     ```
     latest_edge_lambda_origin_request_version = "83"
-    latest_edge_lambda_origin_response_version = "84"
     ```
 
 2.  Check your changes are working correctly on <www-stage.wellcomecollection.org>
 
-3.  Update the version numbers in [`locals.tf`](../locals.tf), then re-run Terraform to update the Lambdas in prod.
+3.  Update the version number in [`locals.tf`](../locals.tf), then re-run Terraform to update the Lambda in prod.

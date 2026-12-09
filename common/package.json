@@ -18,8 +18,6 @@
     "@weco/toggles": "1.0.0",
     "@wellcometrust/wellcome-design-system": "2.1.0",
     "@wellcometrust/wellcome-icons": "2.0.0",
-    "babel-plugin-dynamic-import-node": "^2.3.3",
-    "babel-plugin-styled-components": "^2.4.0",
     "cookies-next": "^4.1.1",
     "elastic-apm-node": "^4.17.0",
     "focus-trap-react": "^11.0.3",

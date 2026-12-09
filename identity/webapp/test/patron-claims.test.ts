@@ -35,6 +35,7 @@ describe('preservePatronClaims', () => {
     // claims stay on the user...
     expect(userClaims(result)[barcodeClaim]).toBe('1134821');
     expect(userClaims(result)[roleClaim]).toBe('SelfRegistered');
+
     // ...and are stashed for later refreshes
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((result as any).wecoPatronClaims).toEqual({

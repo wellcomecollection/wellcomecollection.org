@@ -12,9 +12,23 @@ import { PhaseValue } from '@weco/toggles';
 import ImageSidebar, { StepHandler } from '.';
 import { TRANSITION_MS } from './ImageSidebar.styles';
 
+// SWC compiles exports to read-only getters, which jest.spyOn can't replace,
+// so this mocks the module with a plain, writable copy. The spread drops the
+// non-enumerable `__esModule` flag; without it, the test's `import * as` wraps
+// the copy in a new object, and spies on that never reach the component.
+jest.mock('@weco/common/contexts/AppContext', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/contexts/AppContext'),
+}));
+jest.mock('@weco/common/server-data/Context', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/server-data/Context'),
+}));
+
 jest.mock('@weco/content/services/wellcome/catalogue/works', () => ({
   getWorkClientSide: jest.fn(),
 }));
+
 // The visually similar images fetch their own data and have their own tests
 jest.mock('@weco/content/views/components/VisuallySimilarImages', () => ({
   __esModule: true,
@@ -244,6 +258,7 @@ describe('ImageSidebar', () => {
       jest.useFakeTimers();
       const user = userEvent.setup({ delay: null });
       await renderSidebar(expandedImage);
+
       // Opening moves focus to the close button on a timer. Let it, before
       // taking the handle, so it can't interrupt the presses below.
       await act(async () => {
@@ -466,6 +481,7 @@ describe('ImageSidebar', () => {
     it('moves focus to the close button as usual if a step never happened', async () => {
       jest.useFakeTimers();
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
       // e.g. the next page of results couldn't be loaded
       const { select } = await renderSidebar(
         expandedImage,
@@ -478,6 +494,7 @@ describe('ImageSidebar', () => {
       });
 
       await user.click(nextButton());
+
       // Then a thumbnail is chosen
       await select({ ...expandedImage, id: 'imageB' });
       await act(async () => {
@@ -498,6 +515,7 @@ describe('ImageSidebar', () => {
           id,
           source: { id: `work-${id}`, title },
         }) as unknown as Image;
+
       // Announced after a delay, to let focus move first
       const afterAnnouncementDelay = () =>
         act(() => new Promise(resolve => setTimeout(resolve, 300)));
@@ -597,10 +615,12 @@ describe('ImageSidebar', () => {
         added.splice(0).forEach(element => element.remove());
         jest.useRealTimers();
       });
+
       // Opening moves focus to the close button on a timer, so that's let
       // happen before focus is put anywhere else
       const afterOpening = () =>
         act(() => new Promise(resolve => setTimeout(resolve)));
+
       // Focus is on nothing in particular, e.g. after clicking a thumbnail
       const blur = async () => {
         await afterOpening();
@@ -842,6 +862,7 @@ describe('ImageSidebar', () => {
     // Focus is moved after a timer (see the sidebar), so the timers are ours to run
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());
+
     // The fake thumbnail below is on the page, not in what's rendered
     afterEach(() => document.getElementById(expandedImage.id)?.remove());
     const runTimers = () =>
@@ -892,6 +913,7 @@ describe('ImageSidebar', () => {
 
     it("moves focus to the close button when the browser's Back reopens an image whose step was cancelled by closing", async () => {
       mockImageSidebarPhase('phase3');
+
       // The step starts but its image never arrives, as when it's cancelled
       const { select } = await renderSidebar(
         expandedImage,
@@ -923,6 +945,7 @@ describe('ImageSidebar', () => {
       const { select } = await renderSidebar(undefined);
 
       await select(expandedImage);
+
       // Only the timer that focuses the close button, not the one that stops
       // watching for the thumbnail being focused
       act(() => {

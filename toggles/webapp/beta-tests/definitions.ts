@@ -42,6 +42,7 @@ export type ListedBetaTest = {
 };
 
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
 // The fields a running test's store entry is built from, which can't change
 // while it runs
 const FIXED_WHILE_RUNNING = [
@@ -51,6 +52,7 @@ const FIXED_WHILE_RUNNING = [
   'flag',
   'value',
 ] as const;
+
 // What can still be corrected once a test has finished. The rest, including
 // its goal, stays as it was when the result was read.
 const EDITABLE_ONCE_FINISHED = [
@@ -89,6 +91,7 @@ export function validateDefinitions(
     if (!isPercentage(test.split, 1, 99)) {
       problems.push(`${test.id}: split must be a whole number, 1 to 99`);
     }
+
     // The function matches a path or anything below it, so '/works/' would
     // match nothing, and '/' is the home page only
     const isValidPath = (p: string) =>

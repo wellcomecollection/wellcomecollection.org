@@ -1,4 +1,7 @@
-import type { ListedBetaTest } from './beta-tests/definitions';
+import type {
+  ListedBetaTest,
+  PublishedBetaTest,
+} from './beta-tests/definitions';
 import type betaTests from './tests';
 import toggleConfig, {
   ModeDefinition,
@@ -15,9 +18,12 @@ export type {
   ModeOption,
   PhaseDefinition,
   PhasedFlagDefinition,
+  PublishedBetaTest,
   PublishedFeatureFlag,
   PublishedPhasedFlag,
 };
+
+export { betaShare, runningTestFor } from './beta-tests/share';
 
 /**
  * The `?toggle=id:reset` value the website uses to delete a toggle's cookie,
@@ -73,6 +79,7 @@ export type NoReservedPhaseOrModeOptionIds = AssertNotReserved<
 type ExtractPrefix<T extends string> = T extends `${infer Prefix}-${string}`
   ? Prefix
   : T;
+
 // The distinct experience prefixes derived from the kiosk cookie value, e.g. 'devMode' | 'RR' | 'TR'.
 // The cookie stores the full option ID (e.g. 'RR-iPad1'); the prefix is the part before the first '-'.
 // Exported for use across the codebase wherever the cookie prefix is parsed or compared.

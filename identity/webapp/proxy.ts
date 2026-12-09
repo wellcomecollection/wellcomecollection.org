@@ -27,6 +27,7 @@ const isLogoutPath = (request: NextRequest): boolean =>
 //     routes, so skipping the middleware here is safe
 const savesOwnSession = (request: NextRequest): boolean => {
   const pathname = stripBasePath(request);
+
   // Without refetch, /api/auth/me only reads the session, so let it roll.
   if (pathname === '/api/auth/me') {
     return request.nextUrl.searchParams.has('refetch');

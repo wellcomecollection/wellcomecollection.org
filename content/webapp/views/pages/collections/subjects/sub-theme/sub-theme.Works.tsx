@@ -36,18 +36,21 @@ const SubThemeWorks = ({
     works.pageResults
   );
   const [isLoading, setIsLoading] = useState(false);
+
   // Cache fetched results per tab to avoid re-fetching when switching back
   const [resultsCache, setResultsCache] = useState<Record<string, WorkBasic[]>>(
     {
       [ALL_WORKS_TAB_ID]: works.pageResults,
     }
   );
+
   // Track the height of each tab's results container to prevent layout shift when loading
   // Heights are captured before loading (to size the loader) and updated after rendering (actual height)
   const [containerHeights, setContainerHeights] = useState<
     Record<string, number>
   >({});
   const resultsContainerRef = useRef<HTMLDivElement>(null);
+
   // Track the latest selected tab to prevent race conditions when switching tabs quickly
   const latestTabRef = useRef(selectedTab);
 
@@ -98,6 +101,7 @@ const SubThemeWorks = ({
 
         if (result.type === 'ResultList') {
           const fetchedWorks = result.results.map(toWorkBasic);
+
           // Cache the fetched results for this tab
           setResultsCache(prev => ({
             ...prev,
@@ -107,8 +111,10 @@ const SubThemeWorks = ({
         } else {
           // Handle API errors or non-ResultList responses
           console.error('Failed to fetch works:', result);
+
           // Clear displayed works to avoid showing stale data from previous tab
           setDisplayedWorks([]);
+
           // Clear cache entry for this tab so it can be retried
           setResultsCache(prev => {
             const { [selectedTab]: _, ...rest } = prev;
@@ -117,6 +123,7 @@ const SubThemeWorks = ({
         }
       } catch (error) {
         console.error('Error fetching works:', error);
+
         // Clear displayed works to avoid showing stale data from previous tab
         setDisplayedWorks([]);
       } finally {

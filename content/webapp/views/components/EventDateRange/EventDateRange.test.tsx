@@ -3,7 +3,9 @@ import mockToday from '@weco/common/test/utils/date-mocks';
 import { getEarliestFutureDateRange } from '.';
 
 describe('getEarliestFutureDateRange', () => {
-  mockToday({ as: new Date('2022-08-30') });
+  beforeEach(() => {
+    mockToday({ as: new Date('2022-08-30') });
+  });
 
   it('picks the single range available if it’s after now', () => {
     const dateRanges = [

@@ -83,6 +83,7 @@ const ExhibitionGuideStopPage: NextPage<Props> = ({
 
   useEffect(() => {
     if (!headerEl) return;
+
     // We measure the height of the Header element with a ResizeObserver and
     // update the sticky top position of the StickyPlayer element any time it
     // changes

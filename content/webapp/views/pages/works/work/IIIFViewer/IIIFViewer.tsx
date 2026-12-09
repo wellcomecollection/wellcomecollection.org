@@ -35,8 +35,8 @@ import {
 } from '@weco/content/views/pages/works/work/work.helpers';
 import { UiTree } from '@weco/content/views/pages/works/work/work.types';
 
-import { DelayVisibility } from '.';
 import GridViewer from './GridViewer';
+import { DelayVisibility } from './IIIFViewer.styles';
 import ImageViewer from './ImageViewer';
 import ImageViewerControls from './ImageViewerControls';
 import MainViewer from './MainViewer';
@@ -275,6 +275,7 @@ const IIIFViewer: FunctionComponent<IIIFViewerProps> = ({
   const [mainAreaHeight, setMainAreaHeight] = useState(500);
   const [mainAreaWidth, setMainAreaWidth] = useState(1000);
   const [isResizing, setIsResizing] = useState(false);
+
   // Use server-provided tree (items route provides it, images route doesn't need it)
   const [tree, setTree] = useState<UiTree>(initialTree || []);
 
@@ -292,6 +293,7 @@ const IIIFViewer: FunctionComponent<IIIFViewerProps> = ({
   const mainImageService: PartialImageService = {
     '@id': currentCanvas?.imageServiceId,
   };
+
   // We only want to use the IIIF image location if we don't have an image service on the current canvas
   const shouldUseIiifImageLocation = !currentCanvas?.imageServiceId;
   const urlTemplate =
@@ -301,10 +303,12 @@ const IIIFViewer: FunctionComponent<IIIFViewerProps> = ({
   const imageUrl = urlTemplate && urlTemplate({ size: '800,' });
   const hasIiifImage = imageUrl && iiifImageLocation;
   const hasIiifImageService = Boolean(mainImageService['@id'] && currentCanvas);
+
   // we only render certain parts of the UI when hasOnlyRenderableImages is true
   const hasOnlyRenderableImages = !hasNonImagesOrOriginals(
     transformedManifest?.canvases || []
   );
+
   // useFixedSizeList is true when all items are images (using FixedSizeList for virtualization)
   const useFixedSizeList = hasOnlyRenderableImages;
   const hasMultipleCanvases = totalCanvases > 1;

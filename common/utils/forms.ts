@@ -6,6 +6,7 @@ import { ParsedUrlQuery } from 'querystring';
  */
 export function formDataAsUrlQuery(form: HTMLFormElement): ParsedUrlQuery {
   const formData = new FormData(form);
+
   // see: https://github.com/microsoft/TypeScript/issues/30584
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
