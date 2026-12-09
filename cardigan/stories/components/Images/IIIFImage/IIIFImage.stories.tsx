@@ -23,10 +23,7 @@ const meta: Meta<typeof IIIFImage> = {
     sizes: { table: { disable: true } },
     layout: { control: 'radio', options: ['raw', 'fixed'] },
     background: { control: 'color', name: 'Background color (shown on load)' },
-    width: {
-      control: 'number',
-      name: 'Width of requested image',
-    },
+    width: { table: { disable: true } },
   },
 };
 
