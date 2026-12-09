@@ -230,6 +230,13 @@ async function handler(
         continue;
       }
 
+      // A personal choice for the test's flag wins over the test, and leaving
+      // the test out of beta_tests keeps the visitor out of its results
+      if (test.flag && cookies[`toggle_${test.flag}`]) {
+        if (covers(test, path)) removeCookies.push(`toggle_${test.id}`);
+        continue;
+      }
+
       const assignment = assign(test, stored[test.id], bucket);
       entries.push(`${test.id}:${assignment.version}:${assignment.cohort}`);
 

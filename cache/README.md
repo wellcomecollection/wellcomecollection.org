@@ -34,6 +34,7 @@ sequenceDiagram
         RQ->>RQ: Keep each beta_tests entry, or assign a new one from the test id and beta_bucket
         RQ->>RQ: On covered pages, set the flag's cookie for a visitor in the variant
         Note over RQ: A personal toggle_ID of true or false (a test's id) is a preview, kept and not recorded
+        Note over RQ: A personal cookie for a test's flag wins over the test, which then isn't recorded
         RQ->>RQ: Header x-wc-beta-tests: set, bucket, entries (tells the response function what to store)
     end
     RQ->>C: Request, with toggle_* in the cache key

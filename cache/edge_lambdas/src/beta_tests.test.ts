@@ -251,6 +251,79 @@ describe('beta-tests-request', () => {
     expect(request.cookies.toggle_somePhasedFlag).toBeUndefined();
   });
 
+  describe("a personal choice for the test's flag", () => {
+    const choice = { toggle_somePhasedFlag: { value: 'phase3' } };
+
+    it.each([
+      ['variant', 100],
+      ['control', 0],
+    ])(
+      'keeps the choice and leaves out a visitor who would be in the %s',
+      async (_, split) => {
+        const request = await runRequest([{ ...flagTestA, split }], {
+          CookieControl: { value: consented },
+          ...choice,
+        });
+
+        expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+        expect(entriesOf(request)).toBe('');
+      }
+    );
+
+    it('removes a stray test cookie, but leaves a preview to win', async () => {
+      const stray = await runRequest([{ ...flagTestA, split: 100 }], {
+        CookieControl: { value: consented },
+        toggle_testA: { value: 'junk' },
+        ...choice,
+      });
+      const preview = await runRequest([flagTestA], {
+        CookieControl: { value: consented },
+        toggle_testA: { value: 'true' },
+        ...choice,
+      });
+
+      expect(stray.cookies.toggle_testA).toBeUndefined();
+      expect(stray.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+      expect(preview.cookies.toggle_testA.value).toBe('true');
+      expect(preview.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+    });
+
+    it('leaves tests on other flags alone', async () => {
+      const otherTest = {
+        ...testA,
+        id: 'testB',
+        split: 100,
+        flag: 'otherFlag',
+        value: 'true',
+      };
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }, otherTest],
+        { CookieControl: { value: consented }, ...choice }
+      );
+
+      expect(entriesOf(request)).toBe('testB:1:variant');
+      expect(request.cookies.toggle_otherFlag.value).toBe('true');
+      expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+    });
+
+    it('drops a stored entry, which comes back the same once the choice goes', async () => {
+      const cookies = {
+        CookieControl: { value: consented },
+        beta_bucket: { value: '1' },
+      };
+      const before = await runRequest([flagTestA], cookies);
+      const during = await runRequest([flagTestA], {
+        ...cookies,
+        beta_tests: { value: entriesOf(before) },
+        ...choice,
+      });
+      const after = await runRequest([flagTestA], cookies);
+
+      expect(entriesOf(during)).toBe('');
+      expect(entriesOf(after)).toBe(entriesOf(before));
+    });
+  });
+
   describe('previews of a test with a flag', () => {
     const flagTest = { ...testA, flag: 'somePhasedFlag', value: 'phase2' };
     const preview = (value: string) => ({ toggle_testA: { value } });
