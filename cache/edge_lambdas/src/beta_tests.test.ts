@@ -405,6 +405,37 @@ describe('beta-tests-request', () => {
       expect(handoff(request)).toBe('clear');
     });
 
+    it('leaves a visitor out on the page where a link resets the flag', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        { ...consentedVisitor(), toggle_somePhasedFlag: { value: 'phase3' } },
+        '/works/abc',
+        'somePhasedFlag:reset'
+      );
+
+      expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+      expect(entriesOf(request)).toBe('');
+    });
+
+    it('ignores link values the webapp would reject', async () => {
+      const exempt = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        { ...consentedVisitor(), toggle_betaTestsExempt: { value: 'true' } },
+        '/works/abc',
+        'betaTestsExempt:false'
+      );
+      const preview = await runRequest(
+        [{ ...flagTestA, split: 0 }],
+        { ...consentedVisitor(), toggle_testA: { value: 'true' } },
+        '/works/abc',
+        'testA:junk'
+      );
+
+      expect(handoff(exempt)).toBe('clear');
+      expect(preview.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+      expect(entriesOf(preview)).toBe('');
+    });
+
     it('ignores a link it cannot decode', async () => {
       const request = await runRequest(
         [{ ...flagTestA, split: 100 }],

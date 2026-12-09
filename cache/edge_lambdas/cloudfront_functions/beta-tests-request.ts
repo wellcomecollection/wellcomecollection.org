@@ -100,10 +100,31 @@ function covers(test: RunningTest, path: string): boolean {
   return false;
 }
 
+// What a ?toggle= link may set, as the webapp accepts it: a test's own id
+// takes a preview or a reset, and betaTestsExempt can only be turned on or
+// reset. Any other id is a flag, whose phases only the webapp knows.
+function linkValueAccepted(
+  id: string,
+  value: string,
+  tests: RunningTest[]
+): boolean {
+  for (let i = 0; i < tests.length; i++) {
+    if (tests[i].id === id) {
+      return value === 'true' || value === 'false' || value === 'reset';
+    }
+  }
+  if (id === 'betaTestsExempt') return value === 'true' || value === 'reset';
+  return true;
+}
+
 // The visitor's own toggle values by id: their toggle_ cookies, then a
-// ?toggle= link on this request, read the way the webapp reads it, so a link
-// works on the page it opens and not only from the next one
-function personalToggles(request: CloudFrontRequest): Record<string, string> {
+// ?toggle= link on this request, so a link works on the page it opens and not
+// only from the next one. A reset stays as `reset`, since the webapp ignores
+// that toggle's cookie on this request.
+function personalToggles(
+  request: CloudFrontRequest,
+  tests: RunningTest[]
+): Record<string, string> {
   const toggles = Object.create(null) as Record<string, string>;
   const names = Object.keys(request.cookies);
   for (let i = 0; i < names.length; i++) {
@@ -131,9 +152,7 @@ function personalToggles(request: CloudFrontRequest): Record<string, string> {
     ).trim();
     const value =
       separator === -1 ? 'true' : pairs[j].slice(separator + 1).trim();
-    if (!id) continue;
-    if (value === 'reset') delete toggles[id];
-    else toggles[id] = value;
+    if (id && linkValueAccepted(id, value, tests)) toggles[id] = value;
   }
   return toggles;
 }
@@ -211,11 +230,6 @@ async function handler(
     request.headers[VERSION_HEADER] = { value: VERSION };
     const cookies = request.cookies;
 
-    // Staff leave tests with the betaTestsExempt toggle. It stays on the
-    // request so the toggle widget can show it, like any other toggle cookie.
-    const personal = personalToggles(request);
-    const isExempt = personal.betaTestsExempt === 'true';
-
     // Kiosks show a different version of the site to a different audience
     if (cookies.toggle_kioskMode) return request;
 
@@ -226,6 +240,11 @@ async function handler(
       // A missing or unreadable store leaves visitors and their cookies alone
       return request;
     }
+
+    // Staff leave tests with the betaTestsExempt toggle. It stays on the
+    // request so the toggle widget can show it, like any other toggle cookie.
+    const personal = personalToggles(request, tests);
+    const isExempt = personal.betaTestsExempt === 'true';
 
     const path = pagePath(request.uri);
     const requestCookies: Record<string, string> = {};
