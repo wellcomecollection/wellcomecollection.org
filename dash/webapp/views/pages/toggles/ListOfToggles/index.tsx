@@ -4,6 +4,7 @@ import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
 import {
+  betaHistory,
   betaShare,
   personalFeatureFlagValue,
   PublishedBetaTest,
@@ -137,6 +138,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
                         <ToggleDates
                           dateCreated={toggle.dateCreated}
                           dateActivated={toggle.dateActivated}
+                          betaHistory={betaHistory(betaTest)}
                         >
                           <ToggleTitle
                             as="h4"

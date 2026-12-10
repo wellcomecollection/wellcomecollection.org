@@ -4,6 +4,7 @@ import styled, { css } from 'styled-components';
 import { tokens } from '@weco/dash/views/themes/tokens';
 import {
   assignedBetaPhase,
+  betaHistory,
   betaShare,
   parseBetaAssignments,
   personalPhaseValue,
@@ -269,6 +270,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                         dateCreated={flag.dateCreated}
                         dateActivated={flag.dateActivated}
                         activatedLabel="Latest phase public"
+                        betaHistory={betaHistory(betaTest)}
                       >
                         <ToggleTitle as="h4" style={{ display: 'inline' }}>
                           <span id={`heading-${flag.id}`}>{flag.title}</span>

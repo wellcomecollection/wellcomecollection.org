@@ -2,12 +2,15 @@ import { FunctionComponent, ReactNode, useId, useState } from 'react';
 import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
+import { BetaHistoryLine } from '@weco/toggles';
 
 type ToggleDatesProps = {
   dateCreated?: string;
   dateActivated?: string;
   /** What `dateActivated` means for this toggle, e.g. a phased flag only knows its latest phase */
   activatedLabel?: string;
+  /** How a running beta's share has moved, if the flag has one */
+  betaHistory?: BetaHistoryLine[];
   children: ReactNode;
 };
 
@@ -42,8 +45,8 @@ const calculateTimeAgo = (isoString: string): string => {
 const Tooltip = styled.div<{ $visible: boolean }>`
   position: absolute;
   bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  /* From the title's left edge, so long beta lines don't run off the page */
+  left: 0;
   background-color: ${tokens.colors.text.primary};
   color: ${tokens.colors.background.default};
   padding: ${tokens.spacing.xs} ${tokens.spacing.sm};
@@ -64,8 +67,7 @@ const Tooltip = styled.div<{ $visible: boolean }>`
     content: '';
     position: absolute;
     top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
+    left: ${tokens.spacing.md};
     width: 0;
     height: 0;
     border-left: 4px solid transparent;
@@ -82,21 +84,45 @@ const Tooltip = styled.div<{ $visible: boolean }>`
 const HeadingWrapper = styled.div`
   position: relative;
   cursor: help;
+  border-radius: ${tokens.borderRadius.small};
+
+  &:focus-visible {
+    outline: 2px solid ${tokens.colors.primary.dark};
+    outline-offset: 2px;
+  }
 `;
+
+const Dated: FunctionComponent<{ label: string; at: string }> = ({
+  label,
+  at,
+}) => (
+  <div>
+    {label}: {formatDate(at)} ({calculateTimeAgo(at)})
+  </div>
+);
 
 const ToggleDates: FunctionComponent<ToggleDatesProps> = ({
   dateCreated,
   dateActivated,
   activatedLabel = 'Activated',
+  betaHistory = [],
   children,
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipId = useId();
 
-  if (!dateCreated && !dateActivated) return <>{children}</>;
+  if (!dateCreated && !dateActivated && betaHistory.length === 0) {
+    return <>{children}</>;
+  }
 
   return (
+    // Focusable so keyboard users can read the dates too
     <HeadingWrapper
+      tabIndex={0}
+      aria-describedby={tooltipId}
+      onKeyDown={event => {
+        if (event.key === 'Escape') setShowTooltip(false);
+      }}
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
       onFocusCapture={() => setShowTooltip(true)}
@@ -109,17 +135,13 @@ const ToggleDates: FunctionComponent<ToggleDatesProps> = ({
         aria-hidden={!showTooltip}
         $visible={showTooltip}
       >
-        {dateCreated && (
-          <div>
-            <strong>Created:</strong> {formatDate(dateCreated)} (
-            {calculateTimeAgo(dateCreated)})
-          </div>
-        )}
-        {dateActivated && (
-          <div>
-            <strong>{activatedLabel}:</strong> {formatDate(dateActivated)} (
-            {calculateTimeAgo(dateActivated)})
-          </div>
+        {dateCreated && <Dated label="Created" at={dateCreated} />}
+        {dateActivated && <Dated label={activatedLabel} at={dateActivated} />}
+        {betaHistory.map(line => (
+          <Dated key={line.at} label={line.label} at={line.at} />
+        ))}
+        {betaHistory.length > 0 && (
+          <div>Shares are of visitors who accept analytics cookies.</div>
         )}
       </Tooltip>
     </HeadingWrapper>

@@ -14,3 +14,32 @@ export const runningTestFor = (
  */
 export const betaShare = ({ enrolment, split }: Percentages): number =>
   Number(((enrolment * split) / 100).toFixed(1));
+
+export type BetaHistoryLine = { label: string; at: string };
+
+/** How a running test's share has moved, oldest first, for the flag's tooltip. */
+export const betaHistory = (
+  test: PublishedBetaTest | undefined
+): BetaHistoryLine[] => {
+  if (test?.state !== 'running') return [];
+  return test.history.flatMap(entry => {
+    switch (entry.change) {
+      case 'started':
+        return [
+          { label: `Beta started at ${betaShare(entry)}%`, at: entry.at },
+        ];
+      case 'ramped':
+        return [{ label: `Updated to ${betaShare(entry)}%`, at: entry.at }];
+      case 'changed':
+        // A new version reassigns everyone, so it reads as a fresh start
+        return [
+          {
+            label: `Version ${entry.version} started at ${betaShare(entry)}%`,
+            at: entry.at,
+          },
+        ];
+      default:
+        return [];
+    }
+  });
+};
