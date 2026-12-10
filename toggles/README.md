@@ -106,13 +106,13 @@ Start and finish a test from `toggles/webapp`. Each command takes `--env=stage` 
 ```
 yarn startTest --id=newTags --env=prod [--ramp=5]
 yarn rampTest --id=newTags --env=prod
-yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Variant slows the works page"
+yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Limit new joiners while we check a bug report"
 yarn finishTest --id=newTags --env=prod --decision=ship|drop|revise
 yarn showTests [--all]
 ```
 
 - `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
-- `changeTest` is for exceptions, and needs a reason.
+- `changeTest` is for exceptions, and needs a reason. It only affects visitors who haven't joined yet, as anyone already in keeps their group, so lowering enrolment doesn't take a broken variant away from people who have it.
 - `finishTest` stops the test, so nobody is assigned any more and everyone gets what is public. `--decision` records what you decided: `ship` (release it), `drop` (don't release it) or `revise` (try a changed version as a new test). Finishing with `drop` is also the quick way to roll back a broken variant.
 - `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
 
