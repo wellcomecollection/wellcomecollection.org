@@ -45,8 +45,9 @@ const MESSAGES: Record<
     lead: "You're previewing the beta version in this browser,",
     rest: "so you aren't counted.",
   },
+  // Not "the current version": the browser's own flag cookie still applies
   'preview-control': {
-    lead: "You're previewing the current version in this browser,",
+    lead: "You're previewing without the beta in this browser,",
     rest: "so you aren't counted.",
   },
   'opted-out': { lead: "You've opted out of all betas." },
