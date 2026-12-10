@@ -22,6 +22,7 @@ import {
   UiTreeNode,
 } from '@weco/content/views/pages/works/work/work.types';
 
+import { getAccessLabel } from './ArchiveCollection.Contents.helpers';
 import {
   ChevronSpacer,
   compactControlDimensions,
@@ -38,6 +39,7 @@ type ContentsTreeItemRendererProps = {
   highlightCondition?: 'primary' | 'secondary';
   isDarkMode?: boolean;
   rowIndexById?: Record<string, number>;
+  showAccess?: boolean;
 };
 
 const ContentsTreeItemRenderer: FunctionComponent<
@@ -50,6 +52,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
   highlightCondition,
   isDarkMode,
   rowIndexById,
+  showAccess,
 }) => {
   const { isEnhanced } = useAppContext();
 
@@ -87,6 +90,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
       $isEvenRow={rowIndex !== undefined && rowIndex % 2 === 0}
       $indentPx={indentPx}
       $hasControl={hasControl}
+      $showAccess={showAccess}
     >
       <NameCell>
         {isEnhanced && hasControl ? (
@@ -140,6 +144,8 @@ const ContentsTreeItemRenderer: FunctionComponent<
         />
         {getWorkLevelLabel(data.type)}
       </LevelCell>
+
+      {showAccess && <span>{getAccessLabel(data)}</span>}
     </ContentsRow>
   );
 };

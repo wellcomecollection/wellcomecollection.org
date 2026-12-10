@@ -179,6 +179,12 @@ const ArchiveCollectionContents: FunctionComponent<{
     }
   }
 
+  // Only archives that page in full have each row's items (large ones build
+  // rows from `parts`, which carry no access method), and totalResults is
+  // only set for those. Until the first page arrives we don't know which
+  // kind this is, so the column stays hidden.
+  const showAccess = totalResults !== undefined;
+
   const hasMorePages = totalPages !== undefined && page < totalPages;
   const nextBatchSize = Math.min(
     ARCHIVE_COLLECTION_CONTENTS_PAGE_SIZE,
@@ -189,10 +195,11 @@ const ArchiveCollectionContents: FunctionComponent<{
     <div style={{ overflowX: 'auto', width: '100%' }}>
       <div style={{ display: 'inline-table', minWidth: '100%' }}>
         <TreeBand aria-hidden="true">
-          <ContentsHeaderRow>
+          <ContentsHeaderRow $showAccess={showAccess}>
             <span>Name</span>
             <span>Reference</span>
             <span>Level</span>
+            {showAccess && <span>Access</span>}
           </ContentsHeaderRow>
         </TreeBand>
 
@@ -210,7 +217,7 @@ const ArchiveCollectionContents: FunctionComponent<{
             setTabbableId={setTabbableId}
             workAncestors={archiveAncestorArray}
             ItemRenderer={ContentsTreeItemRenderer}
-            itemRendererProps={{ rowIndexById }}
+            itemRendererProps={{ rowIndexById, showAccess }}
             firstItemTabbable={false}
             shouldFetchChildren={isLargeArchive}
             showFirstLevelGuideline
@@ -220,7 +227,7 @@ const ArchiveCollectionContents: FunctionComponent<{
 
         {totalResults !== undefined && (
           <TreeBand>
-            <ContentsFooterRow>
+            <ContentsFooterRow $showAccess={showAccess}>
               <NameCell>
                 <ChevronSpacer />
                 {hasMorePages && (
