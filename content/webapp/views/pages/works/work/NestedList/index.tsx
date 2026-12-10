@@ -30,6 +30,7 @@ const NestedList: FunctionComponent<NestedListProps> = ({
   isDarkMode = false,
   itemRendererProps,
   isCompact,
+  getItemAriaLabel,
 }: NestedListProps) => {
   const { isEnhanced } = useAppContext();
   return (
@@ -65,6 +66,7 @@ const NestedList: FunctionComponent<NestedListProps> = ({
                 isDarkMode={isDarkMode}
                 itemRendererProps={itemRendererProps}
                 isCompact={isCompact}
+                getItemAriaLabel={getItemAriaLabel}
               />
             )
           );
@@ -77,6 +79,7 @@ export default NestedList;
 
 export { TreeControl } from './NestedList.styles';
 export {
+  getAriaLabel,
   getTabbableIds,
   getWorkLevelLabel,
   updateChildren,

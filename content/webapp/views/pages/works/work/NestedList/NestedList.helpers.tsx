@@ -41,6 +41,7 @@ export type ListProps = {
     | FunctionComponent<DownloadItemRendererProps>
     | FunctionComponent<WorkItemRendererProps>;
   isCompact?: boolean;
+  getItemAriaLabel?: (item: UiTreeNode) => string;
 };
 
 export const isTreeDataWork = (

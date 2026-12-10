@@ -158,6 +158,7 @@ const ListItem: FunctionComponent<ListItemProps> = ({
   isDarkMode = false,
   itemRendererProps,
   isCompact,
+  getItemAriaLabel = getAriaLabel,
 }: ListItemProps) => {
   const { isEnhanced } = useAppContext();
   const isSelected =
@@ -235,7 +236,7 @@ const ListItem: FunctionComponent<ListItemProps> = ({
             : undefined
           : undefined
       }
-      aria-label={isEnhanced ? getAriaLabel(item) : undefined}
+      aria-label={isEnhanced ? getItemAriaLabel(item) : undefined}
       aria-selected={isEnhanced ? isSelected : undefined}
       tabIndex={getTabIndex({
         isEnhanced,
@@ -365,6 +366,7 @@ const ListItem: FunctionComponent<ListItemProps> = ({
           isDarkMode={isDarkMode}
           itemRendererProps={itemRendererProps}
           isCompact={isCompact}
+          getItemAriaLabel={getItemAriaLabel}
         />
       )}
     </TreeItem>
