@@ -63,8 +63,11 @@ const MESSAGES: Record<
 type BetaStatusLineProps = {
   test: PublishedBetaTest | undefined;
   hasOwnChoice: boolean;
-  /** How to describe the browser's own choice, e.g. "You've chosen Phase 2 for this browser." */
-  ownChoiceLead: string;
+  /**
+   * How to describe the browser's own choice, e.g. "You've chosen Phase 2 for
+   * this browser.", or nothing for a cookie value the site ignores
+   */
+  ownChoiceLead?: string;
   context: BetaContext;
 };
 
@@ -79,7 +82,12 @@ const BetaStatusLine: FunctionComponent<BetaStatusLineProps> = ({
 
   const { lead, rest } =
     status === 'own-choice'
-      ? { lead: ownChoiceLead, rest: 'That overrides the beta.' }
+      ? {
+          // The request function counts any value, even one the site ignores
+          lead:
+            ownChoiceLead ?? 'This browser has its own setting for this flag.',
+          rest: 'That overrides the beta.',
+        }
       : MESSAGES[status];
   const isOptedOut = status === 'opted-out';
   const canOptOut = status === 'assigned' || status === 'not-assigned';
