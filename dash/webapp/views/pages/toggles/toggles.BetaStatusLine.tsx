@@ -1,4 +1,4 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
@@ -79,6 +79,19 @@ const BetaStatusLine: FunctionComponent<BetaStatusLineProps> = ({
   context,
 }) => {
   const status = betaStatus({ test, hasOwnChoice, ...context });
+  const isOptedOut = status === 'opted-out';
+  const canOptOut = status === 'assigned' || status === 'not-assigned';
+  const hasButton = isOptedOut || canOptOut;
+
+  // Opting back in can leave a line with no button, so focus moves to the line
+  // rather than being lost with the button
+  const lineRef = useRef<HTMLParagraphElement>(null);
+  const wasClicked = useRef(false);
+  useEffect(() => {
+    if (wasClicked.current && !hasButton) lineRef.current?.focus();
+    wasClicked.current = false;
+  }, [status, hasButton]);
+
   if (status === 'hidden') return null;
 
   const { lead, rest } =
@@ -90,20 +103,21 @@ const BetaStatusLine: FunctionComponent<BetaStatusLineProps> = ({
           rest: 'That overrides the beta.',
         }
       : MESSAGES[status];
-  const isOptedOut = status === 'opted-out';
-  const canOptOut = status === 'assigned' || status === 'not-assigned';
 
   return (
-    <Line aria-live="polite">
+    <Line aria-live="polite" ref={lineRef} tabIndex={-1}>
       <span>
         <strong>{lead}</strong>
         {rest && ` ${rest}`}
       </span>
       {/* One button for both, so focus stays on it when its text changes */}
-      {(isOptedOut || canOptOut) && (
+      {hasButton && (
         <LineButton
           type="button"
-          onClick={() => context.setOptedOut(!isOptedOut)}
+          onClick={() => {
+            wasClicked.current = true;
+            context.setOptedOut(!isOptedOut);
+          }}
         >
           {isOptedOut ? 'Opt back in' : 'Opt out of all betas'}
         </LineButton>
