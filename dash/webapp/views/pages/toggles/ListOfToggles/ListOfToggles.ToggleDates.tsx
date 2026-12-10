@@ -1,4 +1,10 @@
-import { FunctionComponent, ReactNode, useId, useState } from 'react';
+import {
+  FunctionComponent,
+  ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from 'react';
 import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
@@ -116,6 +122,16 @@ const ToggleDates: FunctionComponent<ToggleDatesProps> = ({
   const showTooltip = (isHovered || isFocused) && !isDismissed;
   const tooltipId = useId();
 
+  // On the document, so Escape works when hover opened it and focus is elsewhere
+  useEffect(() => {
+    if (!showTooltip) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsDismissed(true);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [showTooltip]);
+
   if (!dateCreated && !dateActivated && betaHistory.length === 0) {
     return <>{children}</>;
   }
@@ -125,9 +141,6 @@ const ToggleDates: FunctionComponent<ToggleDatesProps> = ({
     <HeadingWrapper
       tabIndex={0}
       aria-describedby={tooltipId}
-      onKeyDown={event => {
-        if (event.key === 'Escape') setIsDismissed(true);
-      }}
       onMouseEnter={() => {
         setIsHovered(true);
         setIsDismissed(false);
