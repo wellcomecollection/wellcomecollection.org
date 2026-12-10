@@ -20,8 +20,18 @@ const THUMBNAIL_FOCUS_WINDOW_MS = 500;
 const useFocusCloseButtonOnSelect = (
   imageId: string | undefined,
   isFromUrlChange: boolean,
-  closeButtonRef: RefObject<HTMLElement | null>
+  closeButtonRef: RefObject<HTMLElement | null>,
+  panelRef: RefObject<HTMLElement | null>,
+  isFullScreen: boolean,
+  linkedImageId: string | undefined
 ) => {
+  const pageLoadImageId = useRef(linkedImageId);
+
+  const isFullScreenRef = useRef(isFullScreen);
+  useEffect(() => {
+    isFullScreenRef.current = isFullScreen;
+  });
+
   const hasTakenOver = useRef(false);
   const steppedFrom = useRef<{
     focused: HTMLElement;
@@ -36,6 +46,8 @@ const useFocusCloseButtonOnSelect = (
     }
 
     hasTakenOver.current = false;
+    const isFromPageLoad = imageId === pageLoadImageId.current;
+    pageLoadImageId.current = undefined;
     const active = document.activeElement;
     const step =
       steppedFrom.current ??
@@ -46,6 +58,8 @@ const useFocusCloseButtonOnSelect = (
 
     // Worked out when it's needed, as the step may remove what had focus
     const target = () => {
+      if (isFromPageLoad)
+        return isFullScreenRef.current ? panelRef.current : null;
       if (!step) return closeButtonRef.current;
 
       const { focused, stepButton } = step;
