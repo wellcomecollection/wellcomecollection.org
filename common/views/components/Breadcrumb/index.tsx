@@ -71,10 +71,12 @@ const Breadcrumb: FunctionComponent<BreadcrumbItems> = ({
       <BreadcrumbList>
         {visibleItems.map(({ text, url, prefix }, i) => {
           const LinkOrSpanTag = url ? 'a' : 'span';
-          const itemClassName = typography('body', 'sm', 'regular');
 
-          const itemContent = (
-            <>
+          return (
+            <BreadcrumbListItem
+              key={prefix ? `${prefix}-${text}` : text}
+              className={typography('body', 'sm', 'regular')}
+            >
               {i > 0 && (
                 <Space
                   as="span"
@@ -97,19 +99,6 @@ const Breadcrumb: FunctionComponent<BreadcrumbItems> = ({
               >
                 {text}
               </LinkOrSpanTag>
-            </>
-          );
-
-          return (
-            <BreadcrumbListItem
-              key={prefix ? `${prefix}-${text}` : text}
-              className={itemClassName}
-            >
-              {prefix ? (
-                <b className={itemClassName}>{itemContent}</b>
-              ) : (
-                itemContent
-              )}
             </BreadcrumbListItem>
           );
         })}
