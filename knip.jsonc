@@ -45,10 +45,6 @@
       ],
       "ignore": ["prismicio-types.d.ts"],
       "ignoreDependencies": [
-        // Plugins in babel.js, the preset the webapps' babel configs load by
-        // name, which knip can't follow
-        "babel-plugin-dynamic-import-node",
-        "babel-plugin-styled-components",
         // Named in slicemachine.config.json, and provides the
         // start-slicemachine binary behind `yarn slicemachine`
         "@slicemachine/adapter-next",

@@ -128,6 +128,10 @@ export const cookiesTableCopy = {
       'Vimeo',
       `We embed videos on our websites from our official Vimeo channel. With permission we collect data on how you interact with these videos.<br />This information helps us improve the digital content we create. <a href="https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies" target="_blank" rel="noopener noreferrer">Visit Vimeo to see a full list of cookies and their uses</a>.`,
     ],
+    [
+      'Wellcome Collection (beta_tests, beta_bucket)',
+      `With your permission, we sometimes show a proportion of visitors a new version of a page or feature before we release it to everyone, so we can see whether it improves your experience. Both cookies last six months.`,
+    ],
   ],
   '[marketing_cookies_table]': [
     ['Provider', 'Purpose'],

@@ -291,75 +291,6 @@ describe('getTogglesFromContext', () => {
     });
   });
 
-  describe('tests', () => {
-    // getTogglesFromContext uses the test IDs dynamically, so we cast
-    // the result to access arbitrary keys
-    it('returns true when cookie is "true"', () => {
-      const togglesResp = {
-        ...defaultTogglesResp,
-        tests: [
-          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
-        ],
-      } as unknown as TogglesResp;
-
-      const result = getTogglesFromContext(
-        togglesResp,
-        createContext({ toggle_sampleTest: 'true' })
-      );
-
-      expect((result.tests as Record<string, unknown>).sampleTest).toBe(true);
-    });
-
-    it('returns false when cookie is "false"', () => {
-      const togglesResp = {
-        ...defaultTogglesResp,
-        tests: [
-          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
-        ],
-      } as unknown as TogglesResp;
-
-      const result = getTogglesFromContext(
-        togglesResp,
-        createContext({ toggle_sampleTest: 'false' })
-      );
-
-      expect((result.tests as Record<string, unknown>).sampleTest).toBe(false);
-    });
-
-    it('returns undefined when no cookie is set', () => {
-      const togglesResp = {
-        ...defaultTogglesResp,
-        tests: [
-          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
-        ],
-      } as unknown as TogglesResp;
-
-      const result = getTogglesFromContext(togglesResp, createContext());
-
-      expect(
-        (result.tests as Record<string, unknown>).sampleTest
-      ).toBeUndefined();
-    });
-
-    it('returns undefined when cookie is any non-boolean string', () => {
-      const togglesResp = {
-        ...defaultTogglesResp,
-        tests: [
-          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
-        ],
-      } as unknown as TogglesResp;
-
-      const result = getTogglesFromContext(
-        togglesResp,
-        createContext({ toggle_sampleTest: 'maybe' })
-      );
-
-      expect(
-        (result.tests as Record<string, unknown>).sampleTest
-      ).toBeUndefined();
-    });
-  });
-
   describe('modes', () => {
     const modeDefinition = {
       id: 'kioskMode',
@@ -624,21 +555,6 @@ describe('getTogglesFromContext', () => {
 
       // Falls back to defaultValue
       expect(result.featureFlags.conceptsSearch).toBe(true);
-    });
-
-    it('overrides an A/B test value', () => {
-      const togglesResp = {
-        ...defaultTogglesResp,
-        tests: [
-          { id: 'sampleTest', title: 'Sample', paths: ['/'], state: 'ready' },
-        ],
-      } as unknown as TogglesResp;
-
-      const result = getTogglesFromContext(togglesResp, createContext(), {
-        sampleTest: 'false',
-      });
-
-      expect((result.tests as Record<string, unknown>).sampleTest).toBe(false);
     });
 
     it('overrides a mode to a valid option, beating the cookie', () => {

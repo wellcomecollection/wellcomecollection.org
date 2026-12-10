@@ -454,6 +454,7 @@ test.describe('Desktop', () => {
           window as unknown as {
             dataLayer: {
               event?: string;
+              resize_method?: string;
               resize_direction?: string;
               width?: number;
             }[];
@@ -461,6 +462,7 @@ test.describe('Desktop', () => {
         ).dataLayer.filter(event => event.event === 'sidebar_resize')
       );
       expect(events).toHaveLength(1);
+      expect(events[0].resize_method).toBe('drag');
       expect(events[0].resize_direction).toBe('increase');
       expect(events[0].width).toBeGreaterThan(6);
     });

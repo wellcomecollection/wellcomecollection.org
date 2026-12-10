@@ -75,7 +75,7 @@ To add a new mode:
 
 ### 4. Beta tests
 
-A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. The webapp finds out a visitor's group from the test's `toggle_{id}` cookie, which is `true` for the variant and `false` for the control.
+A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. For a visitor in a test's variant, the function sets the test's flag on the request, so the webapp reads it like any other flag value. The test's own `toggle_{id}` cookie is only a staff preview.
 
 Some words used below:
 
@@ -97,7 +97,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 To preview a running test, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. Unlike setting only the flag's cookie, this tells the edge function it's a preview, so you aren't assigned or counted in the results. Before a test is running, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
 
-Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
+Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first. `startTest` also refuses if another test on the same flag is running on the same environment, as only one beta test can run on a flag at a time there.
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 
@@ -106,13 +106,13 @@ Start and finish a test from `toggles/webapp`. Each command takes `--env=stage` 
 ```
 yarn startTest --id=newTags --env=prod [--ramp=5]
 yarn rampTest --id=newTags --env=prod
-yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Variant slows the works page"
+yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Limit new joiners while we check a bug report"
 yarn finishTest --id=newTags --env=prod --decision=ship|drop|revise
 yarn showTests [--all]
 ```
 
 - `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
-- `changeTest` is for exceptions, and needs a reason.
+- `changeTest` is for exceptions, and needs a reason. It only affects visitors who haven't joined yet, as anyone already in keeps their group, so lowering enrolment doesn't take a broken variant away from people who have it.
 - `finishTest` stops the test, so nobody is assigned any more and everyone gets what is public. `--decision` records what you decided: `ship` (release it), `drop` (don't release it) or `revise` (try a changed version as a new test). Finishing with `drop` is also the quick way to roll back a broken variant.
 - `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
 
@@ -259,8 +259,6 @@ The links below use the home page, but the `?toggle=` part works on any page, e.
 | Phased flag                                         | `https://wellcomecollection.org/?toggle={toggle_id}:{phase_id}` | `https://wellcomecollection.org/?toggle={toggle_id}:reset` |
 | Phased flag, off for you (once a phase is public)   | `https://wellcomecollection.org/?toggle={toggle_id}:off`        | `https://wellcomecollection.org/?toggle={toggle_id}:reset` |
 | Mode                                                | `https://wellcomecollection.org/?toggle={mode_id}:{option_id}`  | `https://wellcomecollection.org/?toggle={mode_id}:reset`   |
-| A/B test (test group)                               | `https://wellcomecollection.org/?toggle={test_id}`              | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
-| A/B test (control group)                            | `https://wellcomecollection.org/?toggle={test_id}:false`        | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
 
 - Combine them with commas, e.g. `https://wellcomecollection.org/?toggle={toggle_id},{toggle_id}:{phase_id},{mode_id}:{option_id}`
 - `:off` only works on experimental feature flags, and on phased flags once a phase is public. On any other toggle it's ignored, like any other invalid value
