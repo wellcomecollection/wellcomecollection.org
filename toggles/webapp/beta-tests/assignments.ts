@@ -43,10 +43,10 @@ export function parseBetaAssignments(
 /**
  * The phase of a phased flag that this browser gets from a running beta, or
  * undefined if it gets none: not in the test's variant, or a phase that
- * isn't ahead of the public one, so it would change nothing. A preview cookie
- * for the test (`toggle_<testId>`) counts as the variant when `true` and the
- * control when `false`, as it does in the request function. It doesn't look
- * at the browser's own choice for the flag.
+ * isn't ahead of the public one, so it would change nothing. The order is the
+ * request function's: a preview cookie for the test (`toggle_<testId>`) wins,
+ * `true` as the variant and `false` as the control, then the browser's own
+ * choice for the flag, which keeps it out of the test, then the assignment.
  */
 export function assignedBetaPhase(
   flag: {
@@ -55,12 +55,13 @@ export function assignedBetaPhase(
   },
   test: PublishedBetaTest | undefined,
   assignments: Record<string, BetaAssignment>,
-  previews: Record<string, string> = {}
+  previews: Record<string, string> = {},
+  hasOwnChoice = false
 ): string | undefined {
   if (test?.state !== 'running' || test.value === undefined) return undefined;
 
   const preview = previews[test.id];
-  let cohort = assignments[test.id]?.cohort;
+  let cohort = hasOwnChoice ? undefined : assignments[test.id]?.cohort;
   if (preview === 'true') cohort = 'variant';
   if (preview === 'false') cohort = 'control';
   if (cohort !== 'variant') return undefined;

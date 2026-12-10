@@ -224,11 +224,15 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         const betaTest = runningTestFor(flag.id, betaTests);
         const personal = personalPhaseValue(flag, phasedFlagStates[flag.id]);
 
-        // The browser's own choice takes priority over what a beta gives it
-        const betaPhase =
-          personal === undefined
-            ? assignedBetaPhase(flag, betaTest, betaAssignments, betaPreviews)
-            : undefined;
+        // In the request function's order: a preview, then the browser's own
+        // choice, then the assignment
+        const betaPhase = assignedBetaPhase(
+          flag,
+          betaTest,
+          betaAssignments,
+          betaPreviews,
+          personal !== undefined
+        );
         const steps = phaseLadder(flag, betaPhase ?? personal);
 
         const select = (stepId: string) => {

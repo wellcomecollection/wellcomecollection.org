@@ -58,6 +58,13 @@ describe('assignedBetaPhase', () => {
     ).toBeUndefined();
   });
 
+  it("puts a preview before the browser's own choice, and that before the assignment", () => {
+    expect(assignedBetaPhase(flag, test, {}, { testOne: 'true' }, true)).toBe(
+      'phase3'
+    );
+    expect(assignedBetaPhase(flag, test, variant, {}, true)).toBeUndefined();
+  });
+
   it('is nothing when there is no running test', () => {
     expect(assignedBetaPhase(flag, undefined, variant)).toBeUndefined();
     expect(
