@@ -123,10 +123,9 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
             isExperimental && isPublicOn && !isOn;
           const betaTest = runningTestFor(toggle.id, betaTests);
           const betaRunning = betaTest?.running;
-          const ownValue = personalFeatureFlagValue(
-            toggle,
-            getCookie(`toggle_${toggle.id}`) as string | undefined
-          );
+          const ownCookie = getCookie(`toggle_${toggle.id}`) as
+            string | undefined;
+          const ownValue = personalFeatureFlagValue(toggle, ownCookie);
 
           return (
             <ToggleListItem key={toggle.id} id={`toggle-${toggle.id}`}>
@@ -181,8 +180,12 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
                     )}
                     <BetaStatusLine
                       test={betaTest}
-                      hasOwnChoice={ownValue !== undefined}
-                      ownChoiceLead={`You've turned this ${ownValue ? 'on' : 'off'} for this browser.`}
+                      hasOwnChoice={ownCookie !== undefined}
+                      ownChoiceLead={
+                        ownValue === undefined
+                          ? undefined
+                          : `You've turned this ${ownValue ? 'on' : 'off'} for this browser.`
+                      }
                       context={betaContext}
                     />
                   </ToggleInfo>

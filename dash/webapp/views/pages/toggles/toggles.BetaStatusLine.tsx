@@ -1,4 +1,4 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
@@ -45,8 +45,9 @@ const MESSAGES: Record<
     lead: "You're previewing the beta version in this browser,",
     rest: "so you aren't counted.",
   },
+  // Not "the current version": the browser's own flag cookie still applies
   'preview-control': {
-    lead: "You're previewing the current version in this browser,",
+    lead: "You're previewing without the beta in this browser,",
     rest: "so you aren't counted.",
   },
   'opted-out': { lead: "You've opted out of all betas." },
@@ -63,8 +64,11 @@ const MESSAGES: Record<
 type BetaStatusLineProps = {
   test: PublishedBetaTest | undefined;
   hasOwnChoice: boolean;
-  /** How to describe the browser's own choice, e.g. "You've chosen Phase 2 for this browser." */
-  ownChoiceLead: string;
+  /**
+   * How to describe the browser's own choice, e.g. "You've chosen Phase 2 for
+   * this browser.", or nothing for a cookie value the site ignores
+   */
+  ownChoiceLead?: string;
   context: BetaContext;
 };
 
@@ -75,26 +79,45 @@ const BetaStatusLine: FunctionComponent<BetaStatusLineProps> = ({
   context,
 }) => {
   const status = betaStatus({ test, hasOwnChoice, ...context });
+  const isOptedOut = status === 'opted-out';
+  const canOptOut = status === 'assigned' || status === 'not-assigned';
+  const hasButton = isOptedOut || canOptOut;
+
+  // Opting back in can leave a line with no button, so focus moves to the line
+  // rather than being lost with the button
+  const lineRef = useRef<HTMLParagraphElement>(null);
+  const wasClicked = useRef(false);
+  useEffect(() => {
+    if (wasClicked.current && !hasButton) lineRef.current?.focus();
+    wasClicked.current = false;
+  }, [status, hasButton]);
+
   if (status === 'hidden') return null;
 
   const { lead, rest } =
     status === 'own-choice'
-      ? { lead: ownChoiceLead, rest: 'That overrides the beta.' }
+      ? {
+          // The request function counts any value, even one the site ignores
+          lead:
+            ownChoiceLead ?? 'This browser has its own setting for this flag.',
+          rest: 'That overrides the beta.',
+        }
       : MESSAGES[status];
-  const isOptedOut = status === 'opted-out';
-  const canOptOut = status === 'assigned' || status === 'not-assigned';
 
   return (
-    <Line aria-live="polite">
+    <Line aria-live="polite" ref={lineRef} tabIndex={-1}>
       <span>
         <strong>{lead}</strong>
         {rest && ` ${rest}`}
       </span>
       {/* One button for both, so focus stays on it when its text changes */}
-      {(isOptedOut || canOptOut) && (
+      {hasButton && (
         <LineButton
           type="button"
-          onClick={() => context.setOptedOut(!isOptedOut)}
+          onClick={() => {
+            wasClicked.current = true;
+            context.setOptedOut(!isOptedOut);
+          }}
         >
           {isOptedOut ? 'Opt back in' : 'Opt out of all betas'}
         </LineButton>
