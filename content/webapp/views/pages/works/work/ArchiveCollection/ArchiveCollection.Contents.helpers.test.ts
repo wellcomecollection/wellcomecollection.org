@@ -1,6 +1,9 @@
 import { TreeDataWork } from '@weco/content/views/pages/works/work/work.types';
 
-import { getAccessLabel } from './ArchiveCollection.Contents.helpers';
+import {
+  getAccessLabel,
+  getRowAriaLabelWithAccess,
+} from './ArchiveCollection.Contents.helpers';
 
 const physicalItem = (methodId: string) => ({
   type: 'Item' as const,
@@ -44,9 +47,9 @@ const online = [
 
 describe('getAccessLabel', () => {
   it.each(['Collection', 'Section', 'Series'] as const)(
-    'shows -- for a %s',
+    'has no label for a %s',
     type => {
-      expect(getAccessLabel(makeWork({ type }))).toBe('--');
+      expect(getAccessLabel(makeWork({ type }))).toBeUndefined();
     }
   );
 
@@ -86,13 +89,35 @@ describe('getAccessLabel', () => {
   });
 
   // e.g. a digitised item that's closed or restricted, so not online
-  it('shows -- when view-online is the only method and the work is not online', () => {
+  it('has no label when view-online is the only method and the work is not online', () => {
     expect(
       getAccessLabel(makeWork({ items: [physicalItem('view-online')] }))
-    ).toBe('--');
+    ).toBeUndefined();
   });
 
-  it('shows -- for a work with no items', () => {
-    expect(getAccessLabel(makeWork({ items: undefined }))).toBe('--');
+  it('has no label for a work with no items', () => {
+    expect(getAccessLabel(makeWork({ items: undefined }))).toBeUndefined();
+  });
+});
+
+describe('getRowAriaLabelWithAccess', () => {
+  it('adds the access label to the row label', () => {
+    expect(
+      getRowAriaLabelWithAccess({
+        openStatus: false,
+        data: makeWork({ items: [physicalItem('online-request')] }),
+      })
+    ).toBe(
+      'Newspaper clipping, reference number PP/TLC/A.1/1, Item, View in person'
+    );
+  });
+
+  it('leaves the row label alone when there is no access label', () => {
+    expect(
+      getRowAriaLabelWithAccess({
+        openStatus: true,
+        data: makeWork({ type: 'Section', referenceNumber: 'PP/TLC/A' }),
+      })
+    ).toBe('Newspaper clipping, reference number PP/TLC/A, Section');
   });
 });

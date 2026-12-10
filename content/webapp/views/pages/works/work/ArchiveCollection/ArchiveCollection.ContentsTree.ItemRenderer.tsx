@@ -145,7 +145,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
         {getWorkLevelLabel(data.type)}
       </LevelCell>
 
-      {showAccess && <span>{getAccessLabel(data)}</span>}
+      {showAccess && <span>{getAccessLabel(data) ?? '--'}</span>}
     </ContentsRow>
   );
 };

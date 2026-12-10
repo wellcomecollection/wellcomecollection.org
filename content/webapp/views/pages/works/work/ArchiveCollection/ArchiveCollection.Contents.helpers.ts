@@ -1,7 +1,9 @@
 import { isAvailableOnline } from '@weco/content/utils/works';
-import { TreeDataWork } from '@weco/content/views/pages/works/work/work.types';
-
-const NO_ACCESS_LABEL = '--';
+import { getAriaLabel } from '@weco/content/views/pages/works/work/NestedList';
+import {
+  TreeDataWork,
+  UiTreeNode,
+} from '@weco/content/views/pages/works/work/work.types';
 
 // Checked in order, so a work with items accessed in more than one way gets
 // the most accessible label. "View online" isn't here because it comes from
@@ -15,11 +17,11 @@ const accessMethodLabels: { methodIds: string[]; label: string }[] = [
 
 /**
  * The label for a row's Access column. Collections, sections and series
- * have no items of their own, so they get NO_ACCESS_LABEL, as does a work
- * whose items have none of the access methods we label.
+ * have no items of their own, so they get undefined, as does a work whose
+ * items have none of the access methods we label.
  */
-export function getAccessLabel(work: TreeDataWork): string {
-  if (work.type !== 'Work') return NO_ACCESS_LABEL;
+export function getAccessLabel(work: TreeDataWork): string | undefined {
+  if (work.type !== 'Work') return undefined;
   if (isAvailableOnline(work)) return 'View online';
 
   const methodIds = new Set(
@@ -32,9 +34,14 @@ export function getAccessLabel(work: TreeDataWork): string {
     )
   );
 
-  return (
-    accessMethodLabels.find(({ methodIds: ids }) =>
-      ids.some(id => methodIds.has(id))
-    )?.label ?? NO_ACCESS_LABEL
-  );
+  return accessMethodLabels.find(({ methodIds: ids }) =>
+    ids.some(id => methodIds.has(id))
+  )?.label;
+}
+
+// The column header is aria-hidden, so each row's label reads out its cells
+export function getRowAriaLabelWithAccess(item: UiTreeNode): string {
+  const accessLabel = getAccessLabel(item.data as TreeDataWork);
+  const label = getAriaLabel(item);
+  return accessLabel ? `${label}, ${accessLabel}` : label;
 }

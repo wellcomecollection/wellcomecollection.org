@@ -24,6 +24,7 @@ import NestedList, {
 } from '@weco/content/views/pages/works/work/NestedList';
 import { UiTree } from '@weco/content/views/pages/works/work/work.types';
 
+import { getRowAriaLabelWithAccess } from './ArchiveCollection.Contents.helpers';
 import ContentsTreeItemRenderer from './ArchiveCollection.ContentsTree.ItemRenderer';
 import {
   ChevronSpacer,
@@ -218,6 +219,9 @@ const ArchiveCollectionContents: FunctionComponent<{
             workAncestors={archiveAncestorArray}
             ItemRenderer={ContentsTreeItemRenderer}
             itemRendererProps={{ rowIndexById, showAccess }}
+            getItemAriaLabel={
+              showAccess ? getRowAriaLabelWithAccess : undefined
+            }
             firstItemTabbable={false}
             shouldFetchChildren={isLargeArchive}
             showFirstLevelGuideline
