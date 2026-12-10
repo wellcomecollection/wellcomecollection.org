@@ -7,7 +7,6 @@ import {
   personalFeatureFlagValue,
   personalPhaseValue,
   PhasedFlags,
-  Tests,
   TOGGLE_OFF_VALUE,
   TOGGLE_RESET_VALUE,
   Toggles,
@@ -388,27 +387,6 @@ export function getTogglesFromContext(
     };
   }, {} as PhasedFlags);
 
-  const tests = togglesResp.tests.reduce((acc, test) => {
-    function testToggleValue(Id: string): boolean | undefined {
-      const override = overrides[Id];
-      if (override === 'true') return true;
-      if (override === 'false') return false;
-      const cookieValue = allCookies[`toggle_${Id}`];
-      switch (cookieValue) {
-        case 'true':
-          return true;
-        case 'false':
-          return false;
-        default:
-          return undefined;
-      }
-    }
-    return {
-      ...acc,
-      [test.id]: testToggleValue(test.id),
-    };
-  }, {} as Tests);
-
   // Ready tests too, as a test started on stage stays ready in toggles.json.
   // A test without paths (an old or hand-edited toggles.json) is skipped, as
   // an undefined value here would fail every page's serialisation.
@@ -427,7 +405,7 @@ export function getTogglesFromContext(
     return { ...acc, [mode.id]: current };
   }, {} as Modes);
 
-  return { featureFlags, phasedFlags, tests, betaTestPaths, modes };
+  return { featureFlags, phasedFlags, betaTestPaths, modes };
 }
 
 export default togglesHandler;

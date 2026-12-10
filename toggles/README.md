@@ -75,7 +75,7 @@ To add a new mode:
 
 ### 4. Beta tests
 
-A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. The webapp finds out a visitor's group from the test's `toggle_{id}` cookie, which is `true` for the variant and `false` for the control.
+A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. For a visitor in a test's variant, the function sets the test's flag on the request, so the webapp reads it like any other flag value. The test's own `toggle_{id}` cookie is only a staff preview.
 
 Some words used below:
 
@@ -259,8 +259,6 @@ The links below use the home page, but the `?toggle=` part works on any page, e.
 | Phased flag                                         | `https://wellcomecollection.org/?toggle={toggle_id}:{phase_id}` | `https://wellcomecollection.org/?toggle={toggle_id}:reset` |
 | Phased flag, off for you (once a phase is public)   | `https://wellcomecollection.org/?toggle={toggle_id}:off`        | `https://wellcomecollection.org/?toggle={toggle_id}:reset` |
 | Mode                                                | `https://wellcomecollection.org/?toggle={mode_id}:{option_id}`  | `https://wellcomecollection.org/?toggle={mode_id}:reset`   |
-| A/B test (test group)                               | `https://wellcomecollection.org/?toggle={test_id}`              | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
-| A/B test (control group)                            | `https://wellcomecollection.org/?toggle={test_id}:false`        | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
 
 - Combine them with commas, e.g. `https://wellcomecollection.org/?toggle={toggle_id},{toggle_id}:{phase_id},{mode_id}:{option_id}`
 - `:off` only works on experimental feature flags, and on phased flags once a phase is public. On any other toggle it's ignored, like any other invalid value

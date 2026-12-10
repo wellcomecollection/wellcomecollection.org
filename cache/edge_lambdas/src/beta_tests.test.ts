@@ -45,6 +45,12 @@ const testA: RunningTest = {
   paths: ['/works'],
 };
 
+const flagTestA: RunningTest = {
+  ...testA,
+  flag: 'somePhasedFlag',
+  value: 'phase2',
+};
+
 function requestEvent(uri: string, cookies: Cookies) {
   return {
     version: '1.0',
@@ -73,8 +79,8 @@ function entriesOf(request: { headers: Record<string, { value: string }> }) {
 }
 
 describe('beta-tests-request', () => {
-  it('assigns a consenting visitor and writes the cohort onto a covered request', async () => {
-    const request = await runRequest([testA], {
+  it('assigns a consenting visitor and sets the flag on a covered request for the variant', async () => {
+    const request = await runRequest([flagTestA], {
       CookieControl: { value: consented },
     });
 
@@ -84,7 +90,10 @@ describe('beta-tests-request', () => {
     expect(Number(bucket)).toBeLessThan(10000);
     expect(entries).toMatch(/^testA:1:(variant|control)$/);
     const isVariant = entries.endsWith('variant');
-    expect(request.cookies.toggle_testA.value).toBe(String(isVariant));
+    expect(request.cookies.toggle_somePhasedFlag?.value).toBe(
+      isVariant ? 'phase2' : undefined
+    );
+    expect(request.cookies.toggle_testA).toBeUndefined();
   });
 
   it('records the assignment but leaves the cache key alone on a page the test does not cover', async () => {
@@ -109,9 +118,9 @@ describe('beta-tests-request', () => {
   });
 
   it('covers client-side navigation through /_next/data', async () => {
-    const homepageTest = { ...testA, paths: ['/'] };
+    const homepageTest = { ...flagTestA, split: 100, paths: ['/'] };
     const covered = await runRequest(
-      [testA],
+      [{ ...flagTestA, split: 100 }],
       { CookieControl: { value: consented } },
       '/_next/data/build123/works/abc.json'
     );
@@ -121,8 +130,8 @@ describe('beta-tests-request', () => {
       '/_next/data/build123/index.json'
     );
 
-    expect(covered.cookies.toggle_testA).toBeDefined();
-    expect(homepage.cookies.toggle_testA).toBeDefined();
+    expect(covered.cookies.toggle_somePhasedFlag).toBeDefined();
+    expect(homepage.cookies.toggle_somePhasedFlag).toBeDefined();
   });
 
   it('gives the same visitor the same cohort on every request', async () => {
@@ -137,14 +146,17 @@ describe('beta-tests-request', () => {
   });
 
   it('keeps a stored variant or control entry whatever the version', async () => {
-    const request = await runRequest([{ ...testA, version: 3, enrolment: 0 }], {
-      CookieControl: { value: consented },
-      beta_bucket: { value: '1' },
-      beta_tests: { value: 'testA:1:variant' },
-    });
+    const request = await runRequest(
+      [{ ...flagTestA, version: 3, enrolment: 0 }],
+      {
+        CookieControl: { value: consented },
+        beta_bucket: { value: '1' },
+        beta_tests: { value: 'testA:1:variant' },
+      }
+    );
 
     expect(entriesOf(request)).toBe('testA:1:variant');
-    expect(request.cookies.toggle_testA.value).toBe('true');
+    expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
   });
 
   it('keeps an outside entry made under the current version', async () => {
@@ -199,6 +211,16 @@ describe('beta-tests-request', () => {
     expect(request.cookies.toggle_testA).toBeUndefined();
   });
 
+  it('removes a stray test cookie for a visitor in the test', async () => {
+    const request = await runRequest([{ ...flagTestA, split: 100 }], {
+      CookieControl: { value: consented },
+      toggle_testA: { value: 'junk' },
+    });
+
+    expect(request.cookies.toggle_testA).toBeUndefined();
+    expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+  });
+
   it("sets the flag's value for visitors in the variant", async () => {
     const flagTest = {
       ...testA,
@@ -210,7 +232,7 @@ describe('beta-tests-request', () => {
       CookieControl: { value: consented },
     });
 
-    expect(request.cookies.toggle_testA.value).toBe('true');
+    expect(request.cookies.toggle_testA).toBeUndefined();
     expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
   });
 
@@ -225,7 +247,7 @@ describe('beta-tests-request', () => {
       CookieControl: { value: consented },
     });
 
-    expect(request.cookies.toggle_testA.value).toBe('false');
+    expect(request.cookies.toggle_testA).toBeUndefined();
     expect(request.cookies.toggle_somePhasedFlag).toBeUndefined();
   });
 

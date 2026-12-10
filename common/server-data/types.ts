@@ -2,13 +2,7 @@ import {
   defaultValue as prismicDefaultValue,
   SimplifiedPrismicData,
 } from '@weco/common/server-data/prismic';
-import {
-  FeatureFlags,
-  Modes,
-  PhasedFlags,
-  Tests,
-  Toggles,
-} from '@weco/toggles';
+import { FeatureFlags, Modes, PhasedFlags, Toggles } from '@weco/toggles';
 
 /**
  * The type is stored here rather than with the service because
@@ -31,7 +25,6 @@ export const defaultServerData: ServerData = {
   toggles: {
     featureFlags: {} as FeatureFlags,
     phasedFlags: {} as PhasedFlags,
-    tests: {} as Tests,
     betaTestPaths: [],
     modes: {} as Modes,
   },
