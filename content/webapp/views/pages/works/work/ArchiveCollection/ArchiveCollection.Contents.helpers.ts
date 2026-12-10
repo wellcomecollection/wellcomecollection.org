@@ -1,7 +1,7 @@
 import { isAvailableOnline } from '@weco/content/utils/works';
 import { TreeDataWork } from '@weco/content/views/pages/works/work/work.types';
 
-export const NO_ACCESS_LABEL = '--';
+const NO_ACCESS_LABEL = '--';
 
 // Checked in order, so a work with items accessed in more than one way gets
 // the most accessible label. "View online" isn't here because it comes from

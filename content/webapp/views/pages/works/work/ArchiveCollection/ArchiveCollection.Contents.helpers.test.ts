@@ -1,0 +1,98 @@
+import { TreeDataWork } from '@weco/content/views/pages/works/work/work.types';
+
+import { getAccessLabel } from './ArchiveCollection.Contents.helpers';
+
+const physicalItem = (methodId: string) => ({
+  type: 'Item' as const,
+  locations: [
+    {
+      type: 'PhysicalLocation' as const,
+      locationType: {
+        id: 'closed-stores',
+        label: 'Closed stores',
+        type: 'LocationType' as const,
+      },
+      label: 'Closed stores',
+      accessConditions: [
+        {
+          type: 'AccessCondition' as const,
+          method: {
+            id: methodId,
+            label: methodId,
+            type: 'AccessMethod' as const,
+          },
+        },
+      ],
+    },
+  ],
+});
+
+const makeWork = (overrides: Partial<TreeDataWork> = {}): TreeDataWork => ({
+  id: 'ea65zvkq',
+  title: 'Newspaper clipping',
+  alternativeTitles: [],
+  referenceNumber: 'PP/TLC/A.1/1',
+  type: 'Work',
+  availabilities: [],
+  items: [],
+  ...overrides,
+});
+
+const online = [
+  { id: 'online', label: 'Online', type: 'Availability' as const },
+];
+
+describe('getAccessLabel', () => {
+  it.each(['Collection', 'Section', 'Series'] as const)(
+    'shows -- for a %s',
+    type => {
+      expect(getAccessLabel(makeWork({ type }))).toBe('--');
+    }
+  );
+
+  it('shows View online when the work is available online', () => {
+    expect(
+      getAccessLabel(
+        makeWork({
+          availabilities: online,
+          items: [physicalItem('online-request')],
+        })
+      )
+    ).toBe('View online');
+  });
+
+  it.each([
+    ['online-request', 'View in person'],
+    ['open-shelves', 'View in person'],
+    ['manual-request', 'Request item'],
+    ['not-requestable', "Can't be requested"],
+  ])('maps the %s access method to %s', (methodId, label) => {
+    expect(getAccessLabel(makeWork({ items: [physicalItem(methodId)] }))).toBe(
+      label
+    );
+  });
+
+  it('picks the most accessible label when items differ', () => {
+    expect(
+      getAccessLabel(
+        makeWork({
+          items: [
+            physicalItem('not-requestable'),
+            physicalItem('online-request'),
+          ],
+        })
+      )
+    ).toBe('View in person');
+  });
+
+  // e.g. a digitised item that's closed or restricted, so not online
+  it('shows -- when view-online is the only method and the work is not online', () => {
+    expect(
+      getAccessLabel(makeWork({ items: [physicalItem('view-online')] }))
+    ).toBe('--');
+  });
+
+  it('shows -- for a work with no items', () => {
+    expect(getAccessLabel(makeWork({ items: undefined }))).toBe('--');
+  });
+});
