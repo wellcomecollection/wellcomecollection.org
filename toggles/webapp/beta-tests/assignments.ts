@@ -75,12 +75,10 @@ export function assignedBetaPhase(
 /**
  * Whether this browser has accepted analytics cookies, from the
  * `CookieControl` cookie the consent banner sets, read as the request
- * function reads it. Undefined when there's no cookie, so we can't tell.
+ * function reads it. No cookie means the banner hasn't been answered, so no.
  */
-export function analyticsConsent(
-  cookie: string | undefined
-): boolean | undefined {
-  if (!cookie) return undefined;
+export function analyticsConsent(cookie: string | undefined): boolean {
+  if (!cookie) return false;
   for (const value of [cookie, safeDecode(cookie)]) {
     try {
       const parsed = JSON.parse(value);
@@ -115,7 +113,7 @@ export type BetaStatus =
  * flag. The order is the request function's: a kiosk is left out, then a
  * preview, opting out, the browser's own choice for the flag, and the
  * `beta_tests` assignment. With no assignment, it says consent is missing
- * only when the banner's cookie shows analytics weren't accepted.
+ * once the cookies have been read and analytics weren't accepted.
  */
 export function betaStatus({
   test,

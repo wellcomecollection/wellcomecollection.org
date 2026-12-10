@@ -107,8 +107,8 @@ describe('analyticsConsent', () => {
     expect(analyticsConsent(revoked)).toBe(false);
   });
 
-  it("can't tell without the cookie, and reads one it can't parse as no", () => {
-    expect(analyticsConsent(undefined)).toBeUndefined();
+  it("reads a missing cookie, or one it can't parse, as no", () => {
+    expect(analyticsConsent(undefined)).toBe(false);
     expect(analyticsConsent('junk')).toBe(false);
   });
 });
@@ -167,7 +167,7 @@ describe('betaStatus', () => {
     expect(betaStatus(base)).toBe('not-assigned');
   });
 
-  it('says consent is missing only when the banner says so', () => {
+  it('says consent is missing once the cookies say so', () => {
     expect(betaStatus({ ...base, consent: false })).toBe('no-consent');
   });
 });
