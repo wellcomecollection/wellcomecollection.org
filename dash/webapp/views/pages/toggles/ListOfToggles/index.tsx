@@ -5,11 +5,13 @@ import styled from 'styled-components';
 import { tokens } from '@weco/dash/views/themes/tokens';
 import {
   betaShare,
+  personalFeatureFlagValue,
   PublishedBetaTest,
   runningTestFor,
   TOGGLE_OFF_VALUE,
 } from '@weco/toggles';
 
+import BetaStatusLine, { BetaContext } from '../toggles.BetaStatusLine';
 import Group from '../toggles.Group';
 import {
   deleteCookieCustom,
@@ -58,6 +60,7 @@ type ListOfTogglesProps = {
   onReset: () => void;
   featureFlags: FeatureFlag[];
   betaTests: PublishedBetaTest[];
+  betaContext: BetaContext;
   toggleStates: ToggleStates;
   setToggleStates: Dispatch<SetStateAction<ToggleStates>>;
 };
@@ -70,6 +73,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
   onReset,
   featureFlags,
   betaTests,
+  betaContext,
   toggleStates,
   setToggleStates,
 }) => {
@@ -116,7 +120,12 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
             : (currentState ?? toggle.defaultValue) === true;
           const isSeeingPreReleaseVersion =
             isExperimental && isPublicOn && !isOn;
-          const betaRunning = runningTestFor(toggle.id, betaTests)?.running;
+          const betaTest = runningTestFor(toggle.id, betaTests);
+          const betaRunning = betaTest?.running;
+          const ownValue = personalFeatureFlagValue(
+            toggle,
+            getCookie(`toggle_${toggle.id}`) as string | undefined
+          );
 
           return (
             <ToggleListItem key={toggle.id} id={`toggle-${toggle.id}`}>
@@ -168,6 +177,12 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
                         </a>
                       </p>
                     )}
+                    <BetaStatusLine
+                      test={betaTest}
+                      hasOwnChoice={ownValue !== undefined}
+                      ownChoiceText={`You've turned this ${ownValue ? 'on' : 'off'} for this browser. That overrides the beta.`}
+                      context={betaContext}
+                    />
                   </ToggleInfo>
                   <ToggleBadge>
                     <StatusBadge

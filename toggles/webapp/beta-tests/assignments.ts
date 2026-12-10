@@ -71,3 +71,77 @@ export function assignedBetaPhase(
     ? test.value
     : undefined;
 }
+
+/**
+ * Whether this browser has accepted analytics cookies, from the
+ * `CookieControl` cookie the consent banner sets, read as the request
+ * function reads it. Undefined when there's no cookie, so we can't tell.
+ */
+export function analyticsConsent(
+  cookie: string | undefined
+): boolean | undefined {
+  if (!cookie) return undefined;
+  for (const value of [cookie, safeDecode(cookie)]) {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed?.optionalCookies?.analytics === 'accepted';
+    } catch {
+      // Try the next form
+    }
+  }
+  return false;
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+export type BetaStatus =
+  | 'hidden'
+  | 'preview-variant'
+  | 'preview-control'
+  | 'opted-out'
+  | 'own-choice'
+  | 'assigned'
+  | 'not-assigned'
+  | 'no-consent';
+
+/**
+ * What this browser gets from a flag's running beta, for the line under the
+ * flag. The order is the request function's: a kiosk is left out, then a
+ * preview, opting out, the browser's own choice for the flag, and the
+ * `beta_tests` assignment. With no assignment, it says consent is missing
+ * only when the banner's cookie shows analytics weren't accepted.
+ */
+export function betaStatus({
+  test,
+  assignments,
+  previews,
+  hasOwnChoice,
+  isOptedOut,
+  isKiosk,
+  consent,
+}: {
+  test: PublishedBetaTest | undefined;
+  assignments: Record<string, BetaAssignment>;
+  previews: Record<string, string>;
+  hasOwnChoice: boolean;
+  isOptedOut: boolean;
+  isKiosk: boolean;
+  consent: boolean | undefined;
+}): BetaStatus {
+  if (test?.state !== 'running' || isKiosk) return 'hidden';
+  if (previews[test.id] === 'true') return 'preview-variant';
+  if (previews[test.id] === 'false') return 'preview-control';
+  if (isOptedOut) return 'opted-out';
+  if (hasOwnChoice) return 'own-choice';
+
+  const cohort = assignments[test.id]?.cohort;
+  if (cohort === 'variant') return 'assigned';
+  if (cohort) return 'not-assigned';
+  return consent === false ? 'no-consent' : 'not-assigned';
+}
