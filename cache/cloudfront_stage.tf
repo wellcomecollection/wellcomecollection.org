@@ -88,6 +88,4 @@ module "stage_wc_org_cloudfront_distribution" {
   # Silent challenge on /concepts/ pages while over budget
   # (platform-infrastructure#730). Stage first, then prod.
   concepts_budget_action = "challenge"
-  # Temporary: forces the rule to trip so the challenge can be tested.
-  concepts_budget_limit = 10
 }
