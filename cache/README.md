@@ -11,7 +11,7 @@ We use CloudFront for the cache of wellcomecollection.org.
 
 Two CloudFront Functions assign visitors to beta tests before the cache lookup ([RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests)). The request function reads the running tests from a KeyValueStore. When a visitor is in a test's variant, it sets that test's flag on the request. The response function stores the visitor's `beta_bucket` and `beta_tests` cookies. Only visitors who have accepted analytics cookies are assigned. Kiosks are never assigned, and staff can leave every test with the `betaTestsExempt` toggle.
 
-How the functions handle a visitor's request. The commands that change the running tests are in the [toggles README](../toggles/README.md#4-beta-tests).
+How the functions handle a visitor's request. The commands that change the running tests are in the [toggles README](../toggles/README.md#4-beta-tests), and how a test combines with a person's own toggle choices is in [Which value applies](../toggles/README.md#which-value-applies).
 
 ```mermaid
 sequenceDiagram
@@ -34,6 +34,8 @@ sequenceDiagram
         RQ->>RQ: Keep each beta_tests entry, or assign a new one from the test id and beta_bucket
         RQ->>RQ: On covered pages, set the flag's cookie for a visitor in the variant
         Note over RQ: A personal toggle_ID of true or false (a test's id) is a preview, kept and not recorded
+        Note over RQ: A personal cookie for a test's flag wins over the test, which then isn't recorded
+        Note over RQ: A ?toggle= link on the request counts the same as these cookies
         RQ->>RQ: Header x-wc-beta-tests: set, bucket, entries (tells the response function what to store)
     end
     RQ->>C: Request, with toggle_* in the cache key
