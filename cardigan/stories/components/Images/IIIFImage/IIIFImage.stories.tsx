@@ -1,5 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react';
 
+import { imagesBaseUrl } from '@weco/cardigan/stories/data/images';
 import IIIFImage from '@weco/content/views/components/IIIFImage';
 
 const meta: Meta<typeof IIIFImage> = {
@@ -7,8 +8,7 @@ const meta: Meta<typeof IIIFImage> = {
   component: IIIFImage,
   args: {
     image: {
-      contentUrl:
-        'https://iiif.wellcomecollection.org/image/V0043039/info.json',
+      contentUrl: `${imagesBaseUrl}/iiif/V0043039.jpg`,
       width: 300,
       height: 300,
       alt: 'image of trees',
@@ -23,10 +23,7 @@ const meta: Meta<typeof IIIFImage> = {
     sizes: { table: { disable: true } },
     layout: { control: 'radio', options: ['raw', 'fixed'] },
     background: { control: 'color', name: 'Background color (shown on load)' },
-    width: {
-      control: 'number',
-      name: 'Width of requested image',
-    },
+    width: { table: { disable: true } },
   },
 };
 
