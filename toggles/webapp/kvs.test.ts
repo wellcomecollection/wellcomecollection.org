@@ -77,3 +77,38 @@ describe('a beta test store', () => {
     });
   });
 });
+
+describe("the store client's SigV4A signer", () => {
+  // The store API only accepts SigV4A, which kvs.ts adds by importing
+  // @aws-sdk/signature-v4a. With two copies of @smithy/signature-v4 in the
+  // lockfile the signer is added to one and the client looks in the other, and
+  // every store call fails with "Neither CRT nor JS SigV4a implementation is
+  // available"
+  it('signs a store request', async () => {
+    storeSend.mockRestore();
+    const client = new CloudFrontKeyValueStoreClient({
+      region: 'us-east-1',
+      credentials,
+    });
+    let authorization: string | undefined;
+    client.middlewareStack.addRelativeTo(
+      () => async args => {
+        const { headers } = args.request as { headers: Record<string, string> };
+        authorization = headers.authorization;
+        throw new Error('not sent');
+      },
+      { relation: 'after', toMiddleware: 'httpSigningMiddleware' }
+    );
+
+    await expect(
+      client.send(
+        new GetKeyCommand({
+          KvsARN:
+            'arn:aws:cloudfront::000000000000:key-value-store/00000000-0000-0000-0000-000000000000',
+          Key: 'tests',
+        })
+      )
+    ).rejects.toThrow('not sent');
+    expect(authorization).toMatch(/^AWS4-ECDSA-P256-SHA256 /);
+  });
+});
