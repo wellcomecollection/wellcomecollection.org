@@ -70,7 +70,11 @@ export const useTogglesData = (
   const [starredIds, setStarredIds] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch('https://toggles.wellcomecollection.org/toggles.json')
+    // The files send no Cache-Control, so without this the browser can keep
+    // showing a test's state from before the last command
+    fetch('https://toggles.wellcomecollection.org/toggles.json', {
+      cache: 'no-store',
+    })
       .then(resp => resp.json())
       .then(json => {
         const flags: FeatureFlag[] = json.featureFlags ?? [];
@@ -154,7 +158,9 @@ export const useTogglesData = (
 
   useEffect(() => {
     // The rest of the page works without it, but say so rather than show no betas
-    fetch('https://toggles.wellcomecollection.org/tests.json')
+    fetch('https://toggles.wellcomecollection.org/tests.json', {
+      cache: 'no-store',
+    })
       .then(resp => {
         if (!resp.ok) throw new Error(`tests.json returned ${resp.status}`);
         return resp.json();
