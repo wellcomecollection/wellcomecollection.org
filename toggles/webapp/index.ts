@@ -2,7 +2,6 @@ import type {
   ListedBetaTest,
   PublishedBetaTest,
 } from './beta-tests/definitions';
-import type betaTests from './tests';
 import toggleConfig, {
   ModeDefinition,
   ModeOption,
@@ -48,7 +47,6 @@ export const TOGGLE_OFF_VALUE = 'off';
 export type FeatureFlagId = (typeof toggleConfig.featureFlags)[number]['id'];
 export type PhasedFlagId = (typeof toggleConfig.phasedFlags)[number]['id'];
 
-export type TestId = (typeof betaTests)[number]['id'];
 export type ModeId = (typeof toggleConfig.modes)[number]['id'];
 
 // The full option IDs for the kioskMode toggle, e.g. 'devMode' | 'RR-iPad1' | 'TR-iPad1'.
@@ -106,7 +104,6 @@ export type TogglesResp = {
 // Don't be tempted to make the keys on this optional - keeping them
 // as required means we catch dead code left over from removed toggles
 export type FeatureFlags = Record<FeatureFlagId, boolean | undefined>;
-export type Tests = Record<TestId, boolean | undefined>;
 
 /**
  * Modes are included in serverData returned from getServerSideProps.
@@ -273,7 +270,6 @@ export type BetaTestPaths = Pick<ListedBetaTest, 'id' | 'paths'>[];
 export type Toggles = {
   featureFlags: FeatureFlags;
   phasedFlags: PhasedFlags;
-  tests: Tests;
   betaTestPaths: BetaTestPaths;
   modes: Modes;
 };

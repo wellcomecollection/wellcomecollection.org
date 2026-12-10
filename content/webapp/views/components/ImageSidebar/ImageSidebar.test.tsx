@@ -12,6 +12,19 @@ import { PhaseValue } from '@weco/toggles';
 import ImageSidebar, { StepHandler } from '.';
 import { TRANSITION_MS } from './ImageSidebar.styles';
 
+// SWC compiles exports to read-only getters, which jest.spyOn can't replace,
+// so this mocks the module with a plain, writable copy. The spread drops the
+// non-enumerable `__esModule` flag; without it, the test's `import * as` wraps
+// the copy in a new object, and spies on that never reach the component.
+jest.mock('@weco/common/contexts/AppContext', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/contexts/AppContext'),
+}));
+jest.mock('@weco/common/server-data/Context', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/server-data/Context'),
+}));
+
 jest.mock('@weco/content/services/wellcome/catalogue/works', () => ({
   getWorkClientSide: jest.fn(),
 }));
@@ -318,7 +331,12 @@ describe('ImageSidebar', () => {
       });
 
       expect(resizeEvents()).toEqual([
-        { event: 'sidebar_resize', resize_direction: 'increase', width: 8 },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'increase',
+          width: 8,
+        },
       ]);
     });
 
@@ -338,7 +356,12 @@ describe('ImageSidebar', () => {
       });
 
       expect(resizeEvents()).toEqual([
-        { event: 'sidebar_resize', resize_direction: 'increase', width: 9 },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'increase',
+          width: 9,
+        },
       ]);
     });
 
@@ -356,8 +379,18 @@ describe('ImageSidebar', () => {
       });
 
       expect(resizeEvents()).toEqual([
-        { event: 'sidebar_resize', resize_direction: 'increase', width: 7 },
-        { event: 'sidebar_resize', resize_direction: 'decrease', width: 5 },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'increase',
+          width: 7,
+        },
+        {
+          event: 'sidebar_resize',
+          resize_method: 'keyboard',
+          resize_direction: 'decrease',
+          width: 5,
+        },
       ]);
     });
   });

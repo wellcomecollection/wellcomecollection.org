@@ -75,7 +75,7 @@ To add a new mode:
 
 ### 4. Beta tests
 
-A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. The webapp finds out a visitor's group from the test's `toggle_{id}` cookie, which is `true` for the variant and `false` for the control.
+A beta test shows a feature to a fixed share of the visitors who have accepted analytics cookies, then ends with a decision to release it or roll it back. The design is [RFC 094](https://github.com/wellcomecollection/docs/tree/main/rfcs/094-beta-tests). Two small programs that run at CloudFront, the request and response functions in [`cache/`](../cache#beta-test-functions), decide who is in a test, before the page comes from the cache. They read the list of running tests from a KeyValueStore, a small database CloudFront provides. For a visitor in a test's variant, the function sets the test's flag on the request, so the webapp reads it like any other flag value. The test's own `toggle_{id}` cookie is only a staff preview.
 
 Some words used below:
 
@@ -95,9 +95,9 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 `enrolment` and `split` can't be edited in `tests.ts` while the test runs.
 
-To preview a running test, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. Unlike setting only the flag's cookie, this tells the edge function it's a preview, so you aren't assigned or counted in the results. Before a test is running, set the flag's own cookie instead, for example `toggle_imageSidebarPhases=phase3`.
+Your own choice for a flag, set on the dashboard or with a `?toggle=` link (for example `toggle_imageSidebarPhases=phase3`), wins over any test on that flag, and you aren't assigned or counted in its results while you have it. To see a running test's versions as the test shows them, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. That isn't counted either. [Which value applies](#which-value-applies) sets out how these and your other choices combine.
 
-Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first.
+Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first. `startTest` also refuses if another test on the same flag is running on the same environment, as only one beta test can run on a flag at a time there.
 
 The functions are only attached on stage until wellcomecollection/wellcomecollection.org#13954, so a test started with `--env=prod` is recorded but assigns nobody before then.
 
@@ -106,13 +106,13 @@ Start and finish a test from `toggles/webapp`. Each command takes `--env=stage` 
 ```
 yarn startTest --id=newTags --env=prod [--ramp=5]
 yarn rampTest --id=newTags --env=prod
-yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Variant slows the works page"
+yarn changeTest --id=newTags --env=prod --enrolment=10 --reason="Limit new joiners while we check a bug report"
 yarn finishTest --id=newTags --env=prod --decision=ship|drop|revise
 yarn showTests [--all]
 ```
 
 - `--ramp` starts the test at a lower enrolment, to catch a broken variant while few visitors have it, and `rampTest` moves it to the planned enrolment.
-- `changeTest` is for exceptions, and needs a reason.
+- `changeTest` is for exceptions, and needs a reason. It only affects visitors who haven't joined yet, as anyone already in keeps their group, so lowering enrolment doesn't take a broken variant away from people who have it.
 - `finishTest` stops the test, so nobody is assigned any more and everyone gets what is public. `--decision` records what you decided: `ship` (release it), `drop` (don't release it) or `revise` (try a changed version as a new test). Finishing with `drop` is also the quick way to roll back a broken variant.
 - `showTests` lists the tests that haven't finished, with their state and what each store holds, and how far through its planned duration a running test is. `--all` includes finished tests. It also says if the prod store differs from what `tests.json` says is running, which a failed write or a hand edit would cause, and running the last prod command again puts it right.
 
@@ -157,7 +157,7 @@ Pages report the visitor's running tests to GA in the `toggles` dataLayer value,
 
 ## Overriding toggles for yourself
 
-Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` cookie. Set it from the [dashboard](https://dash.wellcomecollection.org/toggles/), the on-site toggle widget, or a [`?toggle=` link](#preset-links). It never changes what the public sees.
+Any toggle can be overridden in your own browser with a `toggle_{toggle_id}` cookie. Set it from the [dashboard](https://dash.wellcomecollection.org/toggles/), the on-site toggle widget, or a [`?toggle=` link](#preset-links). It never changes what the public sees. When more than one thing sets a toggle, [Which value applies](#which-value-applies) says which wins.
 
 The dashboard and the site share these cookies on `*.wellcomecollection.org`. Cookies belong to a domain, so one set on `localhost` isn't seen by the deployed dashboard or site, and the reverse.
 
@@ -165,7 +165,7 @@ The dashboard and the site share these cookies on `*.wellcomecollection.org`. Co
 | ----------- | ------------------------------------------- | --------------------------- |
 | Phased flag | A phase id, or `off` once a phase is public | The public phase            |
 | Mode        | An option id                                | Inactive                    |
-| Beta test   | `true` (variant) or `false` (control)       | Assigned by the test        |
+| Beta test   | `true` (variant) or `false` (control)       | Your group in the test      |
 
 Feature flags depend on their type and on whether they're public (`defaultValue: true`). What you see for each cookie value:
 
@@ -180,6 +180,24 @@ Feature flags depend on their type and on whether they're public (`defaultValue:
 - `off` on a phased flag works once a phase is public, and shows the version from before its first phase. While nothing is public it's ignored, as it would hold you on the old version after release.
 - `false` means no preference, so the public value applies. Older versions of the dashboard wrote it when you switched a flag off, which is why it's still accepted.
 - Resetting deletes the cookie, so you'll follow any later change to the public value.
+
+### Which value applies
+
+A toggle can be set in several places at once. On a page, a feature flag or phased flag takes the first of these that applies:
+
+1. `?toggleOverride=` on the URL, for that page load only. Nothing is saved.
+2. `?toggle=` on the URL, for that page load, and saved as your cookie for later ones.
+3. A beta test preview, a `toggle_{test_id}` cookie of `true`, on the test's pages. It gives the test's new version.
+4. Your own `toggle_{toggle_id}` cookie, from the dashboard, the toggle widget or an earlier `?toggle=` link.
+5. A running beta test, on its pages, if you're in its variant.
+6. The public value. Stage flags are always off outside stage.
+
+A preview of `false` sets nothing itself, so you get 4 or 6. Modes work the same way, without 3 and 5. Steps 3 and 5 happen at CloudFront, before the page is fetched, so the site only sees the flag's cookie (see [the beta test functions](../cache#beta-test-functions)). CloudFront reads a `?toggle=` link as well as your cookies, so a link for a test or a flag works from the page it opens.
+
+Your choices also decide whether you're counted in a beta test's results. You aren't counted while you have a preview cookie for the test or your own cookie for its flag, or with `betaTestsExempt` on, on a kiosk, or without analytics consent. A few edge cases:
+
+- Any cookie for the flag keeps you out of its tests, even a value the site ignores, such as an old `false`. You then see the public value.
+- `?toggleOverride=` only changes what that page shows. It doesn't change your group or whether you're counted.
 
 ## Accessing toggles in code
 
@@ -259,8 +277,8 @@ The links below use the home page, but the `?toggle=` part works on any page, e.
 | Phased flag                                         | `https://wellcomecollection.org/?toggle={toggle_id}:{phase_id}` | `https://wellcomecollection.org/?toggle={toggle_id}:reset` |
 | Phased flag, off for you (once a phase is public)   | `https://wellcomecollection.org/?toggle={toggle_id}:off`        | `https://wellcomecollection.org/?toggle={toggle_id}:reset` |
 | Mode                                                | `https://wellcomecollection.org/?toggle={mode_id}:{option_id}`  | `https://wellcomecollection.org/?toggle={mode_id}:reset`   |
-| A/B test (test group)                               | `https://wellcomecollection.org/?toggle={test_id}`              | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
-| A/B test (control group)                            | `https://wellcomecollection.org/?toggle={test_id}:false`        | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
+| Beta test preview (variant)                         | `https://wellcomecollection.org/?toggle={test_id}`              | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
+| Beta test preview (control)                         | `https://wellcomecollection.org/?toggle={test_id}:false`        | `https://wellcomecollection.org/?toggle={test_id}:reset`   |
 
 - Combine them with commas, e.g. `https://wellcomecollection.org/?toggle={toggle_id},{toggle_id}:{phase_id},{mode_id}:{option_id}`
 - `:off` only works on experimental feature flags, and on phased flags once a phase is public. On any other toggle it's ignored, like any other invalid value

@@ -1,8 +1,6 @@
 import {
   CloudFrontRequestEvent,
   CloudFrontRequestResult,
-  CloudFrontResponseEvent,
-  CloudFrontResponseResult,
   Context,
 } from 'aws-lambda';
 
@@ -23,14 +21,4 @@ export const request = async (
   }
 
   return event.Records[0].cf.request;
-};
-
-// Unused since the toggler went. Deleted once CloudFront releases the
-// Lambda's replicas, see wellcomecollection/wellcomecollection.org#14043
-export const response = async (
-  event: CloudFrontResponseEvent,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  context: Context
-): Promise<CloudFrontResponseResult> => {
-  return event.Records[0].cf.response;
 };

@@ -11,6 +11,15 @@ import { getItemsWithPhysicalLocation } from '@weco/content/utils/works';
 
 import ItemRequestModal from '.';
 
+// SWC compiles exports to read-only getters, which jest.spyOn can't replace,
+// so this mocks the module with a plain, writable copy. The spread drops the
+// non-enumerable `__esModule` flag; without it, the test's `import * as` wraps
+// the copy in a new object, and spies on that never reach the component.
+jest.mock('@weco/common/server-data/Context', () => ({
+  __esModule: true,
+  ...jest.requireActual('@weco/common/server-data/Context'),
+}));
+
 jest.spyOn(Context, 'usePrismicData').mockImplementation(() => prismicData);
 
 const mockDateNow = (dateToMock: string) => {

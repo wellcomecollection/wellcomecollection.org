@@ -6,7 +6,7 @@ import LL from '@weco/common/views/components/styled/LL';
 import { useItemViewerContext } from '@weco/content/contexts/ItemViewerContext';
 import { getCanvasesForPage } from '@weco/content/views/pages/works/work/work.helpers';
 
-import { DelayVisibility } from '.';
+import { DelayVisibility } from './IIIFViewer.styles';
 import IIIFViewerImage from './IIIFViewerImage';
 import { CanvasPaginator, ThumbnailsPaginator } from './Paginators';
 import Thumbnails from './Thumbnails';

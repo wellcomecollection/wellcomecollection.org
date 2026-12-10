@@ -127,9 +127,9 @@ const createConfig =
       // server-rendered HTML vs. the version React re-generates in the
       // browser. React then complains they don't match ("hydration
       // mismatch") and re-renders that part of the page from scratch. This
-      // only works because SWC (Next's fast Rust-based compiler) is forced on
-      // below - if forceSwcTransforms is ever removed, this option silently
-      // stops doing anything and Babel takes over instead.
+      // option only works with SWC (Next's fast Rust-based compiler). Adding a
+      // Babel config file to an app would make Next switch to Babel and
+      // silently ignore it, so keep Babel config out of the Next apps.
       compiler: {
         styledComponents: true,
       },
@@ -141,24 +141,6 @@ const createConfig =
       // notice those packages belong in the deployed output at all, since it
       // normally only looks at what pages import directly.
       bundlePagesRouterDependencies: true,
-
-      experimental: {
-        // This forces Next to use the SWC compiler, which is significantly faster
-        // than Babel.  By default it disables SWC with the error message:
-        //
-        //      Disabled SWC as replacement for Babel because of custom Babel
-        //      configuration "babel.config.js"
-        //      https://nextjs.org/docs/messages/swc-disabled
-        //
-        // but we only have this config file to get our jest tests working; we don't
-        // need it to build the apps themselves.
-        //
-        // Confirmed still true as of Next 15.5: removing this brings back the
-        // exact "Disabled SWC..." warning above, and silently disables the
-        // compiler.styledComponents option above too, since that also
-        // requires SWC to be active.
-        forceSwcTransforms: true,
-      },
 
       // In development only, this makes React deliberately run certain code
       // twice (e.g. component functions and effects) to help surface bugs

@@ -45,22 +45,35 @@ const testA: RunningTest = {
   paths: ['/works'],
 };
 
-function requestEvent(uri: string, cookies: Cookies) {
+const flagTestA: RunningTest = {
+  ...testA,
+  flag: 'somePhasedFlag',
+  value: 'phase2',
+};
+
+function requestEvent(
+  uri: string,
+  cookies: Cookies,
+  querystring: Record<string, { value: string }> = {}
+) {
   return {
     version: '1.0',
     context: { eventType: 'viewer-request' },
-    request: { method: 'GET', uri, querystring: {}, headers: {}, cookies },
+    request: { method: 'GET', uri, querystring, headers: {}, cookies },
   };
 }
 
 async function runRequest(
   tests: RunningTest[] | Kvs,
   cookies: Cookies,
-  uri = '/works/abc'
+  uri = '/works/abc',
+  toggle?: string
 ) {
   const kvs = Array.isArray(tests) ? storeWith(tests) : tests;
   const handler = loadFunction('beta-tests-request', { kvs });
-  return handler(requestEvent(uri, cookies));
+  const querystring: Record<string, { value: string }> =
+    toggle === undefined ? {} : { toggle: { value: toggle } };
+  return handler(requestEvent(uri, cookies, querystring));
 }
 
 function handoff(request: { headers: Record<string, { value: string }> }) {
@@ -73,8 +86,8 @@ function entriesOf(request: { headers: Record<string, { value: string }> }) {
 }
 
 describe('beta-tests-request', () => {
-  it('assigns a consenting visitor and writes the cohort onto a covered request', async () => {
-    const request = await runRequest([testA], {
+  it('assigns a consenting visitor and sets the flag on a covered request for the variant', async () => {
+    const request = await runRequest([flagTestA], {
       CookieControl: { value: consented },
     });
 
@@ -84,7 +97,10 @@ describe('beta-tests-request', () => {
     expect(Number(bucket)).toBeLessThan(10000);
     expect(entries).toMatch(/^testA:1:(variant|control)$/);
     const isVariant = entries.endsWith('variant');
-    expect(request.cookies.toggle_testA.value).toBe(String(isVariant));
+    expect(request.cookies.toggle_somePhasedFlag?.value).toBe(
+      isVariant ? 'phase2' : undefined
+    );
+    expect(request.cookies.toggle_testA).toBeUndefined();
   });
 
   it('records the assignment but leaves the cache key alone on a page the test does not cover', async () => {
@@ -109,9 +125,9 @@ describe('beta-tests-request', () => {
   });
 
   it('covers client-side navigation through /_next/data', async () => {
-    const homepageTest = { ...testA, paths: ['/'] };
+    const homepageTest = { ...flagTestA, split: 100, paths: ['/'] };
     const covered = await runRequest(
-      [testA],
+      [{ ...flagTestA, split: 100 }],
       { CookieControl: { value: consented } },
       '/_next/data/build123/works/abc.json'
     );
@@ -121,8 +137,8 @@ describe('beta-tests-request', () => {
       '/_next/data/build123/index.json'
     );
 
-    expect(covered.cookies.toggle_testA).toBeDefined();
-    expect(homepage.cookies.toggle_testA).toBeDefined();
+    expect(covered.cookies.toggle_somePhasedFlag).toBeDefined();
+    expect(homepage.cookies.toggle_somePhasedFlag).toBeDefined();
   });
 
   it('gives the same visitor the same cohort on every request', async () => {
@@ -137,14 +153,17 @@ describe('beta-tests-request', () => {
   });
 
   it('keeps a stored variant or control entry whatever the version', async () => {
-    const request = await runRequest([{ ...testA, version: 3, enrolment: 0 }], {
-      CookieControl: { value: consented },
-      beta_bucket: { value: '1' },
-      beta_tests: { value: 'testA:1:variant' },
-    });
+    const request = await runRequest(
+      [{ ...flagTestA, version: 3, enrolment: 0 }],
+      {
+        CookieControl: { value: consented },
+        beta_bucket: { value: '1' },
+        beta_tests: { value: 'testA:1:variant' },
+      }
+    );
 
     expect(entriesOf(request)).toBe('testA:1:variant');
-    expect(request.cookies.toggle_testA.value).toBe('true');
+    expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
   });
 
   it('keeps an outside entry made under the current version', async () => {
@@ -199,6 +218,16 @@ describe('beta-tests-request', () => {
     expect(request.cookies.toggle_testA).toBeUndefined();
   });
 
+  it('removes a stray test cookie for a visitor in the test', async () => {
+    const request = await runRequest([{ ...flagTestA, split: 100 }], {
+      CookieControl: { value: consented },
+      toggle_testA: { value: 'junk' },
+    });
+
+    expect(request.cookies.toggle_testA).toBeUndefined();
+    expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+  });
+
   it("sets the flag's value for visitors in the variant", async () => {
     const flagTest = {
       ...testA,
@@ -210,7 +239,7 @@ describe('beta-tests-request', () => {
       CookieControl: { value: consented },
     });
 
-    expect(request.cookies.toggle_testA.value).toBe('true');
+    expect(request.cookies.toggle_testA).toBeUndefined();
     expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
   });
 
@@ -225,8 +254,198 @@ describe('beta-tests-request', () => {
       CookieControl: { value: consented },
     });
 
-    expect(request.cookies.toggle_testA.value).toBe('false');
+    expect(request.cookies.toggle_testA).toBeUndefined();
     expect(request.cookies.toggle_somePhasedFlag).toBeUndefined();
+  });
+
+  describe("a personal choice for the test's flag", () => {
+    const choice = { toggle_somePhasedFlag: { value: 'phase3' } };
+
+    it.each([
+      ['variant', 100],
+      ['control', 0],
+    ])(
+      'keeps the choice and leaves out a visitor who would be in the %s',
+      async (_, split) => {
+        const request = await runRequest([{ ...flagTestA, split }], {
+          CookieControl: { value: consented },
+          ...choice,
+        });
+
+        expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+        expect(entriesOf(request)).toBe('');
+      }
+    );
+
+    it('removes a stray test cookie, but leaves a preview to win', async () => {
+      const stray = await runRequest([{ ...flagTestA, split: 100 }], {
+        CookieControl: { value: consented },
+        toggle_testA: { value: 'junk' },
+        ...choice,
+      });
+      const preview = await runRequest([flagTestA], {
+        CookieControl: { value: consented },
+        toggle_testA: { value: 'true' },
+        ...choice,
+      });
+
+      expect(stray.cookies.toggle_testA).toBeUndefined();
+      expect(stray.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+      expect(preview.cookies.toggle_testA.value).toBe('true');
+      expect(preview.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+    });
+
+    it('leaves tests on other flags alone', async () => {
+      const otherTest = {
+        ...testA,
+        id: 'testB',
+        split: 100,
+        flag: 'otherFlag',
+        value: 'true',
+      };
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }, otherTest],
+        { CookieControl: { value: consented }, ...choice }
+      );
+
+      expect(entriesOf(request)).toBe('testB:1:variant');
+      expect(request.cookies.toggle_otherFlag.value).toBe('true');
+      expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+    });
+
+    it('drops a stored entry, which comes back the same once the choice goes', async () => {
+      const cookies = {
+        CookieControl: { value: consented },
+        beta_bucket: { value: '1' },
+      };
+      const before = await runRequest([flagTestA], cookies);
+      const during = await runRequest([flagTestA], {
+        ...cookies,
+        beta_tests: { value: entriesOf(before) },
+        ...choice,
+      });
+      const after = await runRequest([flagTestA], cookies);
+
+      expect(entriesOf(during)).toBe('');
+      expect(entriesOf(after)).toBe(entriesOf(before));
+    });
+  });
+
+  describe('a ?toggle= link on the request', () => {
+    // A new object each time, as the function changes the request's cookies
+    const consentedVisitor = () => ({ CookieControl: { value: consented } });
+
+    it('previews the variant on the page the link opens', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 0 }],
+        consentedVisitor(),
+        '/works/abc',
+        'testA'
+      );
+
+      expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+      expect(entriesOf(request)).toBe('');
+    });
+
+    it('previews the control without setting the flag', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        consentedVisitor(),
+        '/works/abc',
+        'testA:false'
+      );
+
+      expect(request.cookies.toggle_somePhasedFlag).toBeUndefined();
+      expect(entriesOf(request)).toBe('');
+    });
+
+    it("treats a link for the flag as the visitor's own choice", async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        consentedVisitor(),
+        '/works/abc',
+        'otherFlag,somePhasedFlag:phase3'
+      );
+
+      expect(request.cookies.toggle_somePhasedFlag).toBeUndefined();
+      expect(entriesOf(request)).toBe('');
+    });
+
+    it('reads commas and colons that arrive encoded', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        consentedVisitor(),
+        '/works/abc',
+        'otherFlag%2CsomePhasedFlag%3Aphase3'
+      );
+
+      expect(entriesOf(request)).toBe('');
+    });
+
+    it('lets a reset link clear a preview cookie, so the visitor is assigned', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        { ...consentedVisitor(), toggle_testA: { value: 'true' } },
+        '/works/abc',
+        'testA:reset'
+      );
+
+      expect(entriesOf(request)).toBe('testA:1:variant');
+      expect(request.cookies.toggle_testA).toBeUndefined();
+    });
+
+    it('leaves out staff who turn on betaTestsExempt with a link', async () => {
+      const request = await runRequest(
+        [flagTestA],
+        consentedVisitor(),
+        '/works/abc',
+        'betaTestsExempt'
+      );
+
+      expect(handoff(request)).toBe('clear');
+    });
+
+    it('leaves a visitor out on the page where a link resets the flag', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        { ...consentedVisitor(), toggle_somePhasedFlag: { value: 'phase3' } },
+        '/works/abc',
+        'somePhasedFlag:reset'
+      );
+
+      expect(request.cookies.toggle_somePhasedFlag.value).toBe('phase3');
+      expect(entriesOf(request)).toBe('');
+    });
+
+    it('ignores link values the webapp would reject', async () => {
+      const exempt = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        { ...consentedVisitor(), toggle_betaTestsExempt: { value: 'true' } },
+        '/works/abc',
+        'betaTestsExempt:false'
+      );
+      const preview = await runRequest(
+        [{ ...flagTestA, split: 0 }],
+        { ...consentedVisitor(), toggle_testA: { value: 'true' } },
+        '/works/abc',
+        'testA:junk'
+      );
+
+      expect(handoff(exempt)).toBe('clear');
+      expect(preview.cookies.toggle_somePhasedFlag.value).toBe('phase2');
+      expect(entriesOf(preview)).toBe('');
+    });
+
+    it('ignores a link it cannot decode', async () => {
+      const request = await runRequest(
+        [{ ...flagTestA, split: 100 }],
+        consentedVisitor(),
+        '/works/abc',
+        'testA%'
+      );
+
+      expect(entriesOf(request)).toBe('testA:1:variant');
+    });
   });
 
   describe('previews of a test with a flag', () => {

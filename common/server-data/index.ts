@@ -176,7 +176,7 @@ export const getServerData = async (
 
   // Resolve toggle values from the cached config + user's cookies. Presets go
   // in as overrides too, so this render reflects them before the cookies land.
-  const { featureFlags, phasedFlags, tests, betaTestPaths, modes } =
+  const { featureFlags, phasedFlags, betaTestPaths, modes } =
     getTogglesFromContext(
       togglesResp,
       context,
@@ -203,7 +203,6 @@ export const getServerData = async (
   const toggles: Toggles = {
     featureFlags,
     phasedFlags,
-    tests,
     betaTestPaths,
     modes,
   };

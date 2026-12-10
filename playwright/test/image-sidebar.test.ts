@@ -454,6 +454,7 @@ test.describe('Desktop', () => {
           window as unknown as {
             dataLayer: {
               event?: string;
+              resize_method?: string;
               resize_direction?: string;
               width?: number;
             }[];
@@ -461,6 +462,7 @@ test.describe('Desktop', () => {
         ).dataLayer.filter(event => event.event === 'sidebar_resize')
       );
       expect(events).toHaveLength(1);
+      expect(events[0].resize_method).toBe('drag');
       expect(events[0].resize_direction).toBe('increase');
       expect(events[0].width).toBeGreaterThan(6);
     });
@@ -914,7 +916,7 @@ test.describe('Desktop', () => {
       await expect(thumbnail(page, 5)).toBeFocused();
     });
 
-    test('an image opened from the URL moves focus into the sidebar', async ({
+    test('an image opened from the URL leaves focus alone', async ({
       page,
       context,
     }) => {
@@ -926,8 +928,11 @@ test.describe('Desktop', () => {
 
       await expect(sidebar(page)).toBeVisible();
       await expect(
-        sidebar(page).getByRole('button', { name: 'Close image details' })
-      ).toBeFocused();
+        sidebar(page).getByRole('heading', { level: 2 })
+      ).toBeVisible();
+      await page.waitForTimeout(1000);
+      await expect(sidebar(page)).not.toBeFocused();
+      await expect(sidebar(page).locator(':focus')).toHaveCount(0);
     });
 
     test('focus stays on the thumbnail while the cookie banner is showing', async ({
@@ -1010,6 +1015,24 @@ test.describe('Small screens', () => {
     // Scroll positions can be fractional, so allow for a pixel of rounding
     const scrollAfter = await page.evaluate(() => window.scrollY);
     expect(Math.abs(scrollAfter - scrolledDown)).toBeLessThanOrEqual(1);
+  });
+
+  test('an image opened from the URL focuses the sidebar, so Tab goes to the close button', async ({
+    page,
+    context,
+  }) => {
+    await searchImages(imageWithContributor, context, page);
+    await openSidebar(1, page);
+
+    await page.reload();
+
+    await expect(
+      sidebar(page).getByRole('heading', { level: 2 })
+    ).toBeVisible();
+    await expect(sidebar(page)).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(closeButton(page)).toBeFocused();
   });
 
   test('the step buttons are in a bar at the bottom, and the grid is left on the image stepped to', async ({

@@ -27,3 +27,9 @@ jest.mock('next/dynamic', () => (func: () => Promise<unknown>) => {
   DynamicComponent.preload = jest.fn();
   return DynamicComponent;
 });
+
+// mockToday fakes `Date` with fake timers, which otherwise stay on for the rest
+// of the file, so a test could pick up an earlier test's frozen date
+afterEach(() => {
+  jest.useRealTimers();
+});

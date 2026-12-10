@@ -1,5 +1,6 @@
 // Assigns consenting visitors to the running beta tests before the cache
-// lookup, and writes their cohort onto the request as toggle_ID cookies.
+// lookup. When a visitor is in a test's variant, it sets that test's flag on
+// the request.
 // The design is RFC 094 in wellcomecollection/docs.
 //
 // This is compiled to JavaScript for cloudfront-js-2.0, which is ES5.1 plus
@@ -99,17 +100,72 @@ function covers(test: RunningTest, path: string): boolean {
   return false;
 }
 
+// What a ?toggle= link may set, as the webapp accepts it: a test's own id
+// takes a preview or a reset, and betaTestsExempt can only be turned on or
+// reset. Any other id is a flag, whose phases only the webapp knows.
+function linkValueAccepted(
+  id: string,
+  value: string,
+  tests: RunningTest[]
+): boolean {
+  for (let i = 0; i < tests.length; i++) {
+    if (tests[i].id === id) {
+      return value === 'true' || value === 'false' || value === 'reset';
+    }
+  }
+  if (id === 'betaTestsExempt') return value === 'true' || value === 'reset';
+  return true;
+}
+
+// The visitor's own toggle values by id: their toggle_ cookies, then a
+// ?toggle= link on this request, so a link works on the page it opens and not
+// only from the next one. A reset stays as `reset`, since the webapp ignores
+// that toggle's cookie on this request.
+function personalToggles(
+  request: CloudFrontRequest,
+  tests: RunningTest[]
+): Record<string, string> {
+  const toggles = Object.create(null) as Record<string, string>;
+  const names = Object.keys(request.cookies);
+  for (let i = 0; i < names.length; i++) {
+    if (names[i].indexOf('toggle_') === 0) {
+      toggles[names[i].slice(7)] = request.cookies[names[i]].value;
+    }
+  }
+
+  const param = request.querystring.toggle;
+  if (!param) return toggles;
+  const values = param.multiValue
+    ? param.multiValue.map(v => v.value)
+    : [param.value];
+  let raw: string;
+  try {
+    raw = decodeURIComponent(values.join(','));
+  } catch {
+    return toggles;
+  }
+  const pairs = raw.split(',');
+  for (let j = 0; j < pairs.length; j++) {
+    const separator = pairs[j].indexOf(':');
+    const id = (
+      separator === -1 ? pairs[j] : pairs[j].slice(0, separator)
+    ).trim();
+    const value =
+      separator === -1 ? 'true' : pairs[j].slice(separator + 1).trim();
+    if (id && linkValueAccepted(id, value, tests)) toggles[id] = value;
+  }
+  return toggles;
+}
+
 // Staff previewing the variant get its flag value, as an assigned visitor would
 function addPreviewFlag(
   test: RunningTest,
-  cookies: CloudFrontRequest['cookies'],
+  personal: Record<string, string>,
   path: string,
   requestCookies: Record<string, string>
 ) {
-  const personal = cookies[`toggle_${test.id}`];
   if (
-    personal &&
-    personal.value === 'true' &&
+    personal[test.id] === 'true' &&
     test.flag &&
     test.value &&
     covers(test, path)
@@ -174,13 +230,6 @@ async function handler(
     request.headers[VERSION_HEADER] = { value: VERSION };
     const cookies = request.cookies;
 
-    // Staff leave tests with the betaTestsExempt toggle. It stays on the
-    // request so the toggle widget can show it, like any other toggle cookie.
-    const isExempt = Boolean(
-      cookies.toggle_betaTestsExempt &&
-      cookies.toggle_betaTestsExempt.value === 'true'
-    );
-
     // Kiosks show a different version of the site to a different audience
     if (cookies.toggle_kioskMode) return request;
 
@@ -192,13 +241,18 @@ async function handler(
       return request;
     }
 
+    // Staff leave tests with the betaTestsExempt toggle. It stays on the
+    // request so the toggle widget can show it, like any other toggle cookie.
+    const personal = personalToggles(request, tests);
+    const isExempt = personal.betaTestsExempt === 'true';
+
     const path = pagePath(request.uri);
     const requestCookies: Record<string, string> = {};
 
     if (tests.length === 0 || isExempt || !hasAnalyticsConsent(cookies)) {
       // Not enrolled, but their previews still work
       for (let i = 0; i < tests.length; i++) {
-        addPreviewFlag(tests[i], cookies, path, requestCookies);
+        addPreviewFlag(tests[i], personal, path, requestCookies);
       }
       setCookies(cookies, requestCookies);
       request.headers[HANDOFF_HEADER] = { value: 'clear' };
@@ -216,16 +270,20 @@ async function handler(
     const removeCookies: string[] = [];
     for (let i = 0; i < tests.length; i++) {
       const test = tests[i];
-      const personal = cookies[`toggle_${test.id}`];
+      const preview = personal[test.id];
 
       // Staff previews take priority and are not recorded
-      if (
-        personal &&
-        (personal.value === 'true' || personal.value === 'false')
-      ) {
+      if (preview === 'true' || preview === 'false') {
         const kept = stored[test.id];
         if (kept) entries.push(`${test.id}:${kept.version}:${kept.cohort}`);
-        addPreviewFlag(test, cookies, path, requestCookies);
+        addPreviewFlag(test, personal, path, requestCookies);
+        continue;
+      }
+
+      // A personal choice for the test's flag wins over the test, and leaving
+      // the test out of beta_tests keeps the visitor out of its results
+      if (test.flag && personal[test.flag] !== undefined) {
+        if (covers(test, path)) removeCookies.push(`toggle_${test.id}`);
         continue;
       }
 
@@ -233,14 +291,12 @@ async function handler(
       entries.push(`${test.id}:${assignment.version}:${assignment.cohort}`);
 
       if (!covers(test, path)) continue;
-      if (assignment.cohort === 'outside') {
-        removeCookies.push(`toggle_${test.id}`);
-      } else {
-        const isVariant = assignment.cohort === 'variant';
-        requestCookies[`toggle_${test.id}`] = isVariant ? 'true' : 'false';
-        if (isVariant && test.flag && test.value) {
-          requestCookies[`toggle_${test.flag}`] = test.value;
-        }
+
+      // Only a staff preview keeps the test's own cookie, so any other value
+      // is stray and would vary the cache key for nothing
+      removeCookies.push(`toggle_${test.id}`);
+      if (assignment.cohort === 'variant' && test.flag && test.value) {
+        requestCookies[`toggle_${test.flag}`] = test.value;
       }
     }
 
