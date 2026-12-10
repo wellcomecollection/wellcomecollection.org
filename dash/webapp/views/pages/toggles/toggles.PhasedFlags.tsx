@@ -1,3 +1,4 @@
+import { getCookie } from 'cookies-next';
 import { Dispatch, FunctionComponent, SetStateAction } from 'react';
 import styled, { css } from 'styled-components';
 
@@ -224,6 +225,10 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         const betaTest = runningTestFor(flag.id, betaTests);
         const personal = personalPhaseValue(flag, phasedFlagStates[flag.id]);
 
+        // The request function counts any cookie for the flag as the browser's
+        // own choice, even a value the site ignores
+        const hasOwnCookie = getCookie(`toggle_${flag.id}`) !== undefined;
+
         // In the request function's order: a preview, then the browser's own
         // choice, then the assignment
         const betaPhase = assignedBetaPhase(
@@ -231,7 +236,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
           betaTest,
           betaAssignments,
           betaPreviews,
-          personal !== undefined
+          hasOwnCookie
         );
         const steps = phaseLadder(flag, betaPhase ?? personal);
 
