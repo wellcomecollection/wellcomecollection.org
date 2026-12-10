@@ -88,7 +88,10 @@ const redirect = (id: string, status = 302): CatalogueApiRedirect => ({
  * https://wellcomecollection.org/works?subjects.label=%22Thackrah%2C+Charles+Turner%2C+1795-1833%22
  */
 export async function getWorks(
-  props: QueryProps<CatalogueWorksApiProps> & { isMinimalIncludes?: boolean }
+  props: QueryProps<CatalogueWorksApiProps> & {
+    isMinimalIncludes?: boolean;
+    extraIncludes?: string[];
+  }
 ): Promise<CatalogueResultsList<Work> | WellcomeApiError> {
   const params: WorksProps = {
     ...emptyWorksProps,
@@ -107,7 +110,9 @@ export async function getWorks(
       query['production.dates.to'] as string,
       'to'
     ),
-    include: props.isMinimalIncludes ? [] : worksIncludes,
+    include: props.isMinimalIncludes
+      ? []
+      : [...worksIncludes, ...(props.extraIncludes ?? [])],
   };
 
   return catalogueQuery('works', {
@@ -421,6 +426,8 @@ export async function getArchiveCollectionContents(
       page,
     },
     pageSize: ARCHIVE_COLLECTION_CONTENTS_PAGE_SIZE,
+    // For the Access column, which reads each work's item access methods
+    extraIncludes: ['items'],
     shouldUseStagingApi,
     pipelineCluster,
   });
