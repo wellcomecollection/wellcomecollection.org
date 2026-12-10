@@ -180,7 +180,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
                     <BetaStatusLine
                       test={betaTest}
                       hasOwnChoice={ownValue !== undefined}
-                      ownChoiceText={`You've turned this ${ownValue ? 'on' : 'off'} for this browser. That overrides the beta.`}
+                      ownChoiceLead={`You've turned this ${ownValue ? 'on' : 'off'} for this browser.`}
                       context={betaContext}
                     />
                   </ToggleInfo>

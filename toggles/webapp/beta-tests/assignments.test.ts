@@ -154,7 +154,7 @@ describe('betaStatus', () => {
     expect(betaStatus({ ...base, assignments: variant })).toBe('assigned');
   });
 
-  it("says not assigned for control or outside, and when it can't tell why", () => {
+  it('says not assigned for control or outside', () => {
     for (const cohort of ['control', 'outside'] as const) {
       expect(
         betaStatus({
@@ -163,8 +163,11 @@ describe('betaStatus', () => {
         })
       ).toBe('not-assigned');
     }
-    expect(betaStatus({ ...base, consent: undefined })).toBe('not-assigned');
-    expect(betaStatus(base)).toBe('not-assigned');
+  });
+
+  it("can't tell why with consent and no assignment", () => {
+    expect(betaStatus({ ...base, consent: undefined })).toBe('unknown');
+    expect(betaStatus(base)).toBe('unknown');
   });
 
   it('says consent is missing once the cookies say so', () => {

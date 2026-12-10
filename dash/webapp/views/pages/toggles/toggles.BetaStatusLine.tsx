@@ -27,54 +27,77 @@ const Line = styled.p`
   align-items: baseline;
   gap: ${tokens.spacing.sm};
   margin: ${tokens.spacing.xs} 0;
-  font-size: ${tokens.typography.fontSize.small};
-  color: ${tokens.colors.text.secondary};
+  color: ${tokens.colors.text.primary};
 `;
 
-const MESSAGES: Record<Exclude<BetaStatus, 'hidden' | 'own-choice'>, string> = {
-  'preview-variant':
-    "You're previewing the beta version in this browser, so you aren't counted.",
-  'preview-control':
-    "You're previewing the current version in this browser, so you aren't counted.",
-  'opted-out': "You've opted out of all betas.",
-  assigned: "You've been assigned to the beta.",
-  'not-assigned': "You haven't been assigned to the beta.",
-  'no-consent':
-    "You can't be assigned to a beta, because analytics cookies aren't accepted in this browser.",
+const LineButton = styled(ResetLink)`
+  font-size: inherit;
+`;
+
+// The bold lead says where this browser stands, the rest says why
+type Message = { lead: string; rest?: string };
+
+const MESSAGES: Record<
+  Exclude<BetaStatus, 'hidden' | 'own-choice'>,
+  Message
+> = {
+  'preview-variant': {
+    lead: "You're previewing the beta version in this browser,",
+    rest: "so you aren't counted.",
+  },
+  'preview-control': {
+    lead: "You're previewing the current version in this browser,",
+    rest: "so you aren't counted.",
+  },
+  'opted-out': { lead: "You've opted out of all betas." },
+  assigned: { lead: "You've been assigned to the beta." },
+  'not-assigned': { lead: "You haven't been assigned to the beta." },
+  'no-consent': {
+    lead: "You can't be assigned to a beta,",
+    rest: "because analytics cookies aren't accepted in this browser.",
+  },
+  // Nothing more, as we can't tell why
+  unknown: { lead: "You haven't been assigned to the beta." },
 };
 
 type BetaStatusLineProps = {
   test: PublishedBetaTest | undefined;
   hasOwnChoice: boolean;
-  /** What to say when the browser's own choice for the flag overrides the beta */
-  ownChoiceText: string;
+  /** How to describe the browser's own choice, e.g. "You've chosen Phase 2 for this browser." */
+  ownChoiceLead: string;
   context: BetaContext;
 };
 
 const BetaStatusLine: FunctionComponent<BetaStatusLineProps> = ({
   test,
   hasOwnChoice,
-  ownChoiceText,
+  ownChoiceLead,
   context,
 }) => {
   const status = betaStatus({ test, hasOwnChoice, ...context });
   if (status === 'hidden') return null;
 
-  const text = status === 'own-choice' ? ownChoiceText : MESSAGES[status];
+  const { lead, rest } =
+    status === 'own-choice'
+      ? { lead: ownChoiceLead, rest: 'That overrides the beta.' }
+      : MESSAGES[status];
   const isOptedOut = status === 'opted-out';
   const canOptOut = status === 'assigned' || status === 'not-assigned';
 
   return (
     <Line aria-live="polite">
-      <span>{text}</span>
+      <span>
+        <strong>{lead}</strong>
+        {rest && ` ${rest}`}
+      </span>
       {/* One button for both, so focus stays on it when its text changes */}
       {(isOptedOut || canOptOut) && (
-        <ResetLink
+        <LineButton
           type="button"
           onClick={() => context.setOptedOut(!isOptedOut)}
         >
           {isOptedOut ? 'Opt back in' : 'Opt out of all betas'}
-        </ResetLink>
+        </LineButton>
       )}
     </Line>
   );

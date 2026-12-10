@@ -106,14 +106,15 @@ export type BetaStatus =
   | 'own-choice'
   | 'assigned'
   | 'not-assigned'
-  | 'no-consent';
+  | 'no-consent'
+  | 'unknown';
 
 /**
  * What this browser gets from a flag's running beta, for the line under the
  * flag. The order is the request function's: a kiosk is left out, then a
  * preview, opting out, the browser's own choice for the flag, and the
  * `beta_tests` assignment. With no assignment, it says consent is missing
- * once the cookies have been read and analytics weren't accepted.
+ * when analytics weren't accepted, and otherwise that it can't tell why.
  */
 export function betaStatus({
   test,
@@ -141,5 +142,5 @@ export function betaStatus({
   const cohort = assignments[test.id]?.cohort;
   if (cohort === 'variant') return 'assigned';
   if (cohort) return 'not-assigned';
-  return consent === false ? 'no-consent' : 'not-assigned';
+  return consent === false ? 'no-consent' : 'unknown';
 }

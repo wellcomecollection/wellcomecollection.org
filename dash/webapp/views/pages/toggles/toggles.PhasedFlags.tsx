@@ -305,6 +305,16 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                     </p>
                   )}
 
+                  <BetaStatusLine
+                    test={betaTest}
+                    hasOwnChoice={personal !== undefined}
+                    ownChoiceLead={
+                      personal === null
+                        ? "You've turned this off for this browser."
+                        : `You've chosen ${flag.phases.find(phase => phase.id === personal)?.label ?? personal} for this browser.`
+                    }
+                    context={betaContext}
+                  />
                   {hasOverride && (
                     <p style={{ margin: `${tokens.spacing.xs} 0` }}>
                       <ResetLink
@@ -316,16 +326,6 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                       </ResetLink>
                     </p>
                   )}
-                  <BetaStatusLine
-                    test={betaTest}
-                    hasOwnChoice={personal !== undefined}
-                    ownChoiceText={
-                      personal === null
-                        ? "You've turned this off for this browser. That overrides the beta."
-                        : `You've chosen ${flag.phases.find(phase => phase.id === personal)?.label ?? personal} for this browser. That overrides the beta.`
-                    }
-                    context={betaContext}
-                  />
                 </ToggleInfo>
                 <ToggleBadge>
                   <StatusBadge
