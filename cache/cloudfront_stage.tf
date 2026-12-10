@@ -85,7 +85,9 @@ module "stage_wc_org_cloudfront_distribution" {
   # challenge. Stage first, then prod.
   blocked_user_agent_patterns = ["Lightpanda/"]
 
-  # Counting only on /concepts/ pages (platform-infrastructure#730). Stage
-  # first, then prod.
-  concepts_budget_action = "count"
+  # Silent challenge on /concepts/ pages while over budget
+  # (platform-infrastructure#730). Stage first, then prod.
+  concepts_budget_action = "challenge"
+  # Temporary: forces the rule to trip so the challenge can be tested.
+  concepts_budget_limit = 10
 }
