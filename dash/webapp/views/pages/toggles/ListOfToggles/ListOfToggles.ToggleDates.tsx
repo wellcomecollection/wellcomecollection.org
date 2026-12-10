@@ -108,7 +108,12 @@ const ToggleDates: FunctionComponent<ToggleDatesProps> = ({
   betaHistory = [],
   children,
 }) => {
-  const [showTooltip, setShowTooltip] = useState(false);
+  // Hover and focus are tracked apart, so losing one doesn't hide the tooltip
+  // while the other holds it open
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
+  const showTooltip = (isHovered || isFocused) && !isDismissed;
   const tooltipId = useId();
 
   if (!dateCreated && !dateActivated && betaHistory.length === 0) {
@@ -121,12 +126,18 @@ const ToggleDates: FunctionComponent<ToggleDatesProps> = ({
       tabIndex={0}
       aria-describedby={tooltipId}
       onKeyDown={event => {
-        if (event.key === 'Escape') setShowTooltip(false);
+        if (event.key === 'Escape') setIsDismissed(true);
       }}
-      onMouseEnter={() => setShowTooltip(true)}
-      onMouseLeave={() => setShowTooltip(false)}
-      onFocusCapture={() => setShowTooltip(true)}
-      onBlurCapture={() => setShowTooltip(false)}
+      onMouseEnter={() => {
+        setIsHovered(true);
+        setIsDismissed(false);
+      }}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => {
+        setIsFocused(true);
+        setIsDismissed(false);
+      }}
+      onBlurCapture={() => setIsFocused(false)}
     >
       {children}
       <Tooltip
