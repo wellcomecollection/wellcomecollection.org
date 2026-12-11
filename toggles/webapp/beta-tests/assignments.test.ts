@@ -173,4 +173,13 @@ describe('betaStatus', () => {
   it('says consent is missing once the cookies say so', () => {
     expect(betaStatus({ ...base, consent: false })).toBe('no-consent');
   });
+
+  it('puts missing consent ahead of own choice and a leftover assignment', () => {
+    const noConsent = { ...base, consent: false, assignments: variant };
+    expect(betaStatus(noConsent)).toBe('no-consent');
+    expect(betaStatus({ ...noConsent, hasOwnChoice: true })).toBe('no-consent');
+    expect(betaStatus({ ...noConsent, previews: { testOne: 'true' } })).toBe(
+      'preview-variant'
+    );
+  });
 });

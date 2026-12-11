@@ -310,9 +310,14 @@ const TogglesPage: FunctionComponent = () => {
                 <PhasedFlags
                   betaTests={betaTests}
                   betaContext={betaContext}
-                  // Opting out only stops an assignment: the request function
-                  // keeps previews working, and a kiosk is left out of both
-                  betaAssignments={isOptedOut || isKiosk ? {} : betaAssignments}
+                  // Opting out or no consent only stops an assignment: the
+                  // request function keeps previews working, and a kiosk is
+                  // left out of both
+                  betaAssignments={
+                    isOptedOut || isKiosk || consent === false
+                      ? {}
+                      : betaAssignments
+                  }
                   betaPreviews={isKiosk ? {} : betaPreviews}
                   phasedFlags={filteredPhasedFlags}
                   phasedFlagStates={phasedFlagStates}
