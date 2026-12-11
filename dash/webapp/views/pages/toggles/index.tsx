@@ -44,6 +44,8 @@ const TogglesPage: FunctionComponent = () => {
     featureFlags,
     phasedFlags,
     betaTests,
+    betaAssignments,
+    betaPreviews,
     modes,
     toggleStates,
     setToggleStates,
@@ -99,6 +101,8 @@ const TogglesPage: FunctionComponent = () => {
   // toggleStates reflects this user's own cookie override, or the public
   // default if they haven't set one.
   const toggleWidgetEnabled = toggleStates['toggleWidget'] ?? false;
+  const isKiosk = Boolean(modeStates['kioskMode']);
+  const isOptedOut = Boolean(toggleStates['betaTestsExempt']);
 
   const hasOverrides =
     featureFlags.some(flag => toggleStates[flag.id] !== flag.defaultValue) ||
@@ -286,6 +290,10 @@ const TogglesPage: FunctionComponent = () => {
               {(filteredPhasedFlags.length > 0 || !searchQuery) && (
                 <PhasedFlags
                   betaTests={betaTests}
+                  // Opting out only stops an assignment: the request function
+                  // keeps previews working, and a kiosk is left out of both
+                  betaAssignments={isOptedOut || isKiosk ? {} : betaAssignments}
+                  betaPreviews={isKiosk ? {} : betaPreviews}
                   phasedFlags={filteredPhasedFlags}
                   phasedFlagStates={phasedFlagStates}
                   setPhasedFlagStates={setPhasedFlagStates}

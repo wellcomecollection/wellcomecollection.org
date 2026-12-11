@@ -1,9 +1,12 @@
+import { getCookie } from 'cookies-next';
 import { Dispatch, FunctionComponent, SetStateAction } from 'react';
 import styled, { css } from 'styled-components';
 
 import { tokens } from '@weco/dash/views/themes/tokens';
 import {
+  assignedBetaPhase,
   betaShare,
+  parseBetaAssignments,
   personalPhaseValue,
   phaseLadder,
   PhaseLadderStep,
@@ -46,8 +49,20 @@ const PhaseList = styled.fieldset`
   max-width: 640px;
 `;
 
+// The row of the phase this browser is on: green, or amber when a beta gave it
+const selectedBackground = (props: {
+  $isSelected: boolean;
+  $isBeta: boolean;
+}) => {
+  if (!props.$isSelected) return undefined;
+  return props.$isBeta
+    ? tokens.colors.warning.light
+    : tokens.colors.success.light;
+};
+
 const PhaseOption = styled.label<{
   $isSelected: boolean;
+  $isBeta: boolean;
   $line?: 'active' | 'inactive';
 }>`
   position: relative;
@@ -57,14 +72,11 @@ const PhaseOption = styled.label<{
   padding: ${OPTION_PADDING};
   border-radius: ${tokens.borderRadius.large};
   cursor: pointer;
-  background: ${props =>
-    props.$isSelected ? tokens.colors.success.light : 'transparent'};
+  background: ${props => selectedBackground(props) ?? 'transparent'};
 
   &:hover {
     background: ${props =>
-      props.$isSelected
-        ? tokens.colors.success.light
-        : tokens.colors.background.paper};
+      selectedBackground(props) ?? tokens.colors.background.paper};
   }
 
   &:has(input:focus-visible) {
@@ -103,7 +115,10 @@ const PhaseOption = styled.label<{
     `}
 `;
 
-const PhaseMarker = styled.span<{ $state: PhaseLadderStep['state'] }>`
+const PhaseMarker = styled.span<{
+  $state: PhaseLadderStep['state'];
+  $isBeta: boolean;
+}>`
   position: relative;
   z-index: 2;
   box-sizing: border-box;
@@ -112,14 +127,18 @@ const PhaseMarker = styled.span<{ $state: PhaseLadderStep['state'] }>`
   margin-top: ${MARKER_TOP};
   border-radius: 50%;
   border: 2px solid
-    ${props =>
-      props.$state === 'inactive'
-        ? tokens.colors.border.default
-        : tokens.colors.success.main};
+    ${props => {
+      if (props.$state === 'inactive') return tokens.colors.border.default;
+      return props.$isBeta
+        ? tokens.colors.warning.main
+        : tokens.colors.success.main;
+    }};
   background: ${props => {
     switch (props.$state) {
       case 'current':
-        return tokens.colors.success.main;
+        return props.$isBeta
+          ? tokens.colors.warning.main
+          : tokens.colors.success.main;
       case 'included':
         return tokens.colors.success.light;
       default:
@@ -150,14 +169,19 @@ const PublicTag = styled.span`
   vertical-align: 1px;
 `;
 
-const BetaPhaseTag = styled(PublicTag)`
-  background: ${tokens.colors.warning.light};
+const BetaPhaseTag = styled(PublicTag)<{ $isOnBetaRow: boolean }>`
+  background: ${props =>
+    props.$isOnBetaRow
+      ? tokens.colors.warning.tint
+      : tokens.colors.warning.light};
   color: ${tokens.colors.warning.text};
 `;
 
 type PhasedFlagsProps = {
   phasedFlags: PublishedPhasedFlag[];
   betaTests: PublishedBetaTest[];
+  betaAssignments: ReturnType<typeof parseBetaAssignments>;
+  betaPreviews: Record<string, string>;
   phasedFlagStates: Record<string, string>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
   onReset: () => void;
@@ -166,6 +190,8 @@ type PhasedFlagsProps = {
 const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
   phasedFlags,
   betaTests,
+  betaAssignments,
+  betaPreviews,
   phasedFlagStates,
   setPhasedFlagStates,
   onReset,
@@ -197,10 +223,22 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
         // having overridden it at all.
         const hasOverride = flag.id in phasedFlagStates;
         const betaTest = runningTestFor(flag.id, betaTests);
-        const steps = phaseLadder(
+        const personal = personalPhaseValue(flag, phasedFlagStates[flag.id]);
+
+        // The request function counts any cookie for the flag as the browser's
+        // own choice, even a value the site ignores
+        const hasOwnCookie = getCookie(`toggle_${flag.id}`) !== undefined;
+
+        // In the request function's order: a preview, then the browser's own
+        // choice, then the assignment
+        const betaPhase = assignedBetaPhase(
           flag,
-          personalPhaseValue(flag, phasedFlagStates[flag.id])
+          betaTest,
+          betaAssignments,
+          betaPreviews,
+          hasOwnCookie
         );
+        const steps = phaseLadder(flag, betaPhase ?? personal);
 
         const select = (stepId: string) => {
           setCookieCustom(flag.id, stepId);
@@ -302,21 +340,25 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
               <PhaseList aria-labelledby={`heading-${flag.id}`}>
                 {steps.map(step => {
                   const isSelected = step.state === 'current';
+                  const isBeta = step.id === betaPhase;
 
                   return (
                     <PhaseOption
                       key={step.id}
                       $isSelected={isSelected}
+                      $isBeta={isBeta}
                       $line={step.line}
                     >
-                      <PhaseMarker $state={step.state} />
+                      <PhaseMarker $state={step.state} $isBeta={isBeta} />
                       <span>
                         <PhaseLabel>{step.label}</PhaseLabel>
                         {step.id === flag.defaultPhase && (
                           <PublicTag>Public</PublicTag>
                         )}
                         {step.id === betaTest?.value && betaTest.running && (
-                          <BetaPhaseTag>In beta</BetaPhaseTag>
+                          <BetaPhaseTag $isOnBetaRow={isBeta}>
+                            In beta
+                          </BetaPhaseTag>
                         )}
                         {step.description && (
                           <PhaseDescription>

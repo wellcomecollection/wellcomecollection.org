@@ -92,7 +92,7 @@ const toggleConfig = {
       title: 'Opt out of all betas',
       initialValue: false,
       description:
-        "Keeps you out of every beta test, so you aren't assigned or counted in results. You can still preview a test's versions from its own switch.",
+        "Keeps you out of every beta test, so you aren't assigned or counted in results. You can still preview a test's versions with a ?toggle= link.",
       type: 'permanent',
     },
     {

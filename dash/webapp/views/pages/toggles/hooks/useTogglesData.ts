@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   ModeDefinition,
+  parseBetaAssignments,
   personalFeatureFlagValue,
   personalPhaseValue,
   PublishedBetaTest,
@@ -33,6 +34,9 @@ export const useTogglesData = (
     Record<string, string>
   >({});
   const [betaTests, setBetaTests] = useState<PublishedBetaTest[]>([]);
+  const [betaAssignments, setBetaAssignments] = useState<
+    ReturnType<typeof parseBetaAssignments>
+  >({});
 
   // There's one message box, so a second failure has to add to the first
   // failure's text rather than replace it
@@ -47,12 +51,25 @@ export const useTogglesData = (
     },
     [setMessage]
   );
+
+  // A test's own cookie: `true` previews its variant, `false` its control.
+  // Read on every render, so removing all toggles clears a preview at once.
+  const betaPreviews: Record<string, string> = Object.fromEntries(
+    betaTests.flatMap(test => {
+      const value = getCookie(`toggle_${test.id}`);
+      return value === 'true' || value === 'false' ? [[test.id, value]] : [];
+    })
+  );
   const [modes, setModes] = useState<ModeDefinition[]>([]);
   const [modeStates, setModeStates] = useState<Record<string, string>>({});
   const [starredIds, setStarredIds] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch('https://toggles.wellcomecollection.org/toggles.json')
+    // The files send no Cache-Control, so without this the browser can keep
+    // showing a test's state from before the last command
+    fetch('https://toggles.wellcomecollection.org/toggles.json', {
+      cache: 'no-store',
+    })
       .then(resp => resp.json())
       .then(json => {
         const flags: FeatureFlag[] = json.featureFlags ?? [];
@@ -66,6 +83,7 @@ export const useTogglesData = (
 
         const cookies = getCookies();
         const initialStates: ToggleStates = {};
+        setBetaAssignments(parseBetaAssignments(cookies.beta_tests));
 
         // Feature flags: cookie value or default
         for (const toggle of flags) {
@@ -135,7 +153,9 @@ export const useTogglesData = (
 
   useEffect(() => {
     // The rest of the page works without it, but say so rather than show no betas
-    fetch('https://toggles.wellcomecollection.org/tests.json')
+    fetch('https://toggles.wellcomecollection.org/tests.json', {
+      cache: 'no-store',
+    })
       .then(resp => {
         if (!resp.ok) throw new Error(`tests.json returned ${resp.status}`);
         return resp.json();
@@ -161,6 +181,8 @@ export const useTogglesData = (
     featureFlags,
     phasedFlags,
     betaTests,
+    betaAssignments,
+    betaPreviews,
     modes,
     toggleStates,
     setToggleStates,
