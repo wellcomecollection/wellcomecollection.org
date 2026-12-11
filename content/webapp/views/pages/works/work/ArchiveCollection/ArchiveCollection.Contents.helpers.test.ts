@@ -1,8 +1,12 @@
+import { Work } from '@weco/content/services/wellcome/catalogue/types';
 import { TreeDataWork } from '@weco/content/views/pages/works/work/work.types';
 
 import {
+  addItemsToTree,
+  getAccessCellText,
   getAccessLabel,
   getRowAriaLabelWithAccess,
+  getRowsAwaitingItems,
 } from './ArchiveCollection.Contents.helpers';
 
 const physicalItem = (methodId: string) => ({
@@ -141,5 +145,86 @@ describe('getRowAriaLabelWithAccess', () => {
         data: makeWork({ type: 'Section', referenceNumber: 'PP/TLC/A' }),
       })
     ).toBe('Newspaper clipping, reference number PP/TLC/A, Section');
+  });
+});
+
+// Shaped like an entry in `parts`: no items or availabilities
+const makePart = (id: string, type: TreeDataWork['type'] = 'Work') =>
+  ({
+    id,
+    title: id,
+    alternativeTitles: [],
+    referenceNumber: `PP/CRI/K/1/${id}`,
+    type,
+  }) as TreeDataWork;
+
+describe('getAccessCellText', () => {
+  it('is empty for a work whose items have not been fetched', () => {
+    expect(getAccessCellText(makePart('a'))).toBe('');
+  });
+
+  it('is -- for a folder, which never needs items', () => {
+    expect(getAccessCellText(makePart('a', 'Section'))).toBe('--');
+  });
+
+  it('is -- for a fetched work with no matching access method', () => {
+    expect(getAccessCellText(makeWork({ items: [] }))).toBe('--');
+  });
+
+  it('is the access label once items are there', () => {
+    expect(
+      getAccessCellText(makeWork({ items: [physicalItem('manual-request')] }))
+    ).toBe('Request item');
+  });
+});
+
+describe('getRowsAwaitingItems', () => {
+  it('finds works without items at any depth, skipping folders and fetched works', () => {
+    const tree = [
+      {
+        openStatus: true,
+        data: makePart('folder', 'Section'),
+        children: [
+          { openStatus: false, data: makePart('a') },
+          { openStatus: false, data: makeWork({ id: 'fetched' }) },
+        ],
+      },
+      { openStatus: false, data: makePart('b') },
+    ];
+
+    expect(getRowsAwaitingItems(tree).map(work => work.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('addItemsToTree', () => {
+  const fetchedWork = {
+    id: 'a',
+    items: [physicalItem('online-request')],
+    availabilities: [],
+  } as unknown as Work;
+
+  it('copies items and availabilities onto the matching row', () => {
+    const tree = [
+      {
+        openStatus: true,
+        data: makePart('folder', 'Section'),
+        children: [{ openStatus: false, data: makePart('a') }],
+      },
+    ];
+
+    const updated = addItemsToTree(tree, new Map([['a', fetchedWork]]));
+
+    expect(
+      getAccessCellText(updated[0].children![0].data as TreeDataWork)
+    ).toBe('View in person');
+    expect((updated[0].children![0].data as TreeDataWork).referenceNumber).toBe(
+      'PP/CRI/K/1/a'
+    );
+  });
+
+  it('returns the same tree when there is nothing to copy', () => {
+    const tree = [{ openStatus: false, data: makePart('b') }];
+
+    expect(addItemsToTree(tree, new Map([['a', fetchedWork]]))).toBe(tree);
   });
 });
