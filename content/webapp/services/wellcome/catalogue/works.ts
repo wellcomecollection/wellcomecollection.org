@@ -441,6 +441,49 @@ export async function getArchiveCollectionContents(
     : undefined;
 }
 
+// The works API's largest page size, so a batch fits in one page
+const REFERENCE_NUMBER_BATCH_SIZE = 100;
+
+/**
+ * Fetches works, with their items, by reference number. The identifiers
+ * filter matches any identifier value, so the results can include works
+ * that aren't the ones you meant: match them back by id. Resolves to
+ * undefined if any batch fails.
+ */
+export async function getWorksByReferenceNumbers(
+  referenceNumbers: string[],
+  shouldUseStagingApi?: boolean,
+  pipelineCluster?: string | null
+): Promise<Work[] | undefined> {
+  const batches: string[][] = [];
+  for (
+    let i = 0;
+    i < referenceNumbers.length;
+    i += REFERENCE_NUMBER_BATCH_SIZE
+  ) {
+    batches.push(referenceNumbers.slice(i, i + REFERENCE_NUMBER_BATCH_SIZE));
+  }
+
+  const responses = await Promise.all(
+    batches.map(batch =>
+      getWorks({
+        // Quoted, so a reference number containing a comma isn't split in two
+        params: { identifiers: batch.map(ref => `"${ref}"`) },
+        pageSize: REFERENCE_NUMBER_BATCH_SIZE,
+        extraIncludes: ['items'],
+        shouldUseStagingApi,
+        pipelineCluster,
+      })
+    )
+  );
+
+  if (responses.some(response => response.type === 'Error')) return undefined;
+
+  return responses.flatMap(response =>
+    response.type === 'ResultList' ? response.results : []
+  );
+}
+
 export type ArchiveCollectionAccessCounts = {
   onlineCount: number;
   requestableCount: number;

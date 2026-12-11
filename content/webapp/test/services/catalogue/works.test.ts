@@ -9,6 +9,7 @@ import {
   getArchiveCollectionAccessCounts,
   getWork,
   getWorks,
+  getWorksByReferenceNumbers,
 } from '@weco/content/services/wellcome/catalogue/works';
 
 // Mock the wellcomeApiQuery function so we can inspect the URLs we query
@@ -162,6 +163,52 @@ describe('getWorks: includes', () => {
     expect(url.searchParams.get('include')).toBe(
       'production,contributors,partOf,collection,identifiers,items'
     );
+  });
+});
+
+describe('getWorksByReferenceNumbers', () => {
+  const resultList = (ids: string[]) => ({
+    type: 'ResultList',
+    results: ids.map(id => ({ id })),
+    httpStatus: 200,
+    _requestUrl: '',
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('asks for the reference numbers, quoted, with items', async () => {
+    mockWellcomeApiQuery.mockResolvedValue(resultList(['a', 'b']));
+
+    const works = await getWorksByReferenceNumbers(['PP/CRI/K/1', 'A, B/2']);
+
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('identifiers')).toBe('"PP/CRI/K/1","A, B/2"');
+    expect(url.searchParams.get('include')).toContain('items');
+    expect(works?.map(work => work.id)).toEqual(['a', 'b']);
+  });
+
+  it('splits more than 100 reference numbers into batches', async () => {
+    mockWellcomeApiQuery.mockResolvedValue(resultList([]));
+
+    await getWorksByReferenceNumbers(
+      Array.from({ length: 102 }, (_, i) => `REF/${i}`)
+    );
+
+    expect(mockWellcomeApiQuery).toHaveBeenCalledTimes(2);
+  });
+
+  it('resolves to undefined if a batch fails', async () => {
+    mockWellcomeApiQuery.mockResolvedValue({
+      type: 'Error',
+      errorType: 'http',
+      httpStatus: 500,
+      label: 'Internal Server Error',
+      description: '',
+    });
+
+    expect(await getWorksByReferenceNumbers(['PP/CRI/K/1'])).toBeUndefined();
   });
 });
 
