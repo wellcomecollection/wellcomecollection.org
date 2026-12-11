@@ -154,6 +154,15 @@ describe('getWorks: includes', () => {
     const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
     expect(url.searchParams.has('include')).toBe(false);
   });
+
+  it('adds extraIncludes to the usual includes', async () => {
+    await getWorks({ params: { query: 'sheep' }, extraIncludes: ['items'] });
+
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('include')).toBe(
+      'production,contributors,partOf,collection,identifiers,items'
+    );
+  });
 });
 
 describe('getArchiveCollectionAccessCounts', () => {
