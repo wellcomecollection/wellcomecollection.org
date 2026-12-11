@@ -112,9 +112,9 @@ export type BetaStatus =
 /**
  * What this browser gets from a flag's running beta, for the line under the
  * flag. The order is the request function's: a kiosk is left out, then a
- * preview, opting out, the browser's own choice for the flag, and the
- * `beta_tests` assignment. With no assignment, it says consent is missing
- * when analytics weren't accepted, and otherwise that it can't tell why.
+ * preview, opting out or no analytics consent, the browser's own choice for
+ * the flag, and the `beta_tests` assignment. With no assignment, it says it
+ * can't tell why.
  */
 export function betaStatus({
   test,
@@ -137,10 +137,14 @@ export function betaStatus({
   if (previews[test.id] === 'true') return 'preview-variant';
   if (previews[test.id] === 'false') return 'preview-control';
   if (isOptedOut) return 'opted-out';
+
+  // The request function treats no consent like opting out, even with a
+  // leftover assignment
+  if (consent === false) return 'no-consent';
   if (hasOwnChoice) return 'own-choice';
 
   const cohort = assignments[test.id]?.cohort;
   if (cohort === 'variant') return 'assigned';
   if (cohort) return 'not-assigned';
-  return consent === false ? 'no-consent' : 'unknown';
+  return 'unknown';
 }
