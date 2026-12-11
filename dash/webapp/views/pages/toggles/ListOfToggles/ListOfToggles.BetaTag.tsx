@@ -57,9 +57,7 @@ type BetaTagProps = {
 };
 
 const BetaTag: FunctionComponent<BetaTagProps> = ({ share, phaseLabel }) => (
-  <Tag
-    title={`${share}% of visitors who accept analytics cookies see this beta`}
-  >
+  <Tag>
     <Pie share={share} />
     <span>
       In beta: {phaseLabel ? `${phaseLabel}, ` : ''}
