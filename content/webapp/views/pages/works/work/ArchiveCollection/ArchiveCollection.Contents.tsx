@@ -10,6 +10,7 @@ import { Work } from '@weco/content/services/wellcome/catalogue/types';
 import {
   ARCHIVE_COLLECTION_CONTENTS_PAGE_SIZE,
   getArchiveCollectionContents,
+  getWorksByReferenceNumbers,
   LARGE_ARCHIVE_ROW_THRESHOLD,
 } from '@weco/content/services/wellcome/catalogue/works';
 import { getArchiveAncestorArray } from '@weco/content/utils/works';
@@ -24,7 +25,11 @@ import NestedList, {
 } from '@weco/content/views/pages/works/work/NestedList';
 import { UiTree } from '@weco/content/views/pages/works/work/work.types';
 
-import { getRowAriaLabelWithAccess } from './ArchiveCollection.Contents.helpers';
+import {
+  addItemsToTree,
+  getRowAriaLabelWithAccess,
+  getRowsAwaitingItems,
+} from './ArchiveCollection.Contents.helpers';
 import ContentsTreeItemRenderer from './ArchiveCollection.ContentsTree.ItemRenderer';
 import {
   ChevronSpacer,
@@ -72,6 +77,14 @@ const ArchiveCollectionContents: FunctionComponent<{
   const [isLargeArchive, setIsLargeArchive] = useState(false);
 
   const hasFetched = useRef(false);
+
+  // Large archives' rows come from `parts`, which carry no items, so their
+  // items are fetched separately. Fetched works are kept here rather than
+  // only in the tree because NestedList can write back a tree from before
+  // they were added (it doesn't use functional updates), and they need
+  // putting back without fetching again.
+  const fetchedWorksById = useRef(new Map<string, Work>());
+  const requestedItemIds = useRef(new Set<string>());
 
   // Mirrors `tree` so loadPage's post-await read isn't a stale closure.
   const treeRef = useRef(tree);
@@ -171,6 +184,43 @@ const ArchiveCollectionContents: FunctionComponent<{
       });
   }, [isActive, collectionRootId, stagingApi, cataloguePipeline]);
 
+  useEffect(() => {
+    if (!isLargeArchive) return;
+
+    const awaiting = getRowsAwaitingItems(tree);
+    if (awaiting.some(work => fetchedWorksById.current.has(work.id))) {
+      setTree(currentTree =>
+        addItemsToTree(currentTree, fetchedWorksById.current)
+      );
+    }
+
+    // A failed or unmatched request isn't retried, so those rows stay blank
+    const toFetch = awaiting.filter(
+      work =>
+        !fetchedWorksById.current.has(work.id) &&
+        !requestedItemIds.current.has(work.id) &&
+        work.referenceNumber
+    );
+    if (toFetch.length === 0) return;
+    toFetch.forEach(work => requestedItemIds.current.add(work.id));
+
+    const wantedIds = new Set(toFetch.map(work => work.id));
+    getWorksByReferenceNumbers(
+      toFetch.map(work => work.referenceNumber as string),
+      stagingApi,
+      cataloguePipeline
+    )
+      .then(works => {
+        works
+          ?.filter(work => wantedIds.has(work.id))
+          .forEach(work => fetchedWorksById.current.set(work.id, work));
+        setTree(currentTree =>
+          addItemsToTree(currentTree, fetchedWorksById.current)
+        );
+      })
+      .catch(() => undefined);
+  }, [tree, isLargeArchive, stagingApi, cataloguePipeline]);
+
   async function showMore() {
     setIsLoadingMore(true);
     try {
@@ -180,11 +230,10 @@ const ArchiveCollectionContents: FunctionComponent<{
     }
   }
 
-  // Only archives that page in full have each row's items (large ones build
-  // rows from `parts`, which carry no access method), and totalResults is
-  // only set for those. Until the first page arrives we don't know which
-  // kind this is, so the column stays hidden.
-  const showAccess = totalResults !== undefined;
+  // Until the first contents request comes back we don't know whether this
+  // is a large archive (whose rows' items are fetched separately) or not, so
+  // the column stays hidden.
+  const showAccess = totalResults !== undefined || isLargeArchive;
 
   const hasMorePages = totalPages !== undefined && page < totalPages;
   const nextBatchSize = Math.min(
