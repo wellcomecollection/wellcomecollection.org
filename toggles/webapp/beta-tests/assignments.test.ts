@@ -1,4 +1,9 @@
-import { assignedBetaPhase, parseBetaAssignments } from './assignments';
+import {
+  analyticsConsent,
+  assignedBetaPhase,
+  betaStatus,
+  parseBetaAssignments,
+} from './assignments';
 import { ready, running } from './fixtures';
 
 describe('parseBetaAssignments', () => {
@@ -87,5 +92,94 @@ describe('assignedBetaPhase', () => {
     const noneYet = { ...flag, defaultPhase: null };
     const first = running(100, { flag: 'somePhases', value: 'phase1' });
     expect(assignedBetaPhase(noneYet, first, variant)).toBe('phase1');
+  });
+});
+
+describe('analyticsConsent', () => {
+  const accepted = JSON.stringify({
+    optionalCookies: { analytics: 'accepted' },
+  });
+  const revoked = JSON.stringify({ optionalCookies: { analytics: 'revoked' } });
+
+  it('reads the banner cookie, encoded or not', () => {
+    expect(analyticsConsent(accepted)).toBe(true);
+    expect(analyticsConsent(encodeURIComponent(accepted))).toBe(true);
+    expect(analyticsConsent(revoked)).toBe(false);
+  });
+
+  it("reads a missing cookie, or one it can't parse, as no", () => {
+    expect(analyticsConsent(undefined)).toBe(false);
+    expect(analyticsConsent('junk')).toBe(false);
+  });
+});
+
+describe('betaStatus', () => {
+  const test = running(100, { flag: 'somePhases', value: 'phase3' });
+  const base = {
+    test,
+    assignments: {},
+    previews: {},
+    hasOwnChoice: false,
+    isOptedOut: false,
+    isKiosk: false,
+    consent: true,
+  };
+  const variant = { testOne: { version: 1, cohort: 'variant' as const } };
+
+  it('is hidden with no running test, and on a kiosk', () => {
+    expect(betaStatus({ ...base, test: undefined })).toBe('hidden');
+    expect(betaStatus({ ...base, test: ready({ flag: 'somePhases' }) })).toBe(
+      'hidden'
+    );
+    expect(
+      betaStatus({ ...base, isKiosk: true, previews: { testOne: 'true' } })
+    ).toBe('hidden');
+  });
+
+  it('follows the request function: preview, opted out, own choice, assignment', () => {
+    const everything = {
+      ...base,
+      assignments: variant,
+      hasOwnChoice: true,
+      isOptedOut: true,
+    };
+    expect(betaStatus({ ...everything, previews: { testOne: 'true' } })).toBe(
+      'preview-variant'
+    );
+    expect(betaStatus({ ...everything, previews: { testOne: 'false' } })).toBe(
+      'preview-control'
+    );
+    expect(betaStatus(everything)).toBe('opted-out');
+    expect(betaStatus({ ...everything, isOptedOut: false })).toBe('own-choice');
+    expect(betaStatus({ ...base, assignments: variant })).toBe('assigned');
+  });
+
+  it('says not assigned for control or outside', () => {
+    for (const cohort of ['control', 'outside'] as const) {
+      expect(
+        betaStatus({
+          ...base,
+          assignments: { testOne: { version: 1, cohort } },
+        })
+      ).toBe('not-assigned');
+    }
+  });
+
+  it("can't tell why with consent and no assignment", () => {
+    expect(betaStatus({ ...base, consent: undefined })).toBe('unknown');
+    expect(betaStatus(base)).toBe('unknown');
+  });
+
+  it('says consent is missing once the cookies say so', () => {
+    expect(betaStatus({ ...base, consent: false })).toBe('no-consent');
+  });
+
+  it('puts missing consent ahead of own choice and a leftover assignment', () => {
+    const noConsent = { ...base, consent: false, assignments: variant };
+    expect(betaStatus(noConsent)).toBe('no-consent');
+    expect(betaStatus({ ...noConsent, hasOwnChoice: true })).toBe('no-consent');
+    expect(betaStatus({ ...noConsent, previews: { testOne: 'true' } })).toBe(
+      'preview-variant'
+    );
   });
 });

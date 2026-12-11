@@ -23,9 +23,12 @@ export type {
 };
 
 export {
+  analyticsConsent,
   assignedBetaPhase,
+  betaStatus,
   parseBetaAssignments,
 } from './beta-tests/assignments';
+export type { BetaStatus } from './beta-tests/assignments';
 export { betaShare, runningTestFor } from './beta-tests/share';
 
 /**

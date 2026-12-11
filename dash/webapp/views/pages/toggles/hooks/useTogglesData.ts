@@ -2,6 +2,7 @@ import { getCookie, getCookies } from 'cookies-next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
+  analyticsConsent,
   ModeDefinition,
   parseBetaAssignments,
   personalFeatureFlagValue,
@@ -37,6 +38,7 @@ export const useTogglesData = (
   const [betaAssignments, setBetaAssignments] = useState<
     ReturnType<typeof parseBetaAssignments>
   >({});
+  const [consent, setConsent] = useState<boolean | undefined>(undefined);
 
   // There's one message box, so a second failure has to add to the first
   // failure's text rather than replace it
@@ -84,6 +86,7 @@ export const useTogglesData = (
         const cookies = getCookies();
         const initialStates: ToggleStates = {};
         setBetaAssignments(parseBetaAssignments(cookies.beta_tests));
+        setConsent(analyticsConsent(cookies.CookieControl));
 
         // Feature flags: cookie value or default
         for (const toggle of flags) {
@@ -183,6 +186,7 @@ export const useTogglesData = (
     betaTests,
     betaAssignments,
     betaPreviews,
+    consent,
     modes,
     toggleStates,
     setToggleStates,

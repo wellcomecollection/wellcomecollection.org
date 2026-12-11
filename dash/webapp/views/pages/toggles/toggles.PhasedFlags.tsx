@@ -19,6 +19,7 @@ import BetaTag from './ListOfToggles/ListOfToggles.BetaTag';
 import CopyLinkIcon from './ListOfToggles/ListOfToggles.CopyLinkIcon';
 import StatusBadge from './ListOfToggles/ListOfToggles.StatusBadge';
 import ToggleDates from './ListOfToggles/ListOfToggles.ToggleDates';
+import BetaStatusLine, { BetaContext } from './toggles.BetaStatusLine';
 import Group from './toggles.Group';
 import { deleteCookieCustom, setCookieCustom } from './toggles.helpers';
 import ToggleStarButton from './toggles.StarButton';
@@ -181,6 +182,7 @@ type PhasedFlagsProps = {
   phasedFlags: PublishedPhasedFlag[];
   betaTests: PublishedBetaTest[];
   betaAssignments: ReturnType<typeof parseBetaAssignments>;
+  betaContext: BetaContext;
   betaPreviews: Record<string, string>;
   phasedFlagStates: Record<string, string>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
@@ -191,6 +193,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
   phasedFlags,
   betaTests,
   betaAssignments,
+  betaContext,
   betaPreviews,
   phasedFlagStates,
   setPhasedFlagStates,
@@ -307,6 +310,18 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                     </p>
                   )}
 
+                  <BetaStatusLine
+                    test={betaTest}
+                    hasOwnChoice={hasOwnCookie}
+                    ownChoiceLead={
+                      personal === undefined
+                        ? undefined
+                        : personal === null
+                          ? "You've turned this off for this browser."
+                          : `You've chosen ${flag.phases.find(phase => phase.id === personal)?.label ?? personal} for this browser.`
+                    }
+                    context={betaContext}
+                  />
                   {hasOverride && (
                     <p style={{ margin: `${tokens.spacing.xs} 0` }}>
                       <ResetLink
