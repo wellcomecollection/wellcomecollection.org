@@ -173,7 +173,24 @@ variable "concepts_budget_limit" {
 variable "enable_apac_crawler_budgets" {
   type        = bool
   default     = false
-  description = "Give two identified crawlers their own shared rate budgets ahead of geo-rate-limit-APAC, so they stop filling the regional budget readers rely on."
+  description = "Give an identified crawler its own shared rate budget ahead of geo-rate-limit-APAC, so it stops filling the regional budget readers rely on."
+}
+
+variable "apac_works_budget_action" {
+  type        = string
+  default     = "off"
+  description = "apac-works-budget, one shared rate budget for /works requests from the APAC countries: off, count, or block (429 while over the limit, and /works leaves geo-rate-limit-APAC's scope). Count first to set the limit."
+
+  validation {
+    condition     = contains(["off", "count", "block"], var.apac_works_budget_action)
+    error_message = "apac_works_budget_action must be off, count or block."
+  }
+}
+
+variable "apac_works_budget_limit" {
+  type        = number
+  default     = 150
+  description = "Requests a minute to /works from the APAC countries, from everyone together, before apac-works-budget acts. Provisional until a week of count data."
 }
 
 variable "apac_crawler_rate_limit" {

@@ -8,6 +8,9 @@ locals {
   # Shared by geo-rate-limit-APAC and the crawler budgets that sit ahead of it.
   apac_rate_limit_countries = ["CN", "SG", "HK", "VN"]
 
+  # Work pages and their client-side navigation data, for apac-works-budget.
+  works_path_regex = "^(/_next/data/[^/]+)?/works([/.]|$)"
+
   # Use disabled caching for e2e environment to ensure tests always run against fresh content
   # This eliminates the need for CloudFront cache invalidation before test runs
   cache_policy_name = var.namespace == "e2e" ? "Managed-CachingDisabled" : "weco-apps"
