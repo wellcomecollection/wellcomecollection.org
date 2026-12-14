@@ -1221,10 +1221,12 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // geo challenge (88% of the APAC limit's blocks carried a WAF token on
   // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
   // page get its 429s. Their own budget leaves the shared one for readers on
-  // other pages. Count first to set the limit. On block, /works also leaves
-  // the shared budget's scope, since requests under this limit would still
-  // count there. Took apac-script-rate-limit's rate slot; that crawler had
-  // stopped.
+  // other pages. Count first to set the limit. On block or captcha, /works
+  // also leaves the shared budget's scope, since requests under this limit
+  // would still count there. A CAPTCHA rather than a block lets readers
+  // through while crawlers fill it: the October 2026 geo CAPTCHA stopped
+  // these JS-capable crawlers at the puzzle (wellcomecollection.org#13665).
+  // Took apac-script-rate-limit's rate slot; that crawler had stopped.
   dynamic "rule" {
     for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
@@ -1242,6 +1244,19 @@ resource "aws_wafv2_web_acl" "wc_org" {
             custom_response {
               response_code = 429
             }
+          }
+        }
+        dynamic "captcha" {
+          for_each = var.apac_works_budget_action == "captcha" ? [1] : []
+          content {}
+        }
+      }
+
+      dynamic "captcha_config" {
+        for_each = var.apac_works_budget_action == "captcha" ? [1] : []
+        content {
+          immunity_time_property {
+            immunity_time = var.search_challenge_immunity_seconds
           }
         }
       }
@@ -1390,17 +1405,17 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
         // We have seen significant bot traffic from these regions, so we
         // rate limit to a lower threshold. /works has its own budget while
-        // apac-works-budget blocks.
+        // apac-works-budget blocks or shows a CAPTCHA.
         scope_down_statement {
           dynamic "geo_match_statement" {
-            for_each = var.apac_works_budget_action == "block" ? [] : [1]
+            for_each = contains(["block", "captcha"], var.apac_works_budget_action) ? [] : [1]
             content {
               country_codes = local.apac_rate_limit_countries
             }
           }
 
           dynamic "and_statement" {
-            for_each = var.apac_works_budget_action == "block" ? [1] : []
+            for_each = contains(["block", "captcha"], var.apac_works_budget_action) ? [1] : []
             content {
               statement {
                 geo_match_statement {
