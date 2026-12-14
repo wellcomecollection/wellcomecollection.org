@@ -1,6 +1,7 @@
 import { FunctionComponent } from 'react';
 import styled from 'styled-components';
 
+import { useSearchContext } from '@weco/common/contexts/SearchContext';
 import { thematicBrowsingPaths } from '@weco/common/data/hardcoded-ids';
 import {
   useFeatureFlags,
@@ -20,6 +21,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import { pageBackgroundColor } from '@weco/common/views/themes/config';
 import { useConceptPageContext } from '@weco/content/contexts/ConceptPageContext';
 import { Concept } from '@weco/content/services/wellcome/catalogue/types';
+import BackToResults from '@weco/content/views/components/BackToResults';
 import HeaderColourBand from '@weco/content/views/components/HeaderColourBand';
 import SourcedDescription from '@weco/content/views/components/SourcedDescription';
 import { phaseIsAtLeast } from '@weco/toggles';
@@ -101,6 +103,7 @@ const ThemeHeader: FunctionComponent<{
   const { themePagesAllFields } = useFeatureFlags();
   const { thematicBrowsingPhases } = usePhasedFlags();
   const { config } = useConceptPageContext();
+  const { isFromImageSearch } = useSearchContext();
   const showThematicBrowsing = phaseIsAtLeast(
     thematicBrowsingPhases,
     'categoryPages'
@@ -123,7 +126,11 @@ const ThemeHeader: FunctionComponent<{
       decorativeEdgeColor={hasImages ? 'neutral.700' : pageBackgroundColor}
     >
       <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
-        <Breadcrumb items={breadcrumbs.items} />
+        {isFromImageSearch ? (
+          <BackToResults />
+        ) : (
+          <Breadcrumb items={breadcrumbs.items} />
+        )}
       </Space>
 
       <Layout gridSizes={gridSize10(false)}>
