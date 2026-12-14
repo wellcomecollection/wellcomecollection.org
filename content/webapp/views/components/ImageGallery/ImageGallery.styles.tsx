@@ -130,21 +130,6 @@ export const Gallery = styled.div<GalleryProps>`
     z-index: 3;
     pointer-events: ${props => (props.$isActive ? 'all' : 'none')};
   }
-
-  .background {
-    top: 100px;
-    opacity: 0;
-    transition: opacity 400ms ease;
-
-    ${props => props.$isActive && `opacity: 0.1;`}
-
-    ${props => props.$isStandalone && `top: 0;`}
-
-    ${props =>
-      props.theme.media('sm')(`
-        top: 200px;
-    `)}
-  }
 `;
 
 export const CloseWrapper = styled(Space).attrs({
