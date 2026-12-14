@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router';
 import {
   createContext,
   FunctionComponent,
@@ -21,6 +22,7 @@ const defaultLink = {
 type Props = {
   link: LinkProps;
   setLink: (link: LinkProps) => void;
+  isFromImageSearch: boolean;
   extraApiToolbarLinks: ApiToolbarLink[];
   setExtraApiToolbarLinks: (toolbarLinks: ApiToolbarLink[]) => void;
 };
@@ -28,6 +30,7 @@ type Props = {
 const SearchContext = createContext<Props>({
   link: defaultLink,
   setLink: link => link,
+  isFromImageSearch: false,
   extraApiToolbarLinks: [],
   setExtraApiToolbarLinks: () => null,
 });
@@ -40,10 +43,19 @@ export function useSearchContext(): Props {
 export const SearchContextProvider: FunctionComponent<PropsWithChildren> = ({
   children,
 }) => {
+  const router = useRouter();
   const [searchLink, setSearchLink] = useState<LinkProps>(defaultLink);
   const [extraApiToolbarLinks, setExtraApiToolbarLinks] = useState<
     ApiToolbarLink[]
   >([]);
+
+  const [pathnames, setPathnames] = useState<{
+    current: string;
+    previous?: string;
+  }>({ current: router.pathname });
+  if (router.pathname !== pathnames.current) {
+    setPathnames({ current: router.pathname, previous: pathnames.current });
+  }
 
   return (
     <SearchContext.Provider
@@ -52,6 +64,7 @@ export const SearchContextProvider: FunctionComponent<PropsWithChildren> = ({
         setLink: link => {
           setSearchLink(link);
         },
+        isFromImageSearch: pathnames.previous === '/search/images',
         extraApiToolbarLinks,
         setExtraApiToolbarLinks,
       }}
