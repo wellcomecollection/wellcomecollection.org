@@ -91,9 +91,9 @@ module "prod_wc_org_cloudfront_distribution" {
   # their own budgets leave it for readers.
   enable_apac_crawler_budgets = true
 
-  # Counting only, to measure /concepts/ waves against the limit before any
-  # challenge (platform-infrastructure#730).
-  concepts_budget_action = "count"
+  # Silent challenge on /concepts/ pages while over budget
+  # (platform-infrastructure#730).
+  concepts_budget_action = "challenge"
 }
 
 data "aws_lambda_function" "versioned_edge_lambda_request" {
