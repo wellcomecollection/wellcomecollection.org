@@ -22,7 +22,15 @@ export type {
   PublishedPhasedFlag,
 };
 
-export { betaShare, runningTestFor } from './beta-tests/share';
+export {
+  analyticsConsent,
+  assignedBetaPhase,
+  betaStatus,
+  parseBetaAssignments,
+} from './beta-tests/assignments';
+export type { BetaStatus } from './beta-tests/assignments';
+export { betaHistory, betaShare, runningTestFor } from './beta-tests/share';
+export type { BetaHistoryLine } from './beta-tests/share';
 
 /**
  * The `?toggle=id:reset` value the website uses to delete a toggle's cookie,

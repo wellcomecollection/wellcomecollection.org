@@ -39,6 +39,11 @@ export const SidebarWrapper = styled.section<{
   transition: ${props =>
     props.$isInstant ? 'none' : `transform ${TRANSITION_MS}ms ease-in-out`};
 
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   ${props => {
     const gap = props.theme.spacingUnits['100'];
     const edge = containerEdge(props.theme.sizes.lg);

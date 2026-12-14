@@ -18,6 +18,8 @@ import {
 import { useToggleActions } from './hooks/useToggleActions';
 import { useTogglesData } from './hooks/useTogglesData';
 import ListOfToggles from './ListOfToggles';
+import { BetaContext } from './toggles.BetaStatusLine';
+import { setFeatureFlagCookie } from './toggles.helpers';
 import Modes from './toggles.Modes';
 import PhasedFlags from './toggles.PhasedFlags';
 import ResetIcon from './toggles.ResetIcon';
@@ -44,6 +46,9 @@ const TogglesPage: FunctionComponent = () => {
     featureFlags,
     phasedFlags,
     betaTests,
+    betaAssignments,
+    betaPreviews,
+    consent,
     modes,
     toggleStates,
     setToggleStates,
@@ -99,6 +104,21 @@ const TogglesPage: FunctionComponent = () => {
   // toggleStates reflects this user's own cookie override, or the public
   // default if they haven't set one.
   const toggleWidgetEnabled = toggleStates['toggleWidget'] ?? false;
+  const isKiosk = Boolean(modeStates['kioskMode']);
+  const isOptedOut = Boolean(toggleStates['betaTestsExempt']);
+  const exemptFlag = featureFlags.find(flag => flag.id === 'betaTestsExempt');
+  const betaContext: BetaContext = {
+    assignments: betaAssignments,
+    previews: betaPreviews,
+    isOptedOut,
+    isKiosk,
+    consent,
+    setOptedOut: optOut => {
+      if (!exemptFlag) return;
+      setFeatureFlagCookie(exemptFlag, optOut);
+      setToggleStates(prev => ({ ...prev, betaTestsExempt: optOut }));
+    },
+  };
 
   const hasOverrides =
     featureFlags.some(flag => toggleStates[flag.id] !== flag.defaultValue) ||
@@ -226,6 +246,7 @@ const TogglesPage: FunctionComponent = () => {
               {(generalFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
                   betaTests={betaTests}
+                  betaContext={betaContext}
                   title="General"
                   onReset={() => resetFlagGroup(generalFeatureFlags, 'General')}
                   anchorId="general"
@@ -239,6 +260,7 @@ const TogglesPage: FunctionComponent = () => {
               {(permanentFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
                   betaTests={betaTests}
+                  betaContext={betaContext}
                   title="Digital team"
                   onReset={() =>
                     resetFlagGroup(permanentFeatureFlags, 'Digital team')
@@ -271,6 +293,7 @@ const TogglesPage: FunctionComponent = () => {
               {(experimentalFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
                   betaTests={betaTests}
+                  betaContext={betaContext}
                   title="Feature flags"
                   onReset={() =>
                     resetFlagGroup(experimentalFeatureFlags, 'Feature')
@@ -286,6 +309,16 @@ const TogglesPage: FunctionComponent = () => {
               {(filteredPhasedFlags.length > 0 || !searchQuery) && (
                 <PhasedFlags
                   betaTests={betaTests}
+                  betaContext={betaContext}
+                  // Opting out or no consent only stops an assignment: the
+                  // request function keeps previews working, and a kiosk is
+                  // left out of both
+                  betaAssignments={
+                    isOptedOut || isKiosk || consent === false
+                      ? {}
+                      : betaAssignments
+                  }
+                  betaPreviews={isKiosk ? {} : betaPreviews}
                   phasedFlags={filteredPhasedFlags}
                   phasedFlagStates={phasedFlagStates}
                   setPhasedFlagStates={setPhasedFlagStates}
@@ -296,6 +329,7 @@ const TogglesPage: FunctionComponent = () => {
               {(stageFeatureFlags.length > 0 || !searchQuery) && (
                 <ListOfToggles
                   betaTests={betaTests}
+                  betaContext={betaContext}
                   title="Staging"
                   onReset={() => resetFlagGroup(stageFeatureFlags, 'Staging')}
                   anchorId="staging"
