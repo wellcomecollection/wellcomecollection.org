@@ -2,7 +2,6 @@ import { FunctionComponent, useEffect, useRef, useState } from 'react';
 
 import { cross, gallery } from '@weco/common/icons';
 import { CaptionedImage as CaptionedImageProps } from '@weco/common/model/captioned-image';
-import { repeatingLsBlack } from '@weco/common/utils/backgrounds';
 import { typography } from '@weco/common/utils/classnames';
 import { dasherize, pluralize } from '@weco/common/utils/grammar';
 import Button from '@weco/common/views/components/Buttons';
@@ -155,15 +154,6 @@ const ImageGallery: FunctionComponent<{ id: string } & Props> = ({
         $isStandalone={isStandalone || isFrames}
         $pageBackground={pageBackgroundColor}
       >
-        <div
-          className="background"
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            width: `100%`,
-            background: `url(${repeatingLsBlack}) no-repeat top center`,
-          }}
-        />
         <ContaineredLayout gridSizes={getGridSize()}>
           {comicPreviousNext && <ComicPreviousNext {...comicPreviousNext} />}
           <Space
