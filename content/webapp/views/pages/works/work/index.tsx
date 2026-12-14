@@ -33,13 +33,13 @@ import {
   getHasViewableIIIFContent,
   isArchiveCollectionRoot,
 } from '@weco/content/utils/works';
+import BackToResults from '@weco/content/views/components/BackToResults';
 import CataloguePageLayout from '@weco/content/views/layouts/CataloguePageLayout';
 
 import ArchiveCollectionLayout from './ArchiveCollection';
 import ArchiveTree from './ArchiveTree';
 import RelatedWorks, { hasAtLeastOneSubject } from './RelatedWorks';
 import ArchiveBreadcrumb from './work.ArchiveBreadcrumb';
-import BackToResults from './work.BackToResults';
 import WorkHeader from './work.Header';
 import StoriesOnWorks from './work.StoriesOnWorks';
 import WorkDetails from './WorkDetails';

@@ -13,6 +13,7 @@ const BackToResults: FunctionComponent = () => {
   return (
     <NextLink
       {...link}
+      data-component="back-to-results"
       data-gtm-trigger="back_to_search_results"
       className={typography('body', 'md', 'regular')}
     >
