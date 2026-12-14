@@ -49,13 +49,12 @@ export const SearchContextProvider: FunctionComponent<PropsWithChildren> = ({
     ApiToolbarLink[]
   >([]);
 
-  const [path] = router.asPath.split(/[?#]/);
-  const [paths, setPaths] = useState<{
+  const [pathnames, setPathnames] = useState<{
     current: string;
     previous?: string;
-  }>({ current: path });
-  if (path !== paths.current) {
-    setPaths({ current: path, previous: paths.current });
+  }>({ current: router.pathname });
+  if (router.pathname !== pathnames.current) {
+    setPathnames({ current: router.pathname, previous: pathnames.current });
   }
 
   return (
@@ -65,7 +64,7 @@ export const SearchContextProvider: FunctionComponent<PropsWithChildren> = ({
         setLink: link => {
           setSearchLink(link);
         },
-        isFromImageSearch: paths.previous === '/search/images',
+        isFromImageSearch: pathnames.previous === '/search/images',
         extraApiToolbarLinks,
         setExtraApiToolbarLinks,
       }}
