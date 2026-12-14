@@ -10,8 +10,10 @@ type PublicFlags = {
 };
 
 // A phase's place in its flag, with nothing public (null) below every phase
-const phaseRank = (phases: readonly { id: string }[], phase: string | null) =>
-  phases.findIndex(p => p.id === phase);
+export const phaseRank = (
+  phases: readonly { id: string }[],
+  phase: string | null
+) => phases.findIndex(p => p.id === phase);
 
 /**
  * Throws if a test's variant is no different from what the public already

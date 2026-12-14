@@ -102,7 +102,7 @@ Both webapps run Next.js behind a custom Koa server (see `content/webapp/app.ts`
 
 Three categories, all defined in `toggles/webapp/toggles.ts`:
 - **Feature flags** (`experimental` / `permanent` / `stage`) — boolean, with a `defaultValue`. Add one by appending to `featureFlags` with `initialValue: false`, then `yarn deploy` from `toggles/webapp` to publish to S3/the dashboard.
-- **Beta tests**: defined in `toggles/webapp/tests.ts` and started and finished by command (see `toggles/README.md`). Cohort assignment happens in CloudFront Functions (`cache/edge_lambdas/cloudfront_functions`), not in the webapp.
+- **Beta tests**: defined in `toggles/webapp/tests.ts` and started and finished by command (see `toggles/README.md`). Cohort assignment happens in CloudFront Functions (`cache/edge_lambdas/cloudfront_functions`), not in the webapp. When several things set a toggle (`?toggleOverride=`, `?toggle=`, cookies, a running test), the order is in `toggles/README.md` under "Which value applies".
 - **Modes** — like a feature flag but the value is a selected option string rather than a boolean, activated via a cookie holding the chosen option's `id`. Defined in the `modes` array (e.g. `kioskMode` for Reading Room / Tenderness & Rage devices, `cataloguePipeline` for routing catalogue API queries to a specific Elasticsearch cluster via an `elasticCluster` param).
 
 Access patterns:
