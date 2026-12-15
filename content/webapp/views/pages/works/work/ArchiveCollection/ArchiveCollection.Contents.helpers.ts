@@ -22,8 +22,7 @@ const accessMethodLabels: { methodIds: string[]; label: string }[] = [
  * have no items of their own, so they get undefined. A work whose items
  * have none of the access methods we label (e.g. only a closed or
  * restricted digital copy, or no items at all) can't be requested on our
- * site, so it says so: agreed on #14078, so "--" only ever means access
- * doesn't apply to the row.
+ * site, so it says so.
  */
 export function getAccessLabel(work: TreeDataWork): string | undefined {
   if (work.type !== 'Work') return undefined;
