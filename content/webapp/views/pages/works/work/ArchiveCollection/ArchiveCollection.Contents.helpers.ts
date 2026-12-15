@@ -5,6 +5,8 @@ import {
   UiTreeNode,
 } from '@weco/content/views/pages/works/work/work.types';
 
+const CANT_BE_REQUESTED = "Can't be requested";
+
 // Checked in order, so a work with items accessed in more than one way gets
 // the most accessible label. "View online" isn't here because it comes from
 // availabilities rather than the view-online method, which also covers
@@ -12,13 +14,16 @@ import {
 const accessMethodLabels: { methodIds: string[]; label: string }[] = [
   { methodIds: ['online-request', 'open-shelves'], label: 'View in person' },
   { methodIds: ['manual-request'], label: 'Request item' },
-  { methodIds: ['not-requestable'], label: "Can't be requested" },
+  { methodIds: ['not-requestable'], label: CANT_BE_REQUESTED },
 ];
 
 /**
  * The label for a row's Access column. Collections, sections and series
- * have no items of their own, so they get undefined, as does a work whose
- * items have none of the access methods we label.
+ * have no items of their own, so they get undefined. A work whose items
+ * have none of the access methods we label (e.g. only a closed or
+ * restricted digital copy, or no items at all) can't be requested on our
+ * site, so it says so: agreed on #14078, so "--" only ever means access
+ * doesn't apply to the row.
  */
 export function getAccessLabel(work: TreeDataWork): string | undefined {
   if (work.type !== 'Work') return undefined;
@@ -34,9 +39,11 @@ export function getAccessLabel(work: TreeDataWork): string | undefined {
     )
   );
 
-  return accessMethodLabels.find(({ methodIds: ids }) =>
-    ids.some(id => methodIds.has(id))
-  )?.label;
+  return (
+    accessMethodLabels.find(({ methodIds: ids }) =>
+      ids.some(id => methodIds.has(id))
+    )?.label ?? CANT_BE_REQUESTED
+  );
 }
 
 // The column header is aria-hidden, so each row's label reads out its cells

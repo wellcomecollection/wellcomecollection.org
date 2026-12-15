@@ -89,14 +89,23 @@ describe('getAccessLabel', () => {
   });
 
   // e.g. a digitised item that's closed or restricted, so not online
-  it('has no label when view-online is the only method and the work is not online', () => {
+  it("can't be requested when view-online is the only method and the work is not online", () => {
     expect(
       getAccessLabel(makeWork({ items: [physicalItem('view-online')] }))
-    ).toBeUndefined();
+    ).toBe("Can't be requested");
   });
 
-  it('has no label for a work with no items', () => {
-    expect(getAccessLabel(makeWork({ items: undefined }))).toBeUndefined();
+  it("can't be requested when the work has no items", () => {
+    expect(getAccessLabel(makeWork({ items: [] }))).toBe("Can't be requested");
+  });
+
+  it("can't be requested when an item has no access conditions", () => {
+    const item = physicalItem('online-request');
+    item.locations[0].accessConditions = [];
+
+    expect(getAccessLabel(makeWork({ items: [item] }))).toBe(
+      "Can't be requested"
+    );
   });
 });
 
