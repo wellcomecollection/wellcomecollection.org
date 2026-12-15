@@ -1256,7 +1256,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
         for_each = var.apac_works_budget_action == "captcha" ? [1] : []
         content {
           immunity_time_property {
-            immunity_time = var.search_challenge_immunity_seconds
+            immunity_time = var.apac_works_captcha_immunity_seconds
           }
         }
       }

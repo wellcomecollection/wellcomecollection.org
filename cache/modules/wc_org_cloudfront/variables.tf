@@ -193,6 +193,17 @@ variable "apac_works_budget_limit" {
   description = "Requests a minute to /works from the APAC countries, from everyone together, before apac-works-budget acts. Provisional until a week of count data."
 }
 
+variable "apac_works_captcha_immunity_seconds" {
+  type        = number
+  default     = 86400
+  description = "How long a solved apac-works-budget CAPTCHA stays valid. Readers share the budget with crawlers, so a day keeps it to one puzzle a day."
+
+  validation {
+    condition     = var.apac_works_captcha_immunity_seconds >= 60 && var.apac_works_captcha_immunity_seconds <= 259200 && floor(var.apac_works_captcha_immunity_seconds) == var.apac_works_captcha_immunity_seconds
+    error_message = "apac_works_captcha_immunity_seconds must be a whole number of seconds between 60 and 259200 (3 days), the range AWS WAF accepts."
+  }
+}
+
 variable "apac_crawler_rate_limit" {
   type        = number
   default     = 30
