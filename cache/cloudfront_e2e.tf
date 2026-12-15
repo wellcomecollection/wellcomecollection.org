@@ -59,8 +59,7 @@ module "e2e_wc_org_cloudfront_distribution" {
   enable_geo_challenge              = true
   search_challenge_immunity_seconds = 14400
 
-  # Testing the APAC /works CAPTCHA here, since stage blocks APAC countries
-  # (platform-infrastructure#730). Limit forced low for the test.
+  # APAC /works CAPTCHA, tested here since stage blocks APAC countries
+  # (platform-infrastructure#730).
   apac_works_budget_action = "captcha"
-  apac_works_budget_limit  = 10
 }
