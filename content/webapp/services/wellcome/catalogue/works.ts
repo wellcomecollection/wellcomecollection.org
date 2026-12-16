@@ -110,9 +110,10 @@ export async function getWorks(
       query['production.dates.to'] as string,
       'to'
     ),
-    include: props.isMinimalIncludes
-      ? []
-      : [...worksIncludes, ...(props.extraIncludes ?? [])],
+    include: [
+      ...(props.isMinimalIncludes ? [] : worksIncludes),
+      ...(props.extraIncludes ?? []),
+    ],
   };
 
   return catalogueQuery('works', {
@@ -491,6 +492,9 @@ export async function getWorksByReferenceNumbers(
       getWorks({
         params: { identifiers: batch },
         pageSize: REFERENCE_NUMBER_BATCH_SIZE,
+        // Only items are needed for the Access column (availabilities come
+        // back regardless), and the usual includes more than double the size
+        isMinimalIncludes: true,
         extraIncludes: ['items'],
         shouldUseStagingApi,
         pipelineCluster,

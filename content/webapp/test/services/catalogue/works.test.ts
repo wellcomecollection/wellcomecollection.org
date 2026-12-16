@@ -164,6 +164,17 @@ describe('getWorks: includes', () => {
       'production,contributors,partOf,collection,identifiers,items'
     );
   });
+
+  it('adds extraIncludes on their own when isMinimalIncludes is set', async () => {
+    await getWorks({
+      params: { query: 'sheep' },
+      isMinimalIncludes: true,
+      extraIncludes: ['items'],
+    });
+
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('include')).toBe('items');
+  });
 });
 
 describe('getWorksByReferenceNumbers', () => {
@@ -178,14 +189,14 @@ describe('getWorksByReferenceNumbers', () => {
     jest.clearAllMocks();
   });
 
-  it('asks for the reference numbers, quoted, with items', async () => {
+  it('asks for the reference numbers, quoted, with only items', async () => {
     mockWellcomeApiQuery.mockResolvedValue(resultList(['a', 'b']));
 
     const works = await getWorksByReferenceNumbers(['PP/CRI/K/1', 'A, B/2']);
 
     const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
     expect(url.searchParams.get('identifiers')).toBe('"PP/CRI/K/1","A, B/2"');
-    expect(url.searchParams.get('include')).toContain('items');
+    expect(url.searchParams.get('include')).toBe('items');
     expect(works?.map(work => work.id)).toEqual(['a', 'b']);
   });
 
