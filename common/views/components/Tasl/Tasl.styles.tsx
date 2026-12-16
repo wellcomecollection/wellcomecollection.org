@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { typography } from '@weco/common/utils/classnames';
 import Space from '@weco/common/views/components/styled/Space';
@@ -17,8 +17,13 @@ export const StyledTasl = styled.div.attrs({
 
 type TaslButtonProps = {
   $positionAtTop: boolean;
+  $isActive: boolean;
 };
 
+// When the credit is open, line the button up with the first (or last) line
+// of text: InfoContainer's padding, plus half the difference between the
+// line height and the icon. The button inherits the caption's line-height so
+// 1lh matches the text, rather than the 1.15 normalize gives buttons
 export const TaslButton = styled.button<TaslButtonProps>`
   position: absolute;
   right: 0;
@@ -26,6 +31,18 @@ export const TaslButton = styled.button<TaslButtonProps>`
     props.$positionAtTop
       ? 'top: 2px; bottom: auto;'
       : 'top: auto; bottom: 2px;'}
+
+  ${props =>
+    props.$isActive &&
+    css`
+      font: inherit;
+      ${props.theme.makeSpacePropertyValues('xs', [
+        props.$positionAtTop ? 'top' : 'bottom',
+      ])}
+      ${props.$positionAtTop ? 'margin-top' : 'margin-bottom'}: calc(
+        (1lh - ${props.theme.iconDimension}px) / 2
+      );
+    `}
 `;
 
 type TaslIconProps = {

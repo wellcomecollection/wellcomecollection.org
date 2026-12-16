@@ -50,6 +50,7 @@ const Tasl: FunctionComponent<Props> = ({
       <TaslButton
         onClick={toggleWithAnalytics}
         $positionAtTop={positionTop}
+        $isActive={isActive}
         aria-expanded={isActive}
         aria-controls={idWithSuffix}
       >
