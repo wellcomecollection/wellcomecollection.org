@@ -1227,11 +1227,13 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // through while crawlers fill it: the October 2026 geo CAPTCHA stopped
   // these JS-capable crawlers at the puzzle (wellcomecollection.org#13665).
   // Took apac-script-rate-limit's rate slot; that crawler had stopped.
+  // Runs after apac-fleet-rate-limit: that fleet solved the CAPTCHA (98% of
+  // attempts on 2026-12-15) only to be blocked by its own budget next.
   dynamic "rule" {
     for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
       name     = "apac-works-budget"
-      priority = 21
+      priority = 22
 
       action {
         dynamic "count" {
@@ -1311,7 +1313,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
       name     = "apac-fleet-rate-limit"
-      priority = 22
+      priority = 21
 
       action {
         block {
