@@ -38,21 +38,18 @@ const WorkTitleWrapper = styled.h1.attrs({
   margin: 0;
 `;
 
-const ArchiveIconWrapper = styled.span.attrs({
+const ArchiveCollectionLabel = styled.div.attrs({
   className: typography('body', 'md', 'regular'),
 })`
-  margin-right: ${props => props.theme.spacingUnits['050']};
   color: ${props => props.theme.color('neutral.600')};
-
-  .icon {
-    transform: translateY(0.1em);
-  }
 `;
 
-const ArchiveCollectionLabel = styled.span.attrs({
-  className: typography('body', 'md', 'regular'),
-})`
-  color: ${props => props.theme.color('neutral.600')};
+const ArchiveIconWrapper = styled.span`
+  display: inline-flex;
+  align-items: center;
+  height: 1lh;
+  vertical-align: top;
+  margin-right: ${props => props.theme.spacingUnits['050']};
 `;
 
 const SubjectsList = styled.dl`
@@ -130,10 +127,12 @@ const ArchiveCollectionHero = ({
             <WorkTitle title={work.title} />
           </WorkTitleWrapper>
 
-          <ArchiveIconWrapper>
-            <Icon icon={archive} matchText />
-          </ArchiveIconWrapper>
-          <ArchiveCollectionLabel>Archive Collection</ArchiveCollectionLabel>
+          <ArchiveCollectionLabel>
+            <ArchiveIconWrapper>
+              <Icon icon={archive} matchText />
+            </ArchiveIconWrapper>
+            Archive Collection
+          </ArchiveCollectionLabel>
         </Space>
 
         {work.shortDescription && (
