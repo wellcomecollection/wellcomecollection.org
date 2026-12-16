@@ -110,16 +110,12 @@ const StyledLink = styled(NextLink)<AnimatedUnderlineProps>`
   ${AnimatedUnderlineCSS}
   text-decoration: none;
   display: inline-block;
-
-  & > span {
-    vertical-align: text-bottom;
-  }
 `;
 
 const IconWrapper = styled.span`
   display: inline-block;
   margin-left: 4px;
-  max-height: 1lh;
+  vertical-align: middle;
 
   /* Removes the underline animation from the icon */
   background-image: none !important;
