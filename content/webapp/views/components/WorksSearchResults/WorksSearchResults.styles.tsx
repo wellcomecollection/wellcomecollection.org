@@ -62,7 +62,7 @@ export const ArchiveIconWrapper = styled.span`
   margin-right: ${props => props.theme.spacingUnits['050']};
 
   .icon {
-    transform: translateY(0.1em);
+    vertical-align: middle;
   }
 `;
 
