@@ -50,6 +50,10 @@ Not worth writing down:
 - Test steps. A comment narrating the next line (`// Click the button`, `// Check the heading is visible`) says less than the line does, and the test name is usually the better place for it. Do comment what the code can't show: why a wait is there, what a test is working around, why an assertion is written the odd way
 - Function openers. A JSDoc block that restates the signature adds nothing. Write one where there's a contract worth stating - what it assumes, what it returns in the awkward cases, what it touches besides its return value
 - CSS declarations. `/* Centre the label */` above `display: flex; align-items: center;` is the declaration again. Give the reason instead: what it lines up with, which browser needs it, what breaks without it
+- Status. "Trialling here" or "still counting" stops being true once the work moves on. Comments describe what the code does now; status goes in the ticket, which the comment can link to (e.g. `platform-infrastructure#730`)
+- Values the code already holds. A priority, limit or count repeated in a comment has to change whenever the code does, so refer to it by name instead
+
+A comment can be as long as its reasoning needs, but write it for someone from the other side of the stack: plain words, and explain a specialist term the first time it comes up.
 
 Inside a type or props literal, a comment that does earn its place sits directly above its field, with no blank line separating them.
 
