@@ -1,3 +1,4 @@
+import { IconActionPlusCircle } from '@wellcometrust/wellcome-icons';
 import {
   FunctionComponent,
   PropsWithChildren,
@@ -12,14 +13,24 @@ import { useFeatureFlags } from '@weco/common/server-data/Context';
 import { typography } from '@weco/common/utils/classnames';
 import Icon from '@weco/common/views/components/Icon';
 import Space from '@weco/common/views/components/styled/Space';
-const IconContainer = styled.div<{ $darkTheme?: boolean }>`
+const IconContainer = styled.div<{
+  $darkTheme?: boolean;
+  $showBrandIcons?: boolean;
+}>`
   .icon {
-    border-radius: 50%;
-    border: 2px solid
-      ${props => props.theme.color(props.$darkTheme ? 'blue.30' : 'black')};
-    width: 20px;
-    height: 20px;
     transition: transform ${props => props.theme.transitionProperties};
+
+    /* The brand icon is a circled plus, so only the legacy plus needs a
+    circle drawn round it */
+    ${props =>
+      !props.$showBrandIcons &&
+      `
+      border-radius: 50%;
+      border: 2px solid
+        ${props.theme.color(props.$darkTheme ? 'blue.30' : 'black')};
+      width: 20px;
+      height: 20px;
+    `}
   }
 `;
 
@@ -53,8 +64,8 @@ const Content = styled(Space).attrs({
     props.$darkTheme ? props.theme.color('white') : undefined};
   display: ${props => (props.$hidden ? 'none' : 'block')};
 
-  /* To match the width of the .icon above, including its border */
-  margin-left: ${props => (props.$showBrandIcons ? '28px' : '20px')};
+  /* To match the width of the .icon above */
+  margin-left: ${props => (props.$showBrandIcons ? '24px' : '20px')};
 `;
 
 type Props = PropsWithChildren<{
@@ -90,10 +101,14 @@ const CollapsibleContent: FunctionComponent<Props> = ({
           }}
         >
           <Space as="span" $h={{ size: 'xs', properties: ['margin-right'] }}>
-            <IconContainer $darkTheme={darkTheme}>
+            <IconContainer
+              $darkTheme={darkTheme}
+              $showBrandIcons={showBrandIcons}
+            >
               <Icon
                 iconColor={darkTheme ? 'blue.30' : undefined}
                 icon={plus}
+                brandIcon={IconActionPlusCircle}
                 rotate={showContent ? 45 : undefined}
               />
             </IconContainer>
