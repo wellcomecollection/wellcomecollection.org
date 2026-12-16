@@ -487,6 +487,9 @@ export async function getWorksByReferenceNumbers(
 export type ArchiveCollectionAccessCounts = {
   onlineCount: number;
   requestableCount: number;
+  // Every work in the archive, so the contents tab can tell up front whether
+  // it's over LARGE_ARCHIVE_ROW_THRESHOLD
+  rowCount: number;
 };
 
 // Uses the availabilities "online" bucket rather than the view-online access
@@ -525,6 +528,7 @@ export async function getArchiveCollectionAccessCounts(
     response.aggregations['items.locations.accessConditions.method']?.buckets;
 
   return {
+    rowCount: response.totalResults,
     onlineCount: bucketCount(availabilityBuckets, 'online'),
     requestableCount:
       bucketCount(accessMethodBuckets, 'online-request') +

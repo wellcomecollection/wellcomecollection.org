@@ -225,9 +225,11 @@ describe('getArchiveCollectionAccessCounts', () => {
   const mockAggregations = ({
     availabilities = {},
     accessMethods = {},
+    totalResults = 0,
   }: {
     availabilities?: Record<string, number>;
     accessMethods?: Record<string, number>;
+    totalResults?: number;
   }) =>
     // wellcomeApiQuery is typed as returning only the envelope fields, so the
     // aggregations need a cast to get past it
@@ -235,6 +237,7 @@ describe('getArchiveCollectionAccessCounts', () => {
       type: 'ResultList',
       httpStatus: 200,
       _requestUrl: '',
+      totalResults,
       aggregations: {
         type: 'Aggregations',
         availabilities: buckets(availabilities),
@@ -263,6 +266,7 @@ describe('getArchiveCollectionAccessCounts', () => {
 
   it('takes the online count from availabilities and sums both request methods', async () => {
     mockAggregations({
+      totalResults: 10846,
       availabilities: { online: 4904, 'closed-stores': 5425 },
       accessMethods: {
         'view-online': 5377,
@@ -275,6 +279,7 @@ describe('getArchiveCollectionAccessCounts', () => {
     expect(await getArchiveCollectionAccessCounts('chm5t55w')).toEqual({
       onlineCount: 4904,
       requestableCount: 5361,
+      rowCount: 10846,
     });
   });
 
@@ -285,6 +290,7 @@ describe('getArchiveCollectionAccessCounts', () => {
     expect(await getArchiveCollectionAccessCounts('aegabdcp')).toEqual({
       onlineCount: 0,
       requestableCount: 0,
+      rowCount: 0,
     });
   });
 
