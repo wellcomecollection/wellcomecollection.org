@@ -59,8 +59,11 @@ function getOpenUnfetchedIds(tree: UiTree): string[] {
 
 const ArchiveCollectionContents: FunctionComponent<{
   work: Work;
+  // From the server's access counts request. Undefined if that failed, in
+  // which case the first contents request finds out instead.
+  rowCount?: number;
   isActive: boolean;
-}> = ({ work, isActive }) => {
+}> = ({ work, rowCount, isActive }) => {
   const { isEnhanced } = useAppContext();
   const { stagingApi } = useFeatureFlags();
   const { cataloguePipeline } = useModes();
@@ -74,7 +77,9 @@ const ArchiveCollectionContents: FunctionComponent<{
   const [totalPages, setTotalPages] = useState<number>();
   const [totalResults, setTotalResults] = useState<number>();
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [isLargeArchive, setIsLargeArchive] = useState(false);
+  const [isLargeArchive, setIsLargeArchive] = useState(
+    rowCount !== undefined && rowCount >= LARGE_ARCHIVE_ROW_THRESHOLD
+  );
 
   const hasFetched = useRef(false);
 
@@ -174,6 +179,10 @@ const ArchiveCollectionContents: FunctionComponent<{
     if (!isActive || hasFetched.current) return;
     hasFetched.current = true;
 
+    // A large archive doesn't page in its contents, so there's nothing to
+    // fetch until folders are opened
+    if (isLargeArchive) return;
+
     // Reset the guard on failure (a handled API error or a thrown one),
     // so switching away from and back to the tab retries instead of
     // leaving the fallback tree stuck for good.
@@ -185,7 +194,8 @@ const ArchiveCollectionContents: FunctionComponent<{
   }, [isActive, collectionRootId, stagingApi, cataloguePipeline]);
 
   useEffect(() => {
-    if (!isLargeArchive) return;
+    // The tab panel stays mounted (see above), so wait until it's shown
+    if (!isActive || !isLargeArchive) return;
 
     const awaiting = getRowsAwaitingItems(tree);
     if (awaiting.some(work => fetchedWorksById.current.has(work.id))) {
@@ -219,7 +229,7 @@ const ArchiveCollectionContents: FunctionComponent<{
         );
       })
       .catch(() => undefined);
-  }, [tree, isLargeArchive, stagingApi, cataloguePipeline]);
+  }, [tree, isActive, isLargeArchive, stagingApi, cataloguePipeline]);
 
   async function showMore() {
     setIsLoadingMore(true);
@@ -230,9 +240,9 @@ const ArchiveCollectionContents: FunctionComponent<{
     }
   }
 
-  // Until the first contents request comes back we don't know whether this
-  // is a large archive (whose rows' items are fetched separately) or not, so
-  // the column stays hidden.
+  // Until we know whether this is a large archive (whose rows' items are
+  // fetched separately) or a small one (whose first contents page has
+  // them), the column stays hidden.
   const showAccess = totalResults !== undefined || isLargeArchive;
 
   const hasMorePages = totalPages !== undefined && page < totalPages;
