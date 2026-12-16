@@ -10,6 +10,16 @@ import { getArchiveAncestorArray } from '@weco/content/utils/works';
 import WorkLink from '@weco/content/views/components/WorkLink';
 import WorkTitle from '@weco/content/views/components/WorkTitle';
 
+// One line tall and offset by .crumb-inner's top padding, so the icon centres
+// on the first line of the crumb's text whatever size it renders at
+const CrumbIcon = styled.span`
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 1lh;
+  margin-top: 3px;
+`;
+
 const ArchiveBreadcrumbNav = styled.nav`
   * {
     font-weight: normal !important;
@@ -32,12 +42,6 @@ const ArchiveBreadcrumbNav = styled.nav`
       align-items: baseline;
       padding: 3px 8px;
       max-width: 35em;
-    }
-
-    > .icon {
-      min-width: 1em;
-      position: relative;
-      top: 5px;
     }
 
     position: relative;
@@ -103,7 +107,9 @@ const ArchiveBreadcrumb: FunctionComponent<Props> = ({ work }) => {
       <ul>
         {firstCrumb && (
           <li style={{ display: 'flex' }}>
-            <Icon icon={archive} matchText />
+            <CrumbIcon>
+              <Icon icon={archive} matchText />
+            </CrumbIcon>
             <WorkLink
               id={firstCrumb.id}
               className="crumb-inner"
@@ -126,7 +132,9 @@ const ArchiveBreadcrumb: FunctionComponent<Props> = ({ work }) => {
                   {middleCrumbs.map(crumb => {
                     return (
                       <li key={crumb.id} style={{ display: 'flex' }}>
-                        <Icon icon={folder} matchText />
+                        <CrumbIcon>
+                          <Icon icon={folder} matchText />
+                        </CrumbIcon>
                         <WorkLink
                           id={crumb.id}
                           className="crumb-inner"
@@ -149,7 +157,9 @@ const ArchiveBreadcrumb: FunctionComponent<Props> = ({ work }) => {
             {middleCrumbs.map(crumb => {
               return (
                 <li key={crumb.id} style={{ display: 'flex' }}>
-                  <Icon icon={folder} matchText />
+                  <CrumbIcon>
+                    <Icon icon={folder} matchText />
+                  </CrumbIcon>
                   <WorkLink
                     id={crumb.id}
                     className="crumb-inner"
@@ -168,7 +178,9 @@ const ArchiveBreadcrumb: FunctionComponent<Props> = ({ work }) => {
         )}
         {lastCrumb && (
           <li style={{ display: 'flex' }}>
-            <Icon icon={folder} matchText />
+            <CrumbIcon>
+              <Icon icon={folder} matchText />
+            </CrumbIcon>
             <span className="crumb-inner">
               <WorkTitle
                 title={`${lastCrumb.title}${
