@@ -58,8 +58,6 @@ const Wrapper = styled.span.attrs({
 
 type Props = {
   icon: IconSvg;
-  // A design system icon to show when brandIcons is on, for one that has no
-  // match among ours in Icon.brandIcons. `icon` is still shown when it's off
   brandIcon?: BrandIconSvg;
   rotate?: number;
   iconColor?: ThemeColor;

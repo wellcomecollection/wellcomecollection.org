@@ -20,8 +20,6 @@ const IconContainer = styled.div<{
   .icon {
     transition: transform ${props => props.theme.transitionProperties};
 
-    /* The brand icon is a circled plus, so only the legacy plus needs a
-    circle drawn round it */
     ${props =>
       !props.$showBrandIcons &&
       `

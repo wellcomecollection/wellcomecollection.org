@@ -13,7 +13,6 @@ const withBrandIcons = (brandIcons: boolean) => ({
   },
 });
 
-// Stands in for a design system icon, drawn at 16px so we can tell it apart
 const FakeBrandIcon = () => (
   <svg viewBox="0 0 16 16">
     <path data-testid="fake-brand-icon" d="M0 0h16v16H0z" />
