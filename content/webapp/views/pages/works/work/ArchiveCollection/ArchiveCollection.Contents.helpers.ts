@@ -29,9 +29,11 @@ export function getAccessLabel(work: TreeDataWork): string | undefined {
   if (isAvailableOnline(work)) return 'View online';
 
   const methodIds = new Set(
+    // The catalogue API spec marks locations and accessConditions as
+    // optional, though our hand-written types say they're always there
     (work.items ?? []).flatMap(item =>
-      item.locations.flatMap(location =>
-        location.accessConditions.flatMap(condition =>
+      (item.locations ?? []).flatMap(location =>
+        (location.accessConditions ?? []).flatMap(condition =>
           condition.method ? [condition.method.id] : []
         )
       )

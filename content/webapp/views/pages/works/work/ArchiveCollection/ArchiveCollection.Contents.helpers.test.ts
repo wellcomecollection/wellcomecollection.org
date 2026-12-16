@@ -99,6 +99,19 @@ describe('getAccessLabel', () => {
     expect(getAccessLabel(makeWork({ items: [] }))).toBe("Can't be requested");
   });
 
+  it("can't be requested when the API leaves out locations or access conditions", () => {
+    const noLocations = { type: 'Item' } as unknown as ReturnType<
+      typeof physicalItem
+    >;
+    const noAccessConditions = physicalItem('online-request');
+    delete (noAccessConditions.locations[0] as { accessConditions?: unknown })
+      .accessConditions;
+
+    expect(
+      getAccessLabel(makeWork({ items: [noLocations, noAccessConditions] }))
+    ).toBe("Can't be requested");
+  });
+
   it("can't be requested when an item has no access conditions", () => {
     const item = physicalItem('online-request');
     item.locations[0].accessConditions = [];
