@@ -37,6 +37,7 @@ import {
   FrameItem,
   Gallery,
   GalleryTitle,
+  GalleryTitleIcon,
   StandaloneWobblyEdge,
 } from './ImageGallery.styles';
 
@@ -135,9 +136,9 @@ const ImageGallery: FunctionComponent<{ id: string } & Props> = ({
       {!isStandalone && !isFrames && (
         <ContaineredLayout gridSizes={gridSize8()}>
           <GalleryTitle>
-            <Space as="span" $h={{ size: 'xs', properties: ['margin-right'] }}>
+            <GalleryTitleIcon>
               <Icon icon={gallery} />
-            </Space>
+            </GalleryTitleIcon>
             <h2
               id={title ? dasherize(title) : `gallery-${id}`}
               className={typography('heading', 'lg', 'strong', 'brand')}

@@ -42,10 +42,20 @@ export const GalleryTitle = styled(Space).attrs({
   $v: { size: 'sm', properties: ['margin-bottom'] },
 })`
   display: flex;
+  align-items: center;
 
   h2 {
     margin-bottom: 0;
   }
+`;
+
+// Flex rather than inline so the wrapper hugs the icon, with no line-box
+// height of its own pushing the icon off centre
+export const GalleryTitleIcon = styled(Space).attrs({
+  as: 'span',
+  $h: { size: 'xs', properties: ['margin-right'] },
+})`
+  display: flex;
 `;
 
 type GalleryProps = {
