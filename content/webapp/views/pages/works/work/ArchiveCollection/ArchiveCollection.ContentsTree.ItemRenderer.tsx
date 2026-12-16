@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, ReactNode } from 'react';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import {
@@ -30,6 +30,18 @@ import {
   LevelCell,
   NameCell,
 } from './ArchiveCollection.ContentsTree.styles';
+
+// Deeply nested reference numbers (e.g. PP/CRI/L/1/8/27/3/3/18/2) are wider
+// than the Reference column and have no spaces to wrap at, so they'd spill
+// into the Level column. <wbr> lets them wrap after a slash without adding
+// a character, so copying the reference still gives the original.
+function withBreaksAfterSlashes(referenceNumber: string): ReactNode[] {
+  return referenceNumber
+    .split('/')
+    .flatMap((part, index, parts) =>
+      index < parts.length - 1 ? [part, '/', <wbr key={index} />] : [part]
+    );
+}
 
 type ContentsTreeItemRendererProps = {
   item: UiTreeNode;
@@ -133,7 +145,9 @@ const ContentsTreeItemRenderer: FunctionComponent<
         </NextLink>
       </NameCell>
 
-      <span>{data.referenceNumber}</span>
+      <span>
+        {data.referenceNumber && withBreaksAfterSlashes(data.referenceNumber)}
+      </span>
 
       <LevelCell>
         <Icon
