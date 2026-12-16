@@ -923,6 +923,80 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
+  rule {
+    name     = "bot-control-rule-group"
+    priority = 15
+
+    // Because the Bot Control rules are quite aggressive, they block some useful bots
+    // such as Updown. While we could add overrides for specific bots, we don"t want to have to
+    // keep coming back here as we use different monitoring services, scripts, etc.
+    //
+    // Instead, we"re starting by disabling most of the more high-risk rules and retaining only the
+    // ones like CategorySeo which we know cover the majority of our known-bad bot traffic.
+    // Rules can be found here:
+    // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
+    override_action {
+      none {}
+    }
+
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesBotControlRuleSet"
+        vendor_name = "AWS"
+        version     = "Version_3.1"
+
+        managed_rule_group_configs {
+          aws_managed_rules_bot_control_rule_set {
+            inspection_level        = var.bot_control_inspection_level
+            enable_machine_learning = var.bot_control_inspection_level == "TARGETED"
+          }
+        }
+
+        // TARGETED is billed per request analysed at 10x the COMMON rate, so
+        // it is only affordable scoped down to the /search pages it exists to
+        // protect. The seo-user-agent-block rule replaces the group's
+        // site-wide CategorySeo coverage while this scope-down is active.
+        dynamic "scope_down_statement" {
+          for_each = var.bot_control_inspection_level == "TARGETED" ? [1] : []
+          content {
+            byte_match_statement {
+              positional_constraint = "STARTS_WITH"
+              search_string         = "/search"
+
+              field_to_match {
+                uri_path {}
+              }
+
+              text_transformation {
+                priority = 0
+                type     = "NONE"
+              }
+            }
+          }
+        }
+
+        dynamic "rule_action_override" {
+          for_each = concat(
+            local.bot_control_rule_no_block_list,
+            var.bot_control_inspection_level == "TARGETED" ? local.bot_control_targeted_count_list : [],
+          )
+          content {
+            name = rule_action_override.value
+            action_to_use {
+              count {}
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      sampled_requests_enabled   = true
+      metric_name                = "weco-cloudfront-acl-bot-control-${var.namespace}"
+    }
+  }
+
   // Silently challenges clients that don't run JavaScript on /search pages,
   // which are expensive to render and effectively uncacheable. Real browsers
   // solve the challenge invisibly. Only the works search page is
@@ -1217,6 +1291,89 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
+  // Own budget for a crawler that filled geo-rate-limit-APAC's shared budget:
+  // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
+  // (measured 2026-11-29). Its requests under this limit still count towards
+  // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
+  // blocks climb again, check the JA4s in the WAF logs first.
+  dynamic "rule" {
+    for_each = var.enable_apac_crawler_budgets ? [1] : []
+    content {
+      name     = "apac-fleet-rate-limit"
+      priority = 21
+
+      action {
+        block {
+          custom_response {
+            response_code = 429
+          }
+        }
+      }
+
+      statement {
+        rate_based_statement {
+          aggregate_key_type    = "CONSTANT"
+          evaluation_window_sec = 60
+          limit                 = var.apac_crawler_rate_limit
+
+          scope_down_statement {
+            and_statement {
+              statement {
+                geo_match_statement {
+                  country_codes = local.apac_rate_limit_countries
+                }
+              }
+
+              statement {
+                byte_match_statement {
+                  positional_constraint = "EXACTLY"
+                  search_string         = "t13d1517h2_8daaf6152771_dcad5a053991"
+
+                  field_to_match {
+                    ja4_fingerprint {
+                      fallback_behavior = "NO_MATCH"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "NONE"
+                  }
+                }
+              }
+
+              # The JA4 is ordinary Chrome's, so the language narrows it to the
+              # fleet. Readers with this Chrome set to zh-CN share its budget.
+              statement {
+                byte_match_statement {
+                  positional_constraint = "EXACTLY"
+                  search_string         = "zh-cn,zh;q=0.9"
+
+                  field_to_match {
+                    single_header {
+                      name = "accept-language"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "LOWERCASE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        sampled_requests_enabled   = true
+        metric_name                = "apac-fleet-rate-limit-${var.namespace}"
+      }
+    }
+  }
+
   // APAC /works budget (platform-infrastructure#730). Crawlers that pass the
   // geo challenge (88% of the APAC limit's blocks carried a WAF token on
   // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
@@ -1300,89 +1457,6 @@ resource "aws_wafv2_web_acl" "wc_org" {
         cloudwatch_metrics_enabled = true
         sampled_requests_enabled   = true
         metric_name                = "apac-works-budget-${var.namespace}"
-      }
-    }
-  }
-
-  // Own budget for a crawler that filled geo-rate-limit-APAC's shared budget:
-  // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
-  // (measured 2026-11-29). Its requests under this limit still count towards
-  // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
-  // blocks climb again, check the JA4s in the WAF logs first.
-  dynamic "rule" {
-    for_each = var.enable_apac_crawler_budgets ? [1] : []
-    content {
-      name     = "apac-fleet-rate-limit"
-      priority = 21
-
-      action {
-        block {
-          custom_response {
-            response_code = 429
-          }
-        }
-      }
-
-      statement {
-        rate_based_statement {
-          aggregate_key_type    = "CONSTANT"
-          evaluation_window_sec = 60
-          limit                 = var.apac_crawler_rate_limit
-
-          scope_down_statement {
-            and_statement {
-              statement {
-                geo_match_statement {
-                  country_codes = local.apac_rate_limit_countries
-                }
-              }
-
-              statement {
-                byte_match_statement {
-                  positional_constraint = "EXACTLY"
-                  search_string         = "t13d1517h2_8daaf6152771_dcad5a053991"
-
-                  field_to_match {
-                    ja4_fingerprint {
-                      fallback_behavior = "NO_MATCH"
-                    }
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "NONE"
-                  }
-                }
-              }
-
-              # The JA4 is ordinary Chrome's, so the language narrows it to the
-              # fleet. Readers with this Chrome set to zh-CN share its budget.
-              statement {
-                byte_match_statement {
-                  positional_constraint = "EXACTLY"
-                  search_string         = "zh-cn,zh;q=0.9"
-
-                  field_to_match {
-                    single_header {
-                      name = "accept-language"
-                    }
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "LOWERCASE"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      visibility_config {
-        cloudwatch_metrics_enabled = true
-        sampled_requests_enabled   = true
-        metric_name                = "apac-fleet-rate-limit-${var.namespace}"
       }
     }
   }
@@ -1629,80 +1703,6 @@ resource "aws_wafv2_web_acl" "wc_org" {
       cloudwatch_metrics_enabled = true
       sampled_requests_enabled   = true
       metric_name                = "weco-cloudfront-acl-known-bad-inputs-${var.namespace}"
-    }
-  }
-
-  rule {
-    name     = "bot-control-rule-group"
-    priority = 15
-
-    // Because the Bot Control rules are quite aggressive, they block some useful bots
-    // such as Updown. While we could add overrides for specific bots, we don"t want to have to
-    // keep coming back here as we use different monitoring services, scripts, etc.
-    //
-    // Instead, we"re starting by disabling most of the more high-risk rules and retaining only the
-    // ones like CategorySeo which we know cover the majority of our known-bad bot traffic.
-    // Rules can be found here:
-    // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
-    override_action {
-      none {}
-    }
-
-    statement {
-      managed_rule_group_statement {
-        name        = "AWSManagedRulesBotControlRuleSet"
-        vendor_name = "AWS"
-        version     = "Version_3.1"
-
-        managed_rule_group_configs {
-          aws_managed_rules_bot_control_rule_set {
-            inspection_level        = var.bot_control_inspection_level
-            enable_machine_learning = var.bot_control_inspection_level == "TARGETED"
-          }
-        }
-
-        // TARGETED is billed per request analysed at 10x the COMMON rate, so
-        // it is only affordable scoped down to the /search pages it exists to
-        // protect. The seo-user-agent-block rule replaces the group's
-        // site-wide CategorySeo coverage while this scope-down is active.
-        dynamic "scope_down_statement" {
-          for_each = var.bot_control_inspection_level == "TARGETED" ? [1] : []
-          content {
-            byte_match_statement {
-              positional_constraint = "STARTS_WITH"
-              search_string         = "/search"
-
-              field_to_match {
-                uri_path {}
-              }
-
-              text_transformation {
-                priority = 0
-                type     = "NONE"
-              }
-            }
-          }
-        }
-
-        dynamic "rule_action_override" {
-          for_each = concat(
-            local.bot_control_rule_no_block_list,
-            var.bot_control_inspection_level == "TARGETED" ? local.bot_control_targeted_count_list : [],
-          )
-          content {
-            name = rule_action_override.value
-            action_to_use {
-              count {}
-            }
-          }
-        }
-      }
-    }
-
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      sampled_requests_enabled   = true
-      metric_name                = "weco-cloudfront-acl-bot-control-${var.namespace}"
     }
   }
 
