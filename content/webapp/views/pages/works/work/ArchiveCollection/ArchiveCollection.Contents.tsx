@@ -222,7 +222,7 @@ const ArchiveCollectionContents: FunctionComponent<{
     )
       .then(works => {
         works
-          ?.filter(work => wantedIds.has(work.id))
+          .filter(work => wantedIds.has(work.id))
           .forEach(work => fetchedWorksById.current.set(work.id, work));
         setTree(currentTree =>
           addItemsToTree(currentTree, fetchedWorksById.current)

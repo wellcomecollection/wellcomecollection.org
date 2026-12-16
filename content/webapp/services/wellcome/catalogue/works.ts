@@ -444,31 +444,52 @@ export async function getArchiveCollectionContents(
 // The works API's largest page size, so a batch fits in one page
 const REFERENCE_NUMBER_BATCH_SIZE = 100;
 
+// The catalogue API answers 414 to URLs much past 2,000 characters, which
+// 100 deeply nested reference numbers (e.g. JDW/2/8/1/123) easily make once
+// encoded. This leaves room for the rest of the URL.
+const MAX_ENCODED_IDENTIFIERS_LENGTH = 1500;
+
+function batchReferenceNumbers(referenceNumbers: string[]): string[][] {
+  const batches: string[][] = [];
+  let batch: string[] = [];
+  let encodedLength = 0;
+
+  referenceNumbers.forEach(referenceNumber => {
+    // Quoted, so a reference number containing a comma isn't split in two.
+    // The +3 is the encoded comma that joins it to the one before.
+    const length = encodeURIComponent(`"${referenceNumber}"`).length + 3;
+    if (
+      batch.length > 0 &&
+      (batch.length === REFERENCE_NUMBER_BATCH_SIZE ||
+        encodedLength + length > MAX_ENCODED_IDENTIFIERS_LENGTH)
+    ) {
+      batches.push(batch);
+      batch = [];
+      encodedLength = 0;
+    }
+    batch.push(`"${referenceNumber}"`);
+    encodedLength += length;
+  });
+  if (batch.length > 0) batches.push(batch);
+
+  return batches;
+}
+
 /**
  * Fetches works, with their items, by reference number. The identifiers
  * filter matches any identifier value, so the results can include works
- * that aren't the ones you meant: match them back by id. Resolves to
- * undefined if any batch fails.
+ * that aren't the ones you meant: match them back by id. A batch that fails
+ * is left out, so its works are just missing from the results.
  */
 export async function getWorksByReferenceNumbers(
   referenceNumbers: string[],
   shouldUseStagingApi?: boolean,
   pipelineCluster?: string | null
-): Promise<Work[] | undefined> {
-  const batches: string[][] = [];
-  for (
-    let i = 0;
-    i < referenceNumbers.length;
-    i += REFERENCE_NUMBER_BATCH_SIZE
-  ) {
-    batches.push(referenceNumbers.slice(i, i + REFERENCE_NUMBER_BATCH_SIZE));
-  }
-
+): Promise<Work[]> {
   const responses = await Promise.all(
-    batches.map(batch =>
+    batchReferenceNumbers(referenceNumbers).map(batch =>
       getWorks({
-        // Quoted, so a reference number containing a comma isn't split in two
-        params: { identifiers: batch.map(ref => `"${ref}"`) },
+        params: { identifiers: batch },
         pageSize: REFERENCE_NUMBER_BATCH_SIZE,
         extraIncludes: ['items'],
         shouldUseStagingApi,
@@ -476,8 +497,6 @@ export async function getWorksByReferenceNumbers(
       })
     )
   );
-
-  if (responses.some(response => response.type === 'Error')) return undefined;
 
   return responses.flatMap(response =>
     response.type === 'ResultList' ? response.results : []

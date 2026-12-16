@@ -199,16 +199,37 @@ describe('getWorksByReferenceNumbers', () => {
     expect(mockWellcomeApiQuery).toHaveBeenCalledTimes(2);
   });
 
-  it('resolves to undefined if a batch fails', async () => {
-    mockWellcomeApiQuery.mockResolvedValue({
-      type: 'Error',
-      errorType: 'http',
-      httpStatus: 500,
-      label: 'Internal Server Error',
-      description: '',
-    });
+  it('starts a new batch before the URL gets too long for the API', async () => {
+    mockWellcomeApiQuery.mockResolvedValue(resultList([]));
 
-    expect(await getWorksByReferenceNumbers(['PP/CRI/K/1'])).toBeUndefined();
+    // The JDW/2/8/1 folder's 420 children: 100 of these made a 414
+    await getWorksByReferenceNumbers(
+      Array.from({ length: 100 }, (_, i) => `JDW/2/8/1/${i + 100}`)
+    );
+
+    expect(mockWellcomeApiQuery.mock.calls.length).toBeGreaterThan(1);
+    mockWellcomeApiQuery.mock.calls.forEach(([url]) => {
+      const identifiers = new URL(url).searchParams.get('identifiers') ?? '';
+      expect(encodeURIComponent(identifiers).length).toBeLessThanOrEqual(1500);
+    });
+  });
+
+  it("keeps the works from batches that succeed when one doesn't", async () => {
+    mockWellcomeApiQuery
+      .mockResolvedValueOnce(resultList(['a']))
+      .mockResolvedValueOnce({
+        type: 'Error',
+        errorType: 'http',
+        httpStatus: 414,
+        label: 'URI Too Long',
+        description: '',
+      });
+
+    const works = await getWorksByReferenceNumbers(
+      Array.from({ length: 101 }, (_, i) => `REF/${i}`)
+    );
+
+    expect(works.map(work => work.id)).toEqual(['a']);
   });
 });
 
