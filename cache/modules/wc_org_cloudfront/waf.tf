@@ -76,7 +76,7 @@ locals {
 
   // The targeted-inspection rules start in count mode: they label /search
   // traffic for analysis without acting. Remove a rule from this list to
-  // enable its default action once the label soak supports it.
+  // enable its default action once the labelled traffic shows it's safe.
   bot_control_targeted_count_list = [
     // CAUTION: names must exactly match the rules in the pinned rule set
     // version (aws wafv2 describe-managed-rule-group); an override for a
@@ -1002,9 +1002,10 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // solve the challenge invisibly. Only the works search page is
   // noindex,nofollow, so this can affect crawling of the other /search pages.
   //
-  // CAUTION: a challenge served to a fetch/XHR or asset request cannot render
-  // its interstitial and breaks the page. Keep the scope to /search page URLs
-  // only, and test any change on stage first.
+  // CAUTION: a challenge served to a fetch/XHR or asset request has nowhere
+  // to show the challenge page, so the page that made the request breaks.
+  // Keep the scope to /search page URLs only, and test any change on stage
+  // first.
   dynamic "rule" {
     for_each = var.enable_search_challenge ? [1] : []
     content {
@@ -1092,9 +1093,10 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   // One shared budget for /concepts/<id> pages: a crawler on residential
   // proxies sends about one request per address from countries with no
-  // regional rule, so only a path budget sees its waves. Before the regional
-  // limits so, once it challenges, the crawler stops filling them. Page URLs
-  // only, as with search-challenge. Count first to set the limit
+  // regional rule, so per-IP and per-country limits never see it; only a
+  // limit on the /concepts path does. It runs before the regional limits, so
+  // once it starts challenging, the crawler's requests stop counting against
+  // them. Page URLs only, as with search-challenge
   // (platform-infrastructure#730).
   dynamic "rule" {
     for_each = var.concepts_budget_action == "off" ? [] : [1]
@@ -1295,7 +1297,9 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
   // (measured 2026-11-29). Its requests under this limit still count towards
   // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
-  // blocks climb again, check the JA4s in the WAF logs first.
+  // blocks climb again, check the JA4s in the WAF logs first. A JA4 is a
+  // fingerprint of how the client sets up its HTTPS connection, which tells
+  // a real browser apart from a script posing as one.
   dynamic "rule" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
@@ -1378,14 +1382,13 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // geo challenge (88% of the APAC limit's blocks carried a WAF token on
   // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
   // page get its 429s. Their own budget leaves the shared one for readers on
-  // other pages. Count first to set the limit. On block or captcha, /works
-  // also leaves the shared budget's scope, since requests under this limit
-  // would still count there. A CAPTCHA rather than a block lets readers
-  // through while crawlers fill it: the October 2026 geo CAPTCHA stopped
-  // these JS-capable crawlers at the puzzle (wellcomecollection.org#13665).
-  // Took apac-script-rate-limit's rate slot; that crawler had stopped.
-  // Runs after apac-fleet-rate-limit: that fleet solved the CAPTCHA (98% of
-  // attempts on 2026-12-15) only to be blocked by its own budget next.
+  // other pages. On block or captcha, /works also leaves the shared budget's
+  // scope, since requests under this limit would still count there. A
+  // CAPTCHA rather than a block lets readers through while crawlers fill it:
+  // the October 2026 geo CAPTCHA stopped these JS-capable crawlers at the
+  // puzzle (wellcomecollection.org#13665). Runs after apac-fleet-rate-limit:
+  // that fleet solved the CAPTCHA (98% of attempts on 2026-12-15) only to be
+  // blocked by its own budget next.
   dynamic "rule" {
     for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
@@ -1781,7 +1784,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // Blocks self-identifying automation that solves the challenge and loads
   // the origin, e.g. the Lightpanda harvest of item pages since 2026-10-22.
   // Near the end, so it only sees what earlier rules would allow;
-  // sqli-query-arguments-block (30) can still block after it.
+  // sqli-query-arguments-block (33) can still block after it.
   dynamic "rule" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {
