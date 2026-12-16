@@ -1,7 +1,7 @@
 import { FunctionComponent, MouseEvent, useState } from 'react';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
-import { cross, information } from '@weco/common/icons';
+import { clear, information } from '@weco/common/icons';
 import { classNames } from '@weco/common/utils/classnames';
 import { dasherizeShorten } from '@weco/common/utils/grammar';
 import Icon from '@weco/common/views/components/Icon';
@@ -54,7 +54,7 @@ const Tasl: FunctionComponent<Props> = ({
         aria-controls={idWithSuffix}
       >
         <TaslIcon $isEnhanced={isEnhanced}>
-          <Icon icon={isActive ? cross : information} iconColor="white" />
+          <Icon icon={isActive ? clear : information} iconColor="white" />
           <span className="visually-hidden">
             {isActive
               ? `hide credit information for image '${title}'`
