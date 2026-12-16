@@ -135,6 +135,8 @@ Content is authored in Prismic. Key layers, all under `content/webapp/services/p
 
 Buildkite pipelines live in `.buildkite/` (`pipeline.yml` main, `pipeline.deployment.yml`, `pipeline.e2e-universal.yml`). To reproduce a CI build step locally, run the matching `docker compose` service (see [README.md](./README.md#running-ci-steps-locally) for the full walkthrough of mounting AWS credentials and using the `experience-ci` role).
 
+Never run `terraform apply`. Applying is the human's job.
+
 ## Styled Components
 
 Keep conditional styles easy to scan:
