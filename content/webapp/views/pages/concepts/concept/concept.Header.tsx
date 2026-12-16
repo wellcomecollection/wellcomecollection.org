@@ -103,7 +103,8 @@ const ThemeHeader: FunctionComponent<{
   const { themePagesAllFields } = useFeatureFlags();
   const { thematicBrowsingPhases } = usePhasedFlags();
   const { config } = useConceptPageContext();
-  const { isFromImageSearch } = useSearchContext();
+  const { isFromImageSearch, link: searchLink } = useSearchContext();
+  const showBackToResults = isFromImageSearch && !!searchLink.href?.query;
   const showThematicBrowsing = phaseIsAtLeast(
     thematicBrowsingPhases,
     'categoryPages'
@@ -126,7 +127,7 @@ const ThemeHeader: FunctionComponent<{
       decorativeEdgeColor={hasImages ? 'neutral.700' : pageBackgroundColor}
     >
       <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
-        {isFromImageSearch ? (
+        {showBackToResults ? (
           <BackToResults />
         ) : (
           <Breadcrumb items={breadcrumbs.items} />
