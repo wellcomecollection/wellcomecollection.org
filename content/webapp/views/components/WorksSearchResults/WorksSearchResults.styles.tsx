@@ -59,11 +59,11 @@ export const Details = styled.div`
 `;
 
 export const ArchiveIconWrapper = styled.span`
+  display: inline-flex;
+  align-items: center;
+  height: 1lh;
+  vertical-align: top;
   margin-right: ${props => props.theme.spacingUnits['050']};
-
-  .icon {
-    transform: translateY(0.1em);
-  }
 `;
 
 export const WorkInformation = styled(Space).attrs<{ $isSmall?: boolean }>(

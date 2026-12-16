@@ -185,6 +185,7 @@ const ViewerTopBar: FunctionComponent<ViewerTopBarProps> = ({
             </TertiaryViewerButton>
 
             <TertiaryViewerButton
+              data-gtm-trigger="toggle_side_panel"
               className="viewer-mobile"
               onClick={() => {
                 setIsMobileSidebarActive(!isMobileSidebarActive);
