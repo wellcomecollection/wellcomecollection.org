@@ -167,8 +167,10 @@ describe('getAccessCellText', () => {
     expect(getAccessCellText(makePart('a', 'Section'))).toBe('--');
   });
 
-  it('is -- for a fetched work with no matching access method', () => {
-    expect(getAccessCellText(makeWork({ items: [] }))).toBe('--');
+  it("is Can't be requested for a fetched work with no matching access method", () => {
+    expect(getAccessCellText(makeWork({ items: [] }))).toBe(
+      "Can't be requested"
+    );
   });
 
   it('is the access label once items are there', () => {
