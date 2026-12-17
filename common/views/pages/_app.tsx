@@ -200,7 +200,9 @@ const WecoApp: NextPage<WecoAppProps> = ({ pageProps, router, Component }) => {
                     defer={serverData.consentStatus.cookieExists}
                   />
                 )}
-                <HotjarLoader />
+                <HotjarLoader
+                  betaTestPaths={pageProps.serverData?.toggles?.betaTestPaths}
+                />
 
                 {!pageProps.err && getLayout(<Component {...componentProps} />)}
                 {pageProps.err && (

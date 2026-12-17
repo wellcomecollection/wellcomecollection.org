@@ -13,6 +13,8 @@ export type WindowWithBetaTests = Window & {
 
 // Sets the `toggles` dataLayer value in the browser, as cached pages are shared
 // across cohorts. Plain ES5, as it isn't compiled; see the toggles README.
+// hotjar-survey-event.ts repeats its page rule and value format, so change
+// them together.
 export function betaTestsDataLayerScript(tests: BetaTestPaths): string {
   // Escaped so a path can't close the script element
   const testsJson = JSON.stringify(tests).replace(/</g, '\\u003c');
