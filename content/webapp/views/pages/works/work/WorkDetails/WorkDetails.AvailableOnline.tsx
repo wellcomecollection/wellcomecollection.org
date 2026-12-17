@@ -55,7 +55,7 @@ const MessageBox = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
   $h: { size: 'md', properties: ['padding-left', 'padding-right'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 
   h2 {
     margin: 0;

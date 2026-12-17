@@ -33,11 +33,11 @@ export function formatDateRangeWithMessage({
   const closesToday = isSameDay(end, today());
 
   if (!opensToday && isFuture(start)) {
-    return { text: 'Coming soon', color: 'neutral.500' };
+    return { text: 'Coming soon', color: 'neutral.40' };
   } else if (!closesToday && isPast(end)) {
-    return { text: 'Past', color: 'neutral.500' };
+    return { text: 'Past', color: 'neutral.40' };
   } else if (closesInThisWeek) {
-    return { text: 'Final week', color: 'accent.salmon' };
+    return { text: 'Final week', color: 'orange.40' };
   } else {
     return {
       text: 'Now on',
@@ -53,7 +53,7 @@ const StatusIndicator: FunctionComponent<Props> = ({
   isLarge = false,
 }: Props) => {
   const { color, text } = statusOverride
-    ? { color: 'neutral.500' as ThemeColor, text: statusOverride }
+    ? { color: 'neutral.40' as ThemeColor, text: statusOverride }
     : formatDateRangeWithMessage({ start, end });
 
   return (

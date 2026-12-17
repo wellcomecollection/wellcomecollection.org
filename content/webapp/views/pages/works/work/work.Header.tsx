@@ -108,7 +108,7 @@ const WorkHeader: FunctionComponent<Props> = ({
                     style={{ marginBottom: 0 }}
                   >
                     <Number
-                      backgroundColor="yellow"
+                      backgroundColor="yellow.30"
                       number={collectionManifestsCount as number}
                     />
                     {collectionManifestsCount === 1 ? ' volume ' : ' volumes '}
@@ -122,7 +122,7 @@ const WorkHeader: FunctionComponent<Props> = ({
       </Grid>
       {!isArchive && (
         <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
-          <Divider lineColor="neutral.400" />
+          <Divider lineColor="neutral.20" />
         </Space>
       )}
     </>

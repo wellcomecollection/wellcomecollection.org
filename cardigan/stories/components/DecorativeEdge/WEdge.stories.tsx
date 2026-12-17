@@ -9,7 +9,7 @@ const meta: Meta<typeof DecorativeEdge> = {
   title: 'Components/DecorativeEdge/WEdge',
   component: DecorativeEdge,
   args: {
-    color: 'warmNeutral.300',
+    color: 'neutral.10',
     variant: 'w',
   },
   argTypes: {

@@ -39,7 +39,7 @@ export const wellcomeNormalize = css`
   }
 
   .openseadragon-canvas:focus {
-    border: 2px solid ${props => props.theme.color('focus.yellow')} !important;
+    border: 2px solid ${props => props.theme.color('yellow.30')} !important;
   }
 
   /* TODO verify if this is used (maybe by a library?) */

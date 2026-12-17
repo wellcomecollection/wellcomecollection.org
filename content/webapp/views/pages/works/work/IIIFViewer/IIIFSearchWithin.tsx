@@ -53,7 +53,7 @@ const ResultsHeader = styled(Space).attrs({
   as: 'h3',
   $v: { size: 'sm', properties: ['margin-top'] },
 })`
-  border-bottom: 1px solid ${props => props.theme.color('neutral.500')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.40')};
   padding-bottom: ${props => `${props.theme.spacingUnit}px`};
 `;
 
@@ -65,7 +65,7 @@ const ListItem = styled.li.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
   list-style: none;
-  border-bottom: 1px solid ${props => props.theme.color('neutral.500')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.40')};
 
   a {
     display: block;
@@ -86,7 +86,7 @@ const HitData = styled(Space).attrs({
 `;
 
 const Highlight = styled.span`
-  background: ${props => props.theme.color('yellow')};
+  background: ${props => props.theme.color('yellow.30')};
   color: ${props => props.theme.color('neutral.70')};
 `;
 

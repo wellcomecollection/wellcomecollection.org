@@ -24,7 +24,7 @@ const SearchBarContainer = styled(Space)`
 
 const TabsBorder = styled.div<{ $visible?: boolean }>`
   border-bottom: ${props =>
-    props.$visible ? `1px solid ${props.theme.color('neutral.300')}` : 'none'};
+    props.$visible ? `1px solid ${props.theme.color('neutral.20')}` : 'none'};
 `;
 
 type SearchNavigationProps = {

@@ -12,7 +12,7 @@ const MockScrollableItem = styled.li`
   flex: 0 0 auto;
   width: 400px;
   height: 300px;
-  background-color: ${props => props.theme.color('neutral.600')};
+  background-color: ${props => props.theme.color('neutral.50')};
   margin-right: 10px;
   display: flex;
   align-items: center;

@@ -19,7 +19,7 @@ const LoadingWrapper = styled.div`
 const SectionWrapper = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 type Props = {
@@ -96,7 +96,7 @@ const WorkStoriesOnWorks: FunctionComponent<Props> = ({
           </Space>
         </Space>
 
-        {showDivider && <Divider lineColor="neutral.400" />}
+        {showDivider && <Divider lineColor="neutral.20" />}
       </Container>
     </SectionWrapper>
   );

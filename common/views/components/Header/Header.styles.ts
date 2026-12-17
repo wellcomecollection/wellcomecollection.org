@@ -29,9 +29,9 @@ export const Wrapper = styled.div<WrapperProps>`
   z-index: ${props => props.theme.zIndex.header};
   background-color: ${props =>
     props.theme.color(
-      props.$hasColorBackground ? 'accent.lightGreen' : headerBackgroundColor
+      props.$hasColorBackground ? 'green.40' : headerBackgroundColor
     )};
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
   height: ${props => props.theme.navHeight}px;
 
   ${props =>
@@ -118,7 +118,7 @@ export const HeaderBrand = styled.div<{ $isMinimalHeader: boolean }>`
     flex: 0 0 auto;
     margin-right: 1.5rem;
     padding-right: 1.5rem;
-    border-right: 1px solid ${props.theme.color('warmNeutral.400')};
+    border-right: 1px solid ${props.theme.color('neutral.20')};
     width: auto;
     display: block;
   `)}
@@ -147,7 +147,7 @@ export const HeaderNav = styled.nav<{
     'zero',
     'headerMedium'
   )(`
-    border-top: 1px solid ${props.theme.color('warmNeutral.400')};
+    border-top: 1px solid ${props.theme.color('neutral.20')};
     height: calc(100vh - 17px); // Accounts for the set size of the header
     overflow: auto;
   `)}
@@ -159,7 +159,7 @@ export const HeaderNav = styled.nav<{
     padding-left: 0;
     padding-right: 0;
       background: ${props.theme.color(
-        props.$hasColorBackground ? 'accent.lightGreen' : headerBackgroundColor
+        props.$hasColorBackground ? 'green.40' : headerBackgroundColor
       )};
   `)}
 `}
@@ -176,7 +176,7 @@ export const HeaderList = styled.ul`
 `;
 
 export const HeaderItem = styled.li`
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 
   /* The vw units below are tightly coupled to the
    number of nav items and number of characters in them. */

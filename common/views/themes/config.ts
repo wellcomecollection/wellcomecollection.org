@@ -155,7 +155,7 @@ const passthroughColors = {
 
 type PassthroughColor = keyof typeof passthroughColors;
 
-export type PaletteColor = ColorAlias | PassthroughColor;
+type PaletteColor = ColorAlias | PassthroughColor;
 
 /** Anything `theme.color(...)` accepts: an alias, a value CSS resolves itself,
  * or a design system colour.
@@ -210,14 +210,14 @@ const gutter = {
 };
 
 const defaultButtonColors: ButtonColors = {
-  border: 'accent.green',
-  background: 'accent.green',
+  border: 'teal.40',
+  background: 'teal.40',
   text: 'white',
 };
 
 const dangerButtonColors: ButtonColors = {
-  border: 'validation.red',
-  background: 'validation.red',
+  border: 'ui.red.40',
+  background: 'ui.red.40',
   text: 'white',
 };
 
@@ -225,20 +225,20 @@ const dangerButtonColors: ButtonColors = {
 // The names use the old palette's: charcoal is neutral.700, pumice is
 // warmNeutral.400 or neutral.400
 const charcoalWhiteCharcoal: ButtonColors = {
-  border: 'neutral.700',
+  border: 'neutral.70',
   background: 'white',
-  text: 'neutral.700',
+  text: 'neutral.70',
 };
 
 const greenTransparentGreen: ButtonColors = {
-  border: 'accent.green',
+  border: 'teal.40',
   background: 'transparent',
-  text: 'accent.green',
+  text: 'teal.40',
 };
 
 const greenGreenWhite: ButtonColors = {
-  border: 'accent.green',
-  background: 'accent.green',
+  border: 'teal.40',
+  background: 'teal.40',
   text: 'white',
 };
 
@@ -249,33 +249,33 @@ const whiteTransparentWhite: ButtonColors = {
 };
 
 const pumiceTransparentCharcoal: ButtonColors = {
-  border: 'warmNeutral.400',
+  border: 'neutral.20',
   background: 'transparent',
-  text: 'neutral.700',
+  text: 'neutral.70',
 };
 
 const charcoalTransparentCharcoal: ButtonColors = {
-  border: 'neutral.700',
+  border: 'neutral.70',
   background: 'transparent',
-  text: 'neutral.700',
+  text: 'neutral.70',
 };
 
 const marbleWhiteCharcoal: ButtonColors = {
-  border: 'neutral.400',
+  border: 'neutral.20',
   background: 'white',
-  text: 'neutral.700',
+  text: 'neutral.70',
 };
 
 const yellowYellowBlack: ButtonColors = {
-  border: 'yellow',
-  background: 'yellow',
+  border: 'yellow.30',
+  background: 'yellow.30',
   text: 'neutral.70',
 };
 
 const whiteWhiteCharcoal: ButtonColors = {
   border: 'white',
   background: 'white',
-  text: 'neutral.700',
+  text: 'neutral.70',
 };
 
 type BrandButtonColor = DesignSystemColor | 'transparent';
@@ -519,7 +519,7 @@ export const themeValues = {
   sizes,
   gutter,
   basicBoxShadow: `0 2px 8px 0 rgb(18, 18, 18, 0.4)`,
-  focusBoxShadow: `0 0 0 3px ${colors['focus.yellow']}`,
+  focusBoxShadow: `0 0 0 3px ${designSystemColors['yellow.30']}`,
   keyframes: {
     hoverBounce: keyframes`
       0% {

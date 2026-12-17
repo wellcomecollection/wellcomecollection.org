@@ -20,7 +20,7 @@ const RulesListWrapper = styled(Space).attrs({
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
 })`
-  border: 1px solid ${props => props.theme.color('neutral.300')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   border-radius: ${props => props.theme.borderRadiusUnit}px;
 `;
 
@@ -31,9 +31,9 @@ const RuleDot = styled.span<{ $isValid: boolean }>`
   width: 1em;
   height: 1em;
   border-radius: 50%;
-  border: 1px solid ${props => props.theme.color('neutral.300')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   background: ${props =>
-    props.theme.color(props.$isValid ? 'accent.green' : 'white')};
+    props.theme.color(props.$isValid ? 'teal.40' : 'white')};
 
   .icon {
     transform: scale(0.8);

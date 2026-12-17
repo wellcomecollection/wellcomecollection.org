@@ -11,7 +11,7 @@ const colours = {
   failure: css`
     background-color: rgb(224, 27, 47, 0.1);
     border: 1px solid rgb(224, 27, 47, 0.3);
-    color: ${props => props.theme.color('validation.red')};
+    color: ${props => props.theme.color('ui.red.40')};
   `,
   info: css`
     background-color: rgb(255, 206, 60, 0.2);

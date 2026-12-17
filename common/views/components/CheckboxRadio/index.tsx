@@ -51,8 +51,8 @@ export const CheckboxRadioBox = styled.span<{
   ${props =>
     props.$isDisabled &&
     css`
-      background-color: ${props.theme.color('neutral.300')};
-      border-color: ${props.theme.color('neutral.400')};
+      background-color: ${props.theme.color('neutral.20')};
+      border-color: ${props.theme.color('neutral.20')};
     `}
 
   .icon {
@@ -98,7 +98,7 @@ const CheckboxLabel = styled.span<{ $isDisabled?: boolean }>`
   ${props =>
     props.$isDisabled &&
     css`
-      color: ${props.theme.color('neutral.600')};
+      color: ${props.theme.color('neutral.50')};
     `}
 `;
 

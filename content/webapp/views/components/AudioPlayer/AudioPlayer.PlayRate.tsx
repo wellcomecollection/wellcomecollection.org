@@ -76,7 +76,7 @@ const PlayRateList = styled.div<{
   list-style: none;
   background-color: ${props =>
     props.$isDark
-      ? props.theme.color('neutral.700')
+      ? props.theme.color('neutral.70')
       : props.theme.color('white')};
   border-radius: 8px;
   box-shadow: ${props => props.theme.basicBoxShadow};

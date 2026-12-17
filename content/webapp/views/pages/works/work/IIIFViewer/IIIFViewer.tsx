@@ -149,7 +149,7 @@ const Sidebar = styled.div<
       border-right: 1px solid ${props.theme.color('neutral.70')};
     `)}
 
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('white')};
   overflow: auto;
   min-width: 0;
@@ -162,7 +162,7 @@ const Sidebar = styled.div<
 `;
 
 const Topbar = styled.div`
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   grid-area: top-edge / left-edge / desktop-topbar-end / right-edge;
   z-index: 5;
 `;

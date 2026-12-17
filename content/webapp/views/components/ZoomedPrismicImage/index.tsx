@@ -49,7 +49,7 @@ const StyledDialog = styled.dialog<{ $isLoaded: boolean }>`
   width: 100vw;
   justify-content: center;
   align-items: center;
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   z-index: 3;
 
   &[open] {

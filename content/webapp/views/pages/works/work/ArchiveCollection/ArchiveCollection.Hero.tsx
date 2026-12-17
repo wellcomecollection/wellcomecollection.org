@@ -29,7 +29,7 @@ const MAX_VISIBLE_SUBJECTS = 10;
 const Hero = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 const WorkTitleWrapper = styled.h1.attrs({
@@ -41,7 +41,7 @@ const WorkTitleWrapper = styled.h1.attrs({
 const ArchiveCollectionLabel = styled.div.attrs({
   className: typography('body', 'md', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const ArchiveIconWrapper = styled.span`
@@ -74,7 +74,7 @@ const HeroInfoContainer = styled(Space).attrs({
 const InfoLabel = styled.dt.attrs({
   className: typography('body', 'md', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   display: block;
   line-height: 1;
   margin-bottom: ${props => props.theme.spacingUnits['100']};
@@ -167,7 +167,7 @@ const ArchiveCollectionHero = ({
           work.referenceNumber ||
           accessCounts) && (
           <>
-            <Divider lineColor="neutral.600" />
+            <Divider lineColor="neutral.50" />
 
             <HeroInfoContainer>
               {primaryContributor && (

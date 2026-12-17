@@ -135,7 +135,7 @@ const EventsPage: NextPage<Props> = props => {
         <ContaineredLayout gridSizes={gridSize12()}>
           <div
             style={{
-              borderBottom: `1px solid ${theme.color('neutral.300')}`,
+              borderBottom: `1px solid ${theme.color('neutral.20')}`,
             }}
           >
             <Tabs

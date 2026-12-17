@@ -58,7 +58,7 @@ describe('sortSeriesItems', () => {
           partNumber: 5,
         },
       ],
-      color: 'accent.salmon',
+      color: 'orange.40',
     };
 
     const articles: ArticleBasic[] = [

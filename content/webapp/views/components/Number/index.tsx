@@ -3,17 +3,17 @@ import styled from 'styled-components';
 
 import { typography } from '@weco/common/utils/classnames';
 import Space from '@weco/common/views/components/styled/Space';
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 
 type Props = {
   number: number;
-  backgroundColor?: PaletteColor;
+  backgroundColor?: ThemeColor;
 };
 
-const Wrapper = styled(Space)<{ $backgroundColor?: PaletteColor }>`
+const Wrapper = styled(Space)<{ $backgroundColor?: ThemeColor }>`
   background-color: ${props =>
     props.theme.color(
-      props.$backgroundColor ? props.$backgroundColor : 'accent.purple'
+      props.$backgroundColor ? props.$backgroundColor : 'neutral.50'
     )};
 
   transform: rotateZ(-6deg);
@@ -25,11 +25,11 @@ const Wrapper = styled(Space)<{ $backgroundColor?: PaletteColor }>`
   justify-content: center;
 `;
 
-const NumberSpan = styled.span<{ $parentBackgroundColor?: PaletteColor }>`
+const NumberSpan = styled.span<{ $parentBackgroundColor?: ThemeColor }>`
   color: ${props =>
     props.theme.color(
-      props.$parentBackgroundColor === 'yellow' ||
-        props.$parentBackgroundColor === 'accent.salmon'
+      props.$parentBackgroundColor === 'yellow.30' ||
+        props.$parentBackgroundColor === 'orange.40'
         ? 'neutral.70'
         : 'white'
     )};

@@ -25,7 +25,7 @@ import ArchiveCollectionRelatedArchives from './ArchiveCollection.RelatedArchive
 const GuidanceSection = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 const ArchiveCollectionLayout = ({

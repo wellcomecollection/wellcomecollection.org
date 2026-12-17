@@ -435,7 +435,7 @@ const article: TransformedPrismicArticle = {
       ],
       type: 'series',
       schedule: [],
-      color: 'accent.green',
+      color: 'teal.40',
       items: [],
       seasons: [],
     },

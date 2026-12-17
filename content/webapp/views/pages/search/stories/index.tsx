@@ -23,7 +23,7 @@ import { withSearchLayout } from '@weco/content/views/layouts/SearchPageLayout';
 import SearchNoResults from '@weco/content/views/pages/search/search.NoResults';
 
 const Wrapper = styled(Space)`
-  background-color: ${props => props.theme.color('neutral.200')};
+  background-color: ${props => props.theme.color('neutral.05')};
 `;
 
 const SortPaginationWrapper = styled.div`

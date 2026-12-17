@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 import PlainList from '@weco/common/views/components/styled/PlainList';
 import Space from '@weco/common/views/components/styled/Space';
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 
 export const ResourcesList = styled(PlainList)`
   display: flex;
@@ -26,19 +26,19 @@ export const ResourceLink = styled(Space).attrs<{ href: string }>({
   as: 'a',
   $h: { size: 'xs', properties: ['padding-left'] },
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
-})<{ $borderColor: PaletteColor; $underlineText?: boolean }>`
+})<{ $borderColor: ThemeColor; $underlineText?: boolean }>`
   display: block;
   height: 100%;
   width: 100%;
   text-decoration: ${props => (props.$underlineText ? 'underline' : 'none')};
-  border: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   border-left: 10px solid ${props => props.theme.color(props.$borderColor)};
 
   /* Accounts for the size of the arrow icon */
   padding-right: 34px;
 
   &:hover {
-    background: ${props => props.theme.color('neutral.400')};
+    background: ${props => props.theme.color('neutral.20')};
   }
 
   h3 {

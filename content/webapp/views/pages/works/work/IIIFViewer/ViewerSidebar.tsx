@@ -45,7 +45,7 @@ const RestrictedMessage = styled(Space).attrs({
   },
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background: ${props => props.theme.color('neutral.200')};
+  background: ${props => props.theme.color('neutral.05')};
   color: ${props => props.theme.color('neutral.70')};
   border-radius: 3px;
   border-left: 5px solid #1672f3;
@@ -87,10 +87,10 @@ const AccordionInner = styled(Space).attrs({
 `;
 
 const Item = styled.div`
-  border-bottom: 1px solid ${props => props.theme.color('neutral.600')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.50')};
 
   &:first-child {
-    border-top: 1px solid ${props => props.theme.color('neutral.600')};
+    border-top: 1px solid ${props => props.theme.color('neutral.50')};
   }
 `;
 

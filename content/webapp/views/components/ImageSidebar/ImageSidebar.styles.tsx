@@ -61,7 +61,7 @@ export const SidebarWrapper = styled.section<{
       max-width: calc(100% - ${edge} - ${containerPadding} - ${MIN_GRID_WIDTH}px);
       height: 100vh;
       border-left: ${gap} solid ${props.theme.color('neutral.10')};
-      box-shadow: inset 1px 0 0 ${props.theme.color('neutral.300')};
+      box-shadow: inset 1px 0 0 ${props.theme.color('neutral.20')};
     `);
   }}
 
@@ -175,7 +175,7 @@ export const StepButton = styled.button.attrs({
 
   /* aria-disabled rather than disabled, so it keeps focus at the first or last image */
   &[aria-disabled='true'] {
-    color: ${props => props.theme.color('neutral.500')};
+    color: ${props => props.theme.color('neutral.40')};
     cursor: default;
   }
 `;
@@ -280,7 +280,7 @@ export const MetadataWrapper = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: 'xs', properties: ['margin-top', 'margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 export const DetailsSection = styled(Space).attrs({
@@ -328,7 +328,7 @@ export const DetailsGroup = styled.div`
 `;
 
 export const DetailsLabel = styled.dt`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 export const DetailsValue = styled.dd`

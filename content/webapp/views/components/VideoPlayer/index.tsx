@@ -27,7 +27,7 @@ const StyledVideo = styled.video<{
 }>`
   aspect-ratio: ${props => props.$aspectRatio};
   ${props =>
-    props.$posterFailed && `background: ${props.theme.color('neutral.700')};`}
+    props.$posterFailed && `background: ${props.theme.color('neutral.70')};`}
 `;
 
 const VideoPlayer: FunctionComponent<Props> = ({

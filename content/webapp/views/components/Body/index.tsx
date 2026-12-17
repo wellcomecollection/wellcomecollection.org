@@ -23,7 +23,6 @@ import Space from '@weco/common/views/components/styled/Space';
 import { components } from '@weco/common/views/slices';
 import {
   pageBackgroundColor,
-  PaletteColor,
   ThemeColor,
 } from '@weco/common/views/themes/config';
 import { transformContentListSlice } from '@weco/content/services/prismic/transformers/body';
@@ -86,19 +85,19 @@ export type Props = {
 
 type SectionTheme = {
   rowBackground: ThemeColor;
-  cardBackground: PaletteColor;
+  cardBackground: ThemeColor;
   featuredCardBackground: ThemeColor;
   featuredCardText: ThemeColor;
 };
 
 type WrapperProps = {
-  $cardBackgroundColor: PaletteColor;
+  $cardBackgroundColor: ThemeColor;
   $rowBackgroundColor: ThemeColor;
 };
 const Wrapper = styled(Space).attrs<WrapperProps>(props => ({
   className: classNames({
     'row card-theme': true,
-    'bg-dark': props.$rowBackgroundColor === 'neutral.700',
+    'bg-dark': props.$rowBackgroundColor === 'neutral.70',
     [`card-theme--${props.$cardBackgroundColor}`]: [
       'white',
       'transparent',
@@ -169,24 +168,24 @@ const Body: FunctionComponent<Props> = ({
   const sectionThemes: SectionTheme[] = [
     {
       rowBackground: pageBackgroundColor,
-      cardBackground: 'warmNeutral.300',
-      featuredCardBackground: 'neutral.700',
+      cardBackground: 'neutral.10',
+      featuredCardBackground: 'neutral.70',
       featuredCardText: 'neutral.10',
     },
     {
-      rowBackground: 'warmNeutral.300',
+      rowBackground: 'neutral.10',
       cardBackground: 'white',
       featuredCardBackground: 'neutral.05',
       featuredCardText: 'neutral.70',
     },
     {
       rowBackground: pageBackgroundColor,
-      cardBackground: 'warmNeutral.300',
+      cardBackground: 'neutral.10',
       featuredCardBackground: 'teal.20',
       featuredCardText: 'neutral.70',
     },
     {
-      rowBackground: 'neutral.700',
+      rowBackground: 'neutral.70',
       cardBackground: 'transparent',
       featuredCardBackground: 'neutral.05',
       featuredCardText: 'neutral.70',

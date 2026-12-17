@@ -43,7 +43,7 @@ const GuideSectionHeading: FunctionComponent<{
       <Space as="article" $v={{ size: 'xl', properties: ['margin-bottom'] }}>
         {(text || subtitle) && (
           <Background
-            $backgroundColor={index === 0 ? 'white' : 'warmNeutral.300'}
+            $backgroundColor={index === 0 ? 'white' : 'neutral.10'}
             $hasPadding={!(index === 0)}
           >
             <Container style={{ display: 'flex', flexWrap: 'wrap' }}>

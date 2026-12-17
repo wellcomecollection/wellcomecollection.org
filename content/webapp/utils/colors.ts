@@ -1,20 +1,12 @@
 import { ColorSelection } from '@weco/content/types/color-selections';
 
+const seriesColors = {
+  'accent.green': 'teal.40',
+  'accent.purple': 'neutral.50',
+  'accent.salmon': 'orange.40',
+  'accent.blue': 'indigo.60',
+} as const satisfies Record<string, ColorSelection>;
+
 export const getSeriesColor = (
-  prismicColor:
-    | 'accent.blue'
-    | 'accent.salmon'
-    | 'accent.green'
-    | 'accent.purple'
-    | undefined
-): ColorSelection => {
-  switch (prismicColor) {
-    case 'accent.blue':
-    case 'accent.salmon':
-    case 'accent.green':
-    case 'accent.purple':
-      return prismicColor;
-    default:
-      return 'accent.purple';
-  }
-};
+  prismicColor: keyof typeof seriesColors | undefined
+): ColorSelection => seriesColors[prismicColor ?? 'accent.purple'];

@@ -25,7 +25,7 @@ const WatchText = styled(Space).attrs({
   className: typography('body', 'sm', 'regular'),
   $h: { size: 'xs', properties: ['margin-left'] },
 })`
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 const Wrapper = styled.div.attrs({

@@ -31,19 +31,19 @@ export const placeholderBackgroundColor = (
 ): ColorSelection => {
   switch (position % 4) {
     case 0:
-      return 'accent.salmon';
+      return 'orange.40';
     case 1:
-      return 'accent.blue';
+      return 'indigo.60';
     case 2:
-      return 'accent.purple';
+      return 'neutral.50';
     case 3:
     default:
-      return 'accent.green';
+      return 'teal.40';
   }
 };
 
 const ImagePlaceholder: FunctionComponent<Props> = ({ backgroundColor }) => (
-  <Wrapper $backgroundColor={backgroundColor || 'accent.purple'}>
+  <Wrapper $backgroundColor={backgroundColor || 'neutral.50'}>
     <img src={transparentGif} alt="" width="1" height="1" />
     <Pattern />
   </Wrapper>

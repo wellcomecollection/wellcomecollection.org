@@ -21,7 +21,7 @@ const RefNumber = styled.span.attrs({
 })`
   line-height: 1;
   display: block;
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   text-decoration: none;
 `;
 

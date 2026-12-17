@@ -72,7 +72,7 @@ const SourcePill = styled.div.attrs({
 const underlineParagraph = css`
   text-decoration: underline;
   text-decoration-style: dotted;
-  text-decoration-color: ${props => props.theme.color('neutral.600')};
+  text-decoration-color: ${props => props.theme.color('neutral.50')};
   text-underline-offset: 26%;
   text-decoration-thickness: 8%;
 `;

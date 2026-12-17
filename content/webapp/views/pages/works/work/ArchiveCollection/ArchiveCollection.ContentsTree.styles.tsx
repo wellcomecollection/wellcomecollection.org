@@ -40,7 +40,7 @@ export const ContentsRow = styled.div.attrs({
   background: ${props =>
     props.$isEvenRow === undefined
       ? 'transparent'
-      : props.theme.color(props.$isEvenRow ? 'neutral.10' : 'neutral.200')};
+      : props.theme.color(props.$isEvenRow ? 'neutral.10' : 'neutral.05')};
 
   /* Clicking anywhere in a row toggles it open/closed (see ListItem's
      onClick), but a leaf row's click is a no-op, so it shouldn't look
@@ -57,7 +57,7 @@ export const ContentsRow = styled.div.attrs({
   }
 
   > *:not(:first-child) {
-    color: ${props => props.theme.color('neutral.600')};
+    color: ${props => props.theme.color('neutral.50')};
     padding-left: ${props =>
       (props.$indentPx ?? 0) + nameCellTextIndent(props.theme.spacingUnit)}px;
   }
@@ -209,7 +209,7 @@ export const ContentsFooterRow = styled.div.attrs({
 
 export const ContentsRowSummaryCell = styled.span`
   display: block;
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   padding-left: ${props => 10 + nameCellTextIndent(props.theme.spacingUnit)}px;
 
   ${props =>

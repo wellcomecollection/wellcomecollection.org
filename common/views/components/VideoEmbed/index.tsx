@@ -56,7 +56,7 @@ const VideoTrigger = styled.button<{ $hasFullSizePoster?: boolean }>`
   }
 
   &:focus {
-    border: 3px solid ${props => props.theme.color('yellow')};
+    border: 3px solid ${props => props.theme.color('yellow.30')};
   }
 `;
 

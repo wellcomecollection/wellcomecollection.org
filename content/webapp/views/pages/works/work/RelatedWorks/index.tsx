@@ -23,7 +23,7 @@ const getPanelId = (key: string) => toHtmlId(`related-works-${key}`);
 const SectionWrapper = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 type SubjectsAtLeastOneSubject = [

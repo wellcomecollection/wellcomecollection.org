@@ -125,7 +125,7 @@ const CountDisplayContainer = styled.div`
 `;
 
 const DescriptionText = styled.div`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const StyledLink = styled(NextLink)<{ $tiltIndex?: number }>`
