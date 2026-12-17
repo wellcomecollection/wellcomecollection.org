@@ -21,7 +21,7 @@ export const Wrapper = styled(Space).attrs({
   &:focus {
     h3 {
       text-decoration: underline;
-      text-decoration-color: ${props => props.theme.color('black')};
+      text-decoration-color: ${props => props.theme.color('neutral.70')};
     }
   }
 `;

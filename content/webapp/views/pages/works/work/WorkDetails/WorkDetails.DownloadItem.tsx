@@ -41,7 +41,7 @@ export const DownloadTable = styled.table.attrs({
     props.$isActive &&
     css`
       tr {
-        background: ${props.theme.color('black')};
+        background: ${props.theme.color('neutral.70')};
 
         &::before {
           content: '';
@@ -50,7 +50,7 @@ export const DownloadTable = styled.table.attrs({
           left: -10px;
           bottom: 0;
           width: 10px;
-          background: ${props.theme.color('black')};
+          background: ${props.theme.color('neutral.70')};
           border-left: 4px solid ${props.theme.color('yellow')};
         }
       }

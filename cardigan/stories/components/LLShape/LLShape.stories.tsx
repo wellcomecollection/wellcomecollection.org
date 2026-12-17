@@ -10,7 +10,7 @@ const meta: Meta<StoryProps> = {
   title: 'Components/LLShape',
   component: LLShape,
   args: {
-    color: 'black',
+    color: 'neutral.70',
   },
   argTypes: {
     color: {

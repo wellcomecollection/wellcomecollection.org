@@ -84,7 +84,7 @@ const WorksResults: FunctionComponent<Props> = ({ concept, sectionsData }) => {
       </DecorativeEdgeWrapper>
       <Space $v={{ size: 'xl', properties: ['margin-top'] }} as="section">
         <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
-          <FromCollectionsHeading id="works" $color="black">
+          <FromCollectionsHeading id="works" $color="neutral.70">
             Works from the collections
           </FromCollectionsHeading>
         </Space>

@@ -73,7 +73,7 @@ const ListItem = styled.li.attrs({
     color: ${props => props.theme.color('white')};
 
     &:hover {
-      background: ${props => props.theme.color('black')};
+      background: ${props => props.theme.color('neutral.70')};
     }
   }
 `;
@@ -87,7 +87,7 @@ const HitData = styled(Space).attrs({
 
 const Highlight = styled.span`
   background: ${props => props.theme.color('yellow')};
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 const Loading = () => (

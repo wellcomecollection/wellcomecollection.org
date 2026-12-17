@@ -39,7 +39,7 @@ const ThematicBrowsingNavigation: FunctionComponent<{
                 aria-current={currentCategory === tag.id ? 'page' : undefined}
                 {...dataGtmPropsToAttributes(dataGtmProps)}
                 $isSelected={currentCategory === tag.id}
-                $lineColor={currentCategory === tag.id ? 'white' : 'black'}
+                $lineColor={currentCategory === tag.id ? 'white' : 'neutral.70'}
                 $lineThickness={1.4}
               >
                 <span>{tag.label}</span>

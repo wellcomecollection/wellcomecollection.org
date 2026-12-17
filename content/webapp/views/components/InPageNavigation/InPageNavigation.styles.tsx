@@ -51,7 +51,7 @@ export const BackgroundOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${props => props.theme.color('black')};
+  background-color: ${props => props.theme.color('neutral.70')};
   opacity: 0.7;
   z-index: 2;
 `;
@@ -90,7 +90,7 @@ export const ListItem = styled.li<{ $hasStuck: boolean; $isOnWhite: boolean }>`
     width: 1px;
     height: 100%;
     background: ${props =>
-      props.theme.color(props.$isOnWhite ? 'neutral.300' : 'black')};
+      props.theme.color(props.$isOnWhite ? 'neutral.300' : 'neutral.70')};
   }
 
   ${props =>
@@ -109,7 +109,7 @@ export const ListItem = styled.li<{ $hasStuck: boolean; $isOnWhite: boolean }>`
     &::before {
       display: block;
       left: 1px;
-      background: ${props.theme.color('black')};
+      background: ${props.theme.color('neutral.70')};
     }
     `)}
 `;
@@ -143,7 +143,7 @@ export const InPageNavAnimatedLink = styled(
 }))<InPageNavAnimatedLinkProps>`
   color: ${props =>
     props.theme.color(
-      props.$hasStuck || props.$isOnWhite ? 'black' : 'neutral.10'
+      props.$hasStuck || props.$isOnWhite ? 'neutral.70' : 'neutral.10'
     )};
   position: relative;
   display: block;
@@ -249,7 +249,7 @@ export const MobileNavButton = styled.button.attrs({
   width: 100%;
   color: ${props =>
     props.theme.color(
-      props.$hasStuck || props.$isOnWhite ? 'black' : 'neutral.10'
+      props.$hasStuck || props.$isOnWhite ? 'neutral.70' : 'neutral.10'
     )};
 
   .icon {
@@ -332,13 +332,13 @@ export const NavGridCell = styled(GridCell)<{
         color: transparent;
         background-image:
           linear-gradient(
-            ${props.theme.color('black')} var(--dark-from, 0px),
+            ${props.theme.color('neutral.70')} var(--dark-from, 0px),
             transparent var(--dark-from, 0px)
           ),
           linear-gradient(
             var(--angle, 180deg),
             ${props.theme.color('neutral.10')} var(--split, 0px),
-            ${props.theme.color('black')} var(--split, 0px)
+            ${props.theme.color('neutral.70')} var(--split, 0px)
           );
         -webkit-background-clip: text;
         background-clip: text;
@@ -363,7 +363,7 @@ export const NavGridCell = styled(GridCell)<{
       @media print {
         h2,
         a {
-          color: ${props.theme.color('black')};
+          color: ${props.theme.color('neutral.70')};
           background-image: none;
         }
       }

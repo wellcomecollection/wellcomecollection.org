@@ -116,7 +116,7 @@ const ButtonStyles = css<ColorSchemeType>`
       }
 
       &:hover {
-        background: ${props.theme.color('black')};
+        background: ${props.theme.color('neutral.70')};
       }
 
       &[disabled] {

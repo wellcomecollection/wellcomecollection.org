@@ -46,7 +46,7 @@ const RestrictedMessage = styled(Space).attrs({
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
 })`
   background: ${props => props.theme.color('neutral.200')};
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
   border-radius: 3px;
   border-left: 5px solid #1672f3;
 `;

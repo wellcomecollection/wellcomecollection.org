@@ -92,7 +92,9 @@ const Swatch = styled.button.attrs<{
   margin-bottom: 8px;
   min-height: 32px;
   color: ${props =>
-    props.theme.color('black')}; /* This avoids the default blue links on iOS */
+    props.theme.color(
+      'neutral.70'
+    )}; /* This avoids the default blue links on iOS */
 
   &::before {
     content: '';

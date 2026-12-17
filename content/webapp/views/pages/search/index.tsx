@@ -301,7 +301,11 @@ const SearchPage: NextPage<Props> = withSearchLayout(
                           data-gtm-trigger="all-catalogue-results"
                         >
                           {`All catalogue results (${formatNumber(totalWorksResults, { isCompact: true })})`}
-                          <Icon icon={arrow} iconColor="black" rotate={360} />
+                          <Icon
+                            icon={arrow}
+                            iconColor="neutral.70"
+                            rotate={360}
+                          />
                         </AllLink>
                       </CatalogueResultsSection>
                     )}
@@ -350,7 +354,11 @@ const SearchPage: NextPage<Props> = withSearchLayout(
                             {...toSearchImagesLink({ query: queryString })}
                           >
                             {`All image results (${formatNumber(totalImagesResults, { isCompact: true })})`}
-                            <Icon icon={arrow} iconColor="black" rotate={360} />
+                            <Icon
+                              icon={arrow}
+                              iconColor="neutral.70"
+                              rotate={360}
+                            />
                           </AllLink>
                         </CatalogueResultsSection>
                       </>

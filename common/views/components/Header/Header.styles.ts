@@ -67,7 +67,7 @@ export const BurgerTrigger = styled.a<{ $burgerMenuisActive: boolean }>`
     left: 0;
     right: 0;
     height: 2px;
-    background: ${props => props.theme.color('black')};
+    background: ${props => props.theme.color('neutral.70')};
     transition: transform 400ms ease;
     transform-origin: center center;
 

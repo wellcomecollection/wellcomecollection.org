@@ -56,7 +56,7 @@ export const typography = css`
 
   body {
     ${typographyMixin('body', 'lg', 'regular')}
-    color: ${props => props.theme.color('black')};
+    color: ${props => props.theme.color('neutral.70')};
     background-color: ${props => props.theme.color(pageBackgroundColor)};
     font-variant-ligatures: no-common-ligatures;
     -webkit-font-smoothing: antialiased;
@@ -202,7 +202,7 @@ export const typography = css`
   .drop-cap {
     ${typographyMixin('heading', 'xl', 'strong', 'brand')}
     font-size: 3em;
-    color: ${props => props.theme.color('black')};
+    color: ${props => props.theme.color('neutral.70')};
     float: left;
     line-height: 1em;
     padding-right: 0.1em;

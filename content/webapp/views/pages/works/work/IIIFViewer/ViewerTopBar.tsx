@@ -80,7 +80,7 @@ const TopBarSidebarZone = styled(Space).attrs({
   ${props =>
     !props.$isZooming &&
     props.theme.media('sm')(`
-      border-right: 1px solid ${props.theme.color('black')};
+      border-right: 1px solid ${props.theme.color('neutral.70')};
   `)}
 `;
 

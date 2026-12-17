@@ -146,7 +146,7 @@ const Sidebar = styled.div<
   ${props =>
     props.theme.media('sm')(`
       grid-area: desktop-main-start / left-edge / bottom-edge / desktop-sidebar-end;
-      border-right: 1px solid ${props.theme.color('black')};
+      border-right: 1px solid ${props.theme.color('neutral.70')};
     `)}
 
   background: ${props => props.theme.color('neutral.700')};

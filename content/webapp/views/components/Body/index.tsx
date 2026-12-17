@@ -177,19 +177,19 @@ const Body: FunctionComponent<Props> = ({
       rowBackground: 'warmNeutral.300',
       cardBackground: 'white',
       featuredCardBackground: 'neutral.05',
-      featuredCardText: 'black',
+      featuredCardText: 'neutral.70',
     },
     {
       rowBackground: pageBackgroundColor,
       cardBackground: 'warmNeutral.300',
       featuredCardBackground: 'teal.20',
-      featuredCardText: 'black',
+      featuredCardText: 'neutral.70',
     },
     {
       rowBackground: 'neutral.700',
       cardBackground: 'transparent',
       featuredCardBackground: 'neutral.05',
-      featuredCardText: 'black',
+      featuredCardText: 'neutral.70',
     },
   ];
 

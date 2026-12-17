@@ -40,7 +40,9 @@ const PlayRateButton = styled.div.attrs({
   justify-content: space-between;
   width: 100%;
   color: ${props =>
-    props.$isDark ? props.theme.color('white') : props.theme.color('black')};
+    props.$isDark
+      ? props.theme.color('white')
+      : props.theme.color('neutral.70')};
 
   &:hover {
     text-decoration: underline;

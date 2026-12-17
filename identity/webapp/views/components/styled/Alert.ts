@@ -6,7 +6,7 @@ const colours = {
   success: css`
     background-color: rgb(0, 120, 108, 0.1);
     border: 1px solid rgb(0, 120, 108, 0.3);
-    color: ${props => props.theme.color('black')};
+    color: ${props => props.theme.color('neutral.70')};
   `,
   failure: css`
     background-color: rgb(224, 27, 47, 0.1);

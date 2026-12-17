@@ -181,7 +181,7 @@ const StyledButtonCSS = css<SolidButtonStyledProps>`
     props.$isPill
       ? css`
           border-radius: 20px;
-          border: 1px solid ${props.theme.color('black')};
+          border: 1px solid ${props.theme.color('neutral.70')};
           padding: ${
             props.$hasIcon
               ? `8px ${props.$isIconAfter ? '8px' : '16px'} 8px ${
@@ -199,7 +199,7 @@ const StyledButtonCSS = css<SolidButtonStyledProps>`
 
           /* An open dropdown */
           &[aria-expanded='true']:not([disabled]) {
-            background: ${props.theme.color('black')};
+            background: ${props.theme.color('neutral.70')};
             color: ${props.theme.color('neutral.10')};
           }
         `

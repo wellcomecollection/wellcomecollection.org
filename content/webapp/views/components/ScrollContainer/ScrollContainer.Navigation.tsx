@@ -15,7 +15,7 @@ const ScrollButtonsContainer = styled(Space)<{
 
   /* Set CSS variables based on $hasDarkBackground */
   --button-color: ${props =>
-    props.theme.color(props.$hasDarkBackground ? 'white' : 'black')};
+    props.theme.color(props.$hasDarkBackground ? 'white' : 'neutral.70')};
 
   ${props => props.theme.makeSpacePropertyValues('sm', ['column-gap'])}
 `;

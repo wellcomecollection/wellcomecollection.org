@@ -15,7 +15,7 @@ const Cell = styled(Space).attrs({
   $h: { size: 'sm', properties: ['margin-right'] },
 })`
   background-color: ${props => props.theme.color('neutral.10')};
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
   border-radius: 50%;
   transition: all ${props => props.theme.transitionProperties};
 
@@ -23,7 +23,7 @@ const Cell = styled(Space).attrs({
   &:hover,
   &:focus-within {
     color: ${props => props.theme.color('neutral.10')};
-    background-color: ${props => props.theme.color('black')};
+    background-color: ${props => props.theme.color('neutral.70')};
   }
 `;
 

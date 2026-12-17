@@ -44,7 +44,7 @@ export const CheckboxRadioBox = styled.span<{
   position: relative;
   width: 1.3em;
   height: 1.3em;
-  border: 1px solid ${props => props.theme.color('black')};
+  border: 1px solid ${props => props.theme.color('neutral.70')};
   border-radius: ${props => (props.$type === 'radio' ? '50%' : '0')};
   ${props => props.$hasErrorBorder && 'border-color: red;'}
 

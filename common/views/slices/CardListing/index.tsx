@@ -116,7 +116,7 @@ const CardListingSlice: FunctionComponent<CardListingSliceProps> = ({
                   {...(featuredItem.type === 'article'
                     ? convertItemToFeaturedCardProps(featuredItem.data)
                     : convertCardToFeaturedCardProps(featuredItem.data))}
-                  background="black"
+                  background="neutral.70"
                   textColor="white"
                 >
                   <h3

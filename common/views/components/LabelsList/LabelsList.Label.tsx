@@ -78,9 +78,9 @@ const Label: FunctionComponent<Props> = ({
       }}
       $fontColor={
         label.textColor ||
-        (label.labelColor === 'black' || defaultLabelColor === 'black'
+        (label.labelColor === 'neutral.70' || defaultLabelColor === 'neutral.70'
           ? 'teal.20'
-          : 'black')
+          : 'neutral.70')
       }
       $labelColor={label.labelColor || defaultLabelColor}
     >

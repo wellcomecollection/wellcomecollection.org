@@ -22,7 +22,7 @@ export const Basic: Story = {
   name: 'Divider',
   args: {
     isStub: false,
-    lineColor: 'black',
+    lineColor: 'neutral.70',
   },
   argTypes: {
     lineColor: {

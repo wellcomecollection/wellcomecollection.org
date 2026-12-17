@@ -30,7 +30,7 @@ const meta: Meta<typeof FeaturedCard> = {
       control: { type: 'select' },
     },
     textColor: {
-      options: ['white', 'black'],
+      options: ['white', 'neutral.70'],
       control: { type: 'select' },
     },
     labels: {

@@ -30,7 +30,7 @@ const NumberSpan = styled.span<{ $parentBackgroundColor?: PaletteColor }>`
     props.theme.color(
       props.$parentBackgroundColor === 'yellow' ||
         props.$parentBackgroundColor === 'accent.salmon'
-        ? 'black'
+        ? 'neutral.70'
         : 'white'
     )};
   transform: rotateZ(6deg);

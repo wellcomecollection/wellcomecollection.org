@@ -3,7 +3,7 @@ import styled from 'styled-components';
 
 // Inline (rather than an embedded image) so the colour can come from the theme.
 const Svg = styled.svg`
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 const WellcomeCollectionBlack: FunctionComponent = () => (

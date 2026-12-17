@@ -21,7 +21,7 @@ const MockScrollableItem = styled.li`
 `;
 
 const DetailsCopy = styled.span`
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 type StoryProps = ComponentProps<typeof ScrollContainer> & {
@@ -78,7 +78,7 @@ const Template = args => {
       style={{
         padding: '20px 0',
         backgroundColor: hasDarkBackground
-          ? themeValues.color('black')
+          ? themeValues.color('neutral.70')
           : 'transparent',
       }}
     >

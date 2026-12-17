@@ -15,7 +15,7 @@ const meta: Meta<StoryProps> = {
   args: {
     icon: 'a11YVisual',
     rotate: 0,
-    iconColor: 'black',
+    iconColor: 'neutral.70',
     matchText: false,
   },
   argTypes: {

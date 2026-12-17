@@ -34,17 +34,17 @@ const StyledSelect = styled.div.attrs({
     border-radius: ${props =>
       props.$isPill ? 20 : props.theme.borderRadiusUnit}px;
     background-color: ${props =>
-      props.theme.color(props.$darkBg ? 'black' : 'transparent')};
+      props.theme.color(props.$darkBg ? 'neutral.70' : 'transparent')};
     color: ${props =>
       props.theme.color(
-        props.$darkBg ? 'white' : 'black'
+        props.$darkBg ? 'white' : 'neutral.70'
       )}; /* This avoids the default blue links on iOS */
     width: 100%;
     ${props => props.$isPill && 'line-height: 1;'}
 
     option {
       background-color: ${props => props.theme.color('white')};
-      color: ${props => props.theme.color('black')};
+      color: ${props => props.theme.color('neutral.70')};
 
       /* This allows Windows users to see <Select> dropdown options on a darkBg theme */
     }

@@ -75,7 +75,7 @@ const LinkOrDivSpace = styled(Space).attrs<LinkOrDivSpaceAttrs>(props => ({
   &:focus {
     h3 {
       text-decoration: underline;
-      text-decoration-color: ${props => props.theme.color('black')};
+      text-decoration-color: ${props => props.theme.color('neutral.70')};
     }
   }
 `;
@@ -188,7 +188,10 @@ const CompactCard: FunctionComponent<Props> = (
               $v={{ size: 'xs', properties: ['margin-top'] }}
               style={{ display: 'flex' }}
             >
-              <LabelsList labels={secondaryLabels} defaultLabelColor="black" />
+              <LabelsList
+                labels={secondaryLabels}
+                defaultLabelColor="neutral.70"
+              />
             </Space>
           )}
         </TextWrapper>
