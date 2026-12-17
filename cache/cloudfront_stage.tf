@@ -81,9 +81,9 @@ module "stage_wc_org_cloudfront_distribution" {
   # own budget leaves it for readers.
   enable_apac_crawler_budgets = true
 
-  # APAC /works budget (platform-infrastructure#730): blocking here to prove
-  # the scope split before prod. Stage admits no APAC traffic.
-  apac_works_budget_action = "block"
+  # APAC /works budget (platform-infrastructure#730): the CAPTCHA planned for
+  # prod. Stage admits no APAC traffic, so e2e carries the live test.
+  apac_works_budget_action = "captcha"
 
   # Lightpanda harvests item pages from rotating IPv6 proxies and solves the
   # challenge. Stage first, then prod.

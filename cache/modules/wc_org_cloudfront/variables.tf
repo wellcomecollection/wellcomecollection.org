@@ -179,11 +179,11 @@ variable "enable_apac_crawler_budgets" {
 variable "apac_works_budget_action" {
   type        = string
   default     = "off"
-  description = "apac-works-budget, one shared rate budget for /works requests from the APAC countries: off, count, or block (429 while over the limit, and /works leaves geo-rate-limit-APAC's scope). Count first to set the limit."
+  description = "apac-works-budget, one shared rate budget for /works requests from the APAC countries: off, count, block (429 while over the limit) or captcha (a puzzle while over the limit for requests without a recent CAPTCHA solve). With block or captcha, /works leaves geo-rate-limit-APAC's scope. Count first to set the limit."
 
   validation {
-    condition     = contains(["off", "count", "block"], var.apac_works_budget_action)
-    error_message = "apac_works_budget_action must be off, count or block."
+    condition     = contains(["off", "count", "block", "captcha"], var.apac_works_budget_action)
+    error_message = "apac_works_budget_action must be off, count, block or captcha."
   }
 }
 
@@ -191,6 +191,17 @@ variable "apac_works_budget_limit" {
   type        = number
   default     = 150
   description = "Requests a minute to /works from the APAC countries, from everyone together, before apac-works-budget acts. Provisional until a week of count data."
+}
+
+variable "apac_works_captcha_immunity_seconds" {
+  type        = number
+  default     = 86400
+  description = "How long a solved apac-works-budget CAPTCHA stays valid. Readers share the budget with crawlers, so a day keeps it to one puzzle a day."
+
+  validation {
+    condition     = var.apac_works_captcha_immunity_seconds >= 60 && var.apac_works_captcha_immunity_seconds <= 259200 && floor(var.apac_works_captcha_immunity_seconds) == var.apac_works_captcha_immunity_seconds
+    error_message = "apac_works_captcha_immunity_seconds must be a whole number of seconds between 60 and 259200 (3 days), the range AWS WAF accepts."
+  }
 }
 
 variable "apac_crawler_rate_limit" {

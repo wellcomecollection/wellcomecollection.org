@@ -58,4 +58,8 @@ module "e2e_wc_org_cloudfront_distribution" {
   # block makes it unreachable there.
   enable_geo_challenge              = true
   search_challenge_immunity_seconds = 14400
+
+  # APAC /works CAPTCHA, tested here since stage blocks APAC countries
+  # (platform-infrastructure#730).
+  apac_works_budget_action = "captcha"
 }

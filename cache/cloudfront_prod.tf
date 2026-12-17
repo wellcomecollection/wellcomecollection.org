@@ -91,9 +91,9 @@ module "prod_wc_org_cloudfront_distribution" {
   # own budget leaves it for readers.
   enable_apac_crawler_budgets = true
 
-  # APAC /works budget (platform-infrastructure#730): counting first to set
-  # the limit; the shared APAC limit is unchanged until it blocks.
-  apac_works_budget_action = "count"
+  # APAC /works budget (platform-infrastructure#730): a CAPTCHA once APAC
+  # /works passes the limit, which also takes /works out of the shared APAC limit.
+  apac_works_budget_action = "captcha"
 
   # Silent challenge on /concepts/ pages while over budget
   # (platform-infrastructure#730).
