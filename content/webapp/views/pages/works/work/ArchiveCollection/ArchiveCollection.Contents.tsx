@@ -103,11 +103,24 @@ const ArchiveCollectionContents: FunctionComponent<{
     return Object.fromEntries(visibleIds.map((id, index) => [id, index]));
   }, [tree]);
 
+  const treeContainerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const elementToFocus = tabbableId && document.getElementById(tabbableId);
-    if (elementToFocus) {
-      elementToFocus.focus();
-    }
+    if (!elementToFocus) return;
+
+    // Some tree updates only add data (a large archive's items arriving after
+    // a folder's opened), so leave focus alone if it's moved out of the tree
+    // or onto something inside the row, such as its title link. It still
+    // comes back from the body, where it lands if the tree redraws.
+    const { activeElement } = document;
+    const isFocusElsewhere =
+      activeElement &&
+      activeElement !== document.body &&
+      !treeContainerRef.current?.contains(activeElement);
+    if (isFocusElsewhere || elementToFocus.contains(activeElement)) return;
+
+    elementToFocus.focus();
   }, [tree, tabbableId]);
 
   // Returns whether the page actually loaded, so callers can tell a
@@ -263,7 +276,12 @@ const ArchiveCollectionContents: FunctionComponent<{
           </ContentsHeaderRow>
         </TreeBand>
 
-        <Tree $isEnhanced={isEnhanced} $showFirstLevelGuideline $isCompact>
+        <Tree
+          ref={treeContainerRef}
+          $isEnhanced={isEnhanced}
+          $showFirstLevelGuideline
+          $isCompact
+        >
           {isEnhanced && (
             <TreeInstructions>{treeInstructions}</TreeInstructions>
           )}
