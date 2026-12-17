@@ -8,7 +8,7 @@ import { hotjarSurveyEvent } from './hotjar-survey-event';
 
 const testWindow = window as unknown as WindowWithBetaTests;
 
-const tests: BetaTestPaths = [
+const betaTestPaths: BetaTestPaths = [
   { id: 'testOne', paths: ['/works'] },
   { id: 'homeTest', paths: ['/'] },
 ];
@@ -27,27 +27,27 @@ const setCookies = (cookies: Record<string, string>) => {
 };
 
 // Stands in for the dataLayer script, which has its own tests
-const setTestsValue = (value: string) => {
+const setDataLayerValue = (value: string) => {
   testWindow[BETA_TESTS_VALUE_FUNCTION] = () => value;
 };
 
 // Any route the site-wide survey isn't excluded from
 const eventFor = (pathname: string, route = '/works/[workId]') =>
-  hotjarSurveyEvent({ pathname, route, tests });
+  hotjarSurveyEvent({ pathname, route, betaTestPaths });
 
 describe('hotjarSurveyEvent', () => {
   beforeEach(() => {
     setCookies({});
-    setTestsValue('');
+    setDataLayerValue('');
   });
 
   it("gives the test's event to someone in its variant", () => {
-    setTestsValue('testOne.v2.variant');
+    setDataLayerValue('testOne.v2.variant');
     expect(eventFor('/works/abc123')).toBe('beta_testOne_variant');
   });
 
   it('gives the site-wide event to someone in the control', () => {
-    setTestsValue('testOne.v2.control');
+    setDataLayerValue('testOne.v2.control');
     expect(eventFor('/works/abc123')).toBe('site_survey');
   });
 
@@ -69,7 +69,7 @@ describe('hotjarSurveyEvent', () => {
   });
 
   it("still gives a test's event to its variant on a page the site-wide survey leaves out", () => {
-    setTestsValue('conceptsTest.v1.variant');
+    setDataLayerValue('conceptsTest.v1.variant');
     expect(eventFor('/concepts/abc123', '/concepts/[conceptId]')).toBe(
       'beta_conceptsTest_variant'
     );

@@ -23,8 +23,8 @@ type Props = {
 export const HotjarLoader: FunctionComponent<Props> = ({ betaTestPaths }) => {
   const [hasConsent, setHasConsent] = useState<boolean>(false);
   const [scriptLoaded, setScriptLoaded] = useState<boolean>(false);
-  const latestPaths = useRef(betaTestPaths);
-  latestPaths.current = betaTestPaths;
+  const latestBetaTestPaths = useRef(betaTestPaths);
+  latestBetaTestPaths.current = betaTestPaths;
 
   useEffect(() => {
     // Check initial consent state from cookie
@@ -87,18 +87,16 @@ export const HotjarLoader: FunctionComponent<Props> = ({ betaTestPaths }) => {
     if (!scriptLoaded) return;
 
     const sendSurveyEvent = (url: string) => {
-      const tests = latestPaths.current;
-
       // No serverData: an error page, where no survey shows
-      if (!tests) return;
+      if (!latestBetaTestPaths.current) return;
 
       const { pathname } = new URL(url, window.location.origin);
-      const event = hotjarSurveyEvent({
+      const surveyEvent = hotjarSurveyEvent({
         pathname,
         route: Router.pathname,
-        tests,
+        betaTestPaths: latestBetaTestPaths.current,
       });
-      if (event) (window as WindowWithHotjar).hj?.('event', event);
+      if (surveyEvent) (window as WindowWithHotjar).hj?.('event', surveyEvent);
     };
 
     sendSurveyEvent(window.location.href);

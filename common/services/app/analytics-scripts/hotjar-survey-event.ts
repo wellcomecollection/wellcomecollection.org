@@ -25,10 +25,10 @@ type Cookies = Record<string, string | undefined>;
 // A preview isn't in beta_tests, so it's read from the test's own cookie
 const previewedTestId = (
   pathname: string,
-  tests: BetaTestPaths,
+  betaTestPaths: BetaTestPaths,
   cookies: Cookies
 ): string | undefined =>
-  tests.find(
+  betaTestPaths.find(
     test =>
       cookies[`toggle_${test.id}`] === 'true' &&
       isCoveredBy(pathname, test.paths)
@@ -48,12 +48,12 @@ const assignedTestId = (dataLayerValue: string): string | undefined =>
 export function hotjarSurveyEvent({
   pathname,
   route,
-  tests,
+  betaTestPaths,
 }: {
   pathname: string;
   // The Next.js page route, e.g. /works/[workId]
   route: string;
-  tests: BetaTestPaths;
+  betaTestPaths: BetaTestPaths;
 }): string | undefined {
   const cookies = getCookies();
   const valueFor = (window as WindowWithBetaTests)[BETA_TESTS_VALUE_FUNCTION];
@@ -63,8 +63,8 @@ export function hotjarSurveyEvent({
   if (cookies.toggle_kioskMode || !valueFor) return undefined;
 
   const testId =
-    previewedTestId(pathname, tests, cookies) ??
-    assignedTestId(valueFor(pathname, tests));
+    previewedTestId(pathname, betaTestPaths, cookies) ??
+    assignedTestId(valueFor(pathname, betaTestPaths));
   if (testId) return `beta_${testId}_variant`;
 
   if (SITE_SURVEY_EXCLUDED_ROUTES.includes(route)) return undefined;
