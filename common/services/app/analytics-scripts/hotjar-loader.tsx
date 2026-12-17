@@ -83,11 +83,13 @@ export const HotjarLoader: FunctionComponent<Props> = ({ betaTestPaths }) => {
   // routeChangeComplete runs once the new page's test paths have arrived.
   // Router rather than useRouter(), whose object is a copy from one render and
   // would keep the first page's route in this listener.
+  // Consent can be revoked and granted again after the script has loaded, so it
+  // re-runs on hasConsent to send the current page's event again.
   useEffect(() => {
-    if (!scriptLoaded) return;
+    if (!scriptLoaded || !hasConsent) return;
 
     const sendSurveyEvent = (url: string) => {
-      // Consent can be revoked after the script has loaded, or while it loads
+      // hasConsent only hears about changes made in this tab
       if (!getConsentState('analytics')) return;
 
       // No serverData: an error page, where no survey shows
@@ -105,7 +107,7 @@ export const HotjarLoader: FunctionComponent<Props> = ({ betaTestPaths }) => {
     sendSurveyEvent(window.location.href);
     Router.events.on('routeChangeComplete', sendSurveyEvent);
     return () => Router.events.off('routeChangeComplete', sendSurveyEvent);
-  }, [scriptLoaded]);
+  }, [scriptLoaded, hasConsent]);
 
   // This component doesn't render anything
   return null;
