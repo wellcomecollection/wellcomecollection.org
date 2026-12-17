@@ -1217,24 +1217,31 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
-  // Own budgets for two crawlers that fill geo-rate-limit-APAC's shared
-  // budget, so readers in those countries stop getting its 429s. Measured
-  // 2026-11-29 they were 128k of its 138k blocks, stable since 2026-11-16:
-  // a scripted client with a non-browser TLS fingerprint, and a headless
-  // Chrome fleet sending zh-CN on proxies in HK, SG and CN. Their requests
-  // under these limits still count towards the APAC budget, so keep the
-  // limits low. Fingerprints can change; if APAC blocks climb again, check
-  // the JA4s in the WAF logs first.
+  // APAC /works budget (platform-infrastructure#730). Crawlers that pass the
+  // geo challenge (88% of the APAC limit's blocks carried a WAF token on
+  // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
+  // page get its 429s. Their own budget leaves the shared one for readers on
+  // other pages. Count first to set the limit. On block, /works also leaves
+  // the shared budget's scope, since requests under this limit would still
+  // count there. Took apac-script-rate-limit's rate slot; that crawler had
+  // stopped.
   dynamic "rule" {
-    for_each = var.enable_apac_crawler_budgets ? [1] : []
+    for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
-      name     = "apac-script-rate-limit"
+      name     = "apac-works-budget"
       priority = 21
 
       action {
-        block {
-          custom_response {
-            response_code = 429
+        dynamic "count" {
+          for_each = var.apac_works_budget_action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "block" {
+          for_each = var.apac_works_budget_action == "block" ? [1] : []
+          content {
+            custom_response {
+              response_code = 429
+            }
           }
         }
       }
@@ -1243,7 +1250,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
         rate_based_statement {
           aggregate_key_type    = "CONSTANT"
           evaluation_window_sec = 60
-          limit                 = var.apac_crawler_rate_limit
+          limit                 = var.apac_works_budget_limit
 
           scope_down_statement {
             and_statement {
@@ -1254,14 +1261,11 @@ resource "aws_wafv2_web_acl" "wc_org" {
               }
 
               statement {
-                byte_match_statement {
-                  positional_constraint = "EXACTLY"
-                  search_string         = "t13d190900_9dc949149365_97f8aa674fd9"
+                regex_match_statement {
+                  regex_string = local.works_path_regex
 
                   field_to_match {
-                    ja4_fingerprint {
-                      fallback_behavior = "NO_MATCH"
-                    }
+                    uri_path {}
                   }
 
                   text_transformation {
@@ -1278,11 +1282,16 @@ resource "aws_wafv2_web_acl" "wc_org" {
       visibility_config {
         cloudwatch_metrics_enabled = true
         sampled_requests_enabled   = true
-        metric_name                = "apac-script-rate-limit-${var.namespace}"
+        metric_name                = "apac-works-budget-${var.namespace}"
       }
     }
   }
 
+  // Own budget for a crawler that filled geo-rate-limit-APAC's shared budget:
+  // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
+  // (measured 2026-11-29). Its requests under this limit still count towards
+  // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
+  // blocks climb again, check the JA4s in the WAF logs first.
   dynamic "rule" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
@@ -1379,11 +1388,45 @@ resource "aws_wafv2_web_acl" "wc_org" {
         evaluation_window_sec = 60
         limit                 = 250
 
+        // We have seen significant bot traffic from these regions, so we
+        // rate limit to a lower threshold. /works has its own budget while
+        // apac-works-budget blocks.
         scope_down_statement {
-          geo_match_statement {
-            // We have seen significant bot traffic from these regions,
-            // so we rate limit to a lower threshold.
-            country_codes = local.apac_rate_limit_countries
+          dynamic "geo_match_statement" {
+            for_each = var.apac_works_budget_action == "block" ? [] : [1]
+            content {
+              country_codes = local.apac_rate_limit_countries
+            }
+          }
+
+          dynamic "and_statement" {
+            for_each = var.apac_works_budget_action == "block" ? [1] : []
+            content {
+              statement {
+                geo_match_statement {
+                  country_codes = local.apac_rate_limit_countries
+                }
+              }
+
+              statement {
+                not_statement {
+                  statement {
+                    regex_match_statement {
+                      regex_string = local.works_path_regex
+
+                      field_to_match {
+                        uri_path {}
+                      }
+
+                      text_transformation {
+                        priority = 0
+                        type     = "NONE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

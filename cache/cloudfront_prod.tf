@@ -87,9 +87,13 @@ module "prod_wc_org_cloudfront_distribution" {
   # budget, so it stops filling the shared US rate limit.
   enable_works_www_rate_limit = true
 
-  # Two crawlers fill geo-rate-limit-APAC's shared budget most of the day;
-  # their own budgets leave it for readers.
+  # A crawler fills geo-rate-limit-APAC's shared budget most of the day; its
+  # own budget leaves it for readers.
   enable_apac_crawler_budgets = true
+
+  # APAC /works budget (platform-infrastructure#730): counting first to set
+  # the limit; the shared APAC limit is unchanged until it blocks.
+  apac_works_budget_action = "count"
 
   # Silent challenge on /concepts/ pages while over budget
   # (platform-infrastructure#730).
