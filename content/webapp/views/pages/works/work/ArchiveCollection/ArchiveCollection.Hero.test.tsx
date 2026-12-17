@@ -10,7 +10,7 @@ describe('ArchiveCollectionHero', () => {
     renderWithTheme(
       <ArchiveCollectionHero
         work={workFixture}
-        accessCounts={{ onlineCount: 0, requestableCount: 0 }}
+        accessCounts={{ onlineCount: 0, requestableCount: 0, rowCount: 1 }}
       />
     );
 

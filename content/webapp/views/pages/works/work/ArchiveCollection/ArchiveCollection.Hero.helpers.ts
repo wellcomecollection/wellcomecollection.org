@@ -4,7 +4,10 @@ import { ArchiveCollectionAccessCounts } from '@weco/content/services/wellcome/c
 export function getAccessSummary({
   onlineCount,
   requestableCount,
-}: ArchiveCollectionAccessCounts): string {
+}: Pick<
+  ArchiveCollectionAccessCounts,
+  'onlineCount' | 'requestableCount'
+>): string {
   if (onlineCount > 0)
     return `${pluralize(onlineCount, 'item')} available online`;
   if (requestableCount > 0)

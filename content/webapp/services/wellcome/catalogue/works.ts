@@ -110,9 +110,10 @@ export async function getWorks(
       query['production.dates.to'] as string,
       'to'
     ),
-    include: props.isMinimalIncludes
-      ? []
-      : [...worksIncludes, ...(props.extraIncludes ?? [])],
+    include: [
+      ...(props.isMinimalIncludes ? [] : worksIncludes),
+      ...(props.extraIncludes ?? []),
+    ],
   };
 
   return catalogueQuery('works', {
@@ -441,9 +442,82 @@ export async function getArchiveCollectionContents(
     : undefined;
 }
 
+// The works API's largest page size
+const MAX_PAGE_SIZE = 100;
+
+// Half a page, so a batch's results still fit on one page if some of its
+// reference numbers also match other works' identifiers. We haven't seen that
+// happen, but only the first page is fetched.
+const REFERENCE_NUMBER_BATCH_SIZE = 50;
+
+// The catalogue API answers 414 to URLs much past 2,000 characters, which
+// 100 deeply nested reference numbers (e.g. JDW/2/8/1/123) easily make once
+// encoded. This leaves room for the rest of the URL.
+const MAX_ENCODED_IDENTIFIERS_LENGTH = 1500;
+
+function batchReferenceNumbers(referenceNumbers: string[]): string[][] {
+  const batches: string[][] = [];
+  let batch: string[] = [];
+  let encodedLength = 0;
+
+  referenceNumbers.forEach(referenceNumber => {
+    // Quoted, so a reference number containing a comma isn't split in two.
+    // The +3 is the encoded comma that joins it to the one before.
+    const length = encodeURIComponent(`"${referenceNumber}"`).length + 3;
+    if (
+      batch.length > 0 &&
+      (batch.length === REFERENCE_NUMBER_BATCH_SIZE ||
+        encodedLength + length > MAX_ENCODED_IDENTIFIERS_LENGTH)
+    ) {
+      batches.push(batch);
+      batch = [];
+      encodedLength = 0;
+    }
+    batch.push(`"${referenceNumber}"`);
+    encodedLength += length;
+  });
+  if (batch.length > 0) batches.push(batch);
+
+  return batches;
+}
+
+/**
+ * Fetches works, with their items, by reference number. The identifiers
+ * filter matches any identifier value, so the results can include works
+ * that aren't the ones you meant: match them back by id. A batch that fails
+ * is left out, so its works are just missing from the results.
+ */
+export async function getWorksByReferenceNumbers(
+  referenceNumbers: string[],
+  shouldUseStagingApi?: boolean,
+  pipelineCluster?: string | null
+): Promise<Work[]> {
+  const responses = await Promise.all(
+    batchReferenceNumbers(referenceNumbers).map(batch =>
+      getWorks({
+        params: { identifiers: batch },
+        pageSize: MAX_PAGE_SIZE,
+        // Only items are needed for the Access column (availabilities come
+        // back regardless), and the usual includes more than double the size
+        isMinimalIncludes: true,
+        extraIncludes: ['items'],
+        shouldUseStagingApi,
+        pipelineCluster,
+      })
+    )
+  );
+
+  return responses.flatMap(response =>
+    response.type === 'ResultList' ? response.results : []
+  );
+}
+
 export type ArchiveCollectionAccessCounts = {
   onlineCount: number;
   requestableCount: number;
+  // Every work in the archive, so the contents tab can tell up front whether
+  // it's over LARGE_ARCHIVE_ROW_THRESHOLD
+  rowCount: number;
 };
 
 // Uses the availabilities "online" bucket rather than the view-online access
@@ -482,6 +556,7 @@ export async function getArchiveCollectionAccessCounts(
     response.aggregations['items.locations.accessConditions.method']?.buckets;
 
   return {
+    rowCount: response.totalResults,
     onlineCount: bucketCount(availabilityBuckets, 'online'),
     requestableCount:
       bucketCount(accessMethodBuckets, 'online-request') +

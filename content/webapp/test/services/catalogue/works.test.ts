@@ -9,6 +9,7 @@ import {
   getArchiveCollectionAccessCounts,
   getWork,
   getWorks,
+  getWorksByReferenceNumbers,
 } from '@weco/content/services/wellcome/catalogue/works';
 
 // Mock the wellcomeApiQuery function so we can inspect the URLs we query
@@ -163,6 +164,86 @@ describe('getWorks: includes', () => {
       'production,contributors,partOf,collection,identifiers,items'
     );
   });
+
+  it('adds extraIncludes on their own when isMinimalIncludes is set', async () => {
+    await getWorks({
+      params: { query: 'sheep' },
+      isMinimalIncludes: true,
+      extraIncludes: ['items'],
+    });
+
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('include')).toBe('items');
+  });
+});
+
+describe('getWorksByReferenceNumbers', () => {
+  const resultList = (ids: string[]) => ({
+    type: 'ResultList',
+    results: ids.map(id => ({ id })),
+    httpStatus: 200,
+    _requestUrl: '',
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('asks for the reference numbers, quoted, with only items', async () => {
+    mockWellcomeApiQuery.mockResolvedValue(resultList(['a', 'b']));
+
+    const works = await getWorksByReferenceNumbers(['PP/CRI/K/1', 'A, B/2']);
+
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('identifiers')).toBe('"PP/CRI/K/1","A, B/2"');
+    expect(url.searchParams.get('include')).toBe('items');
+    expect(works?.map(work => work.id)).toEqual(['a', 'b']);
+  });
+
+  it('splits more than 50 reference numbers into batches, each asking for a full page', async () => {
+    mockWellcomeApiQuery.mockResolvedValue(resultList([]));
+
+    await getWorksByReferenceNumbers(
+      Array.from({ length: 52 }, (_, i) => `REF/${i}`)
+    );
+
+    expect(mockWellcomeApiQuery).toHaveBeenCalledTimes(2);
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('pageSize')).toBe('100');
+  });
+
+  it('starts a new batch before the URL gets too long for the API', async () => {
+    mockWellcomeApiQuery.mockResolvedValue(resultList([]));
+
+    // The JDW/2/8/1 folder's 420 children: 100 of these made a 414
+    await getWorksByReferenceNumbers(
+      Array.from({ length: 100 }, (_, i) => `JDW/2/8/1/${i + 100}`)
+    );
+
+    expect(mockWellcomeApiQuery.mock.calls.length).toBeGreaterThan(1);
+    mockWellcomeApiQuery.mock.calls.forEach(([url]) => {
+      const identifiers = new URL(url).searchParams.get('identifiers') ?? '';
+      expect(encodeURIComponent(identifiers).length).toBeLessThanOrEqual(1500);
+    });
+  });
+
+  it("keeps the works from batches that succeed when one doesn't", async () => {
+    mockWellcomeApiQuery
+      .mockResolvedValueOnce(resultList(['a']))
+      .mockResolvedValueOnce({
+        type: 'Error',
+        errorType: 'http',
+        httpStatus: 414,
+        label: 'URI Too Long',
+        description: '',
+      });
+
+    const works = await getWorksByReferenceNumbers(
+      Array.from({ length: 51 }, (_, i) => `REF/${i}`)
+    );
+
+    expect(works.map(work => work.id)).toEqual(['a']);
+  });
 });
 
 describe('getArchiveCollectionAccessCounts', () => {
@@ -178,9 +259,11 @@ describe('getArchiveCollectionAccessCounts', () => {
   const mockAggregations = ({
     availabilities = {},
     accessMethods = {},
+    totalResults = 0,
   }: {
     availabilities?: Record<string, number>;
     accessMethods?: Record<string, number>;
+    totalResults?: number;
   }) =>
     // wellcomeApiQuery is typed as returning only the envelope fields, so the
     // aggregations need a cast to get past it
@@ -188,6 +271,7 @@ describe('getArchiveCollectionAccessCounts', () => {
       type: 'ResultList',
       httpStatus: 200,
       _requestUrl: '',
+      totalResults,
       aggregations: {
         type: 'Aggregations',
         availabilities: buckets(availabilities),
@@ -216,6 +300,7 @@ describe('getArchiveCollectionAccessCounts', () => {
 
   it('takes the online count from availabilities and sums both request methods', async () => {
     mockAggregations({
+      totalResults: 10846,
       availabilities: { online: 4904, 'closed-stores': 5425 },
       accessMethods: {
         'view-online': 5377,
@@ -228,6 +313,7 @@ describe('getArchiveCollectionAccessCounts', () => {
     expect(await getArchiveCollectionAccessCounts('chm5t55w')).toEqual({
       onlineCount: 4904,
       requestableCount: 5361,
+      rowCount: 10846,
     });
   });
 
@@ -238,6 +324,7 @@ describe('getArchiveCollectionAccessCounts', () => {
     expect(await getArchiveCollectionAccessCounts('aegabdcp')).toEqual({
       onlineCount: 0,
       requestableCount: 0,
+      rowCount: 0,
     });
   });
 
