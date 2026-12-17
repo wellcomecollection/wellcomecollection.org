@@ -35,7 +35,7 @@ const Text = styled.span.attrs({
   className: typography('caption', 'md', 'regular'),
 })<{ $isPlaying: boolean }>`
   display: block;
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   padding: 6px;
   border-radius: ${props => props.theme.borderRadiusUnit}px;
   color: ${props => props.theme.color('white')};

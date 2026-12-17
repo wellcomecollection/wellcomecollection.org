@@ -73,7 +73,7 @@ const meta: Meta<typeof PageHeader> = {
 export default meta;
 
 const DateText = styled.span`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const ContentTypeInfo = (
@@ -118,7 +118,7 @@ export const Article: Meta<typeof PageHeader> = {
           <PartNumberIndicator
             key="part-number-indicator"
             number={2}
-            backgroundColor="accent.salmon"
+            backgroundColor="orange.40"
             description="Part"
           />
         ),
@@ -274,7 +274,7 @@ export const Event: Meta<EventStory> = {
         <div style={{ display: 'flex' }}>
           <TextWithDot
             className={typography('body', 'md', 'strong')}
-            dotColor="neutral.500"
+            dotColor="neutral.40"
             text="Past"
           />
         </div>
@@ -326,7 +326,7 @@ export const Exhibition: Meta<typeof PageHeader> = {
       <div style={{ display: 'flex' }}>
         <TextWithDot
           className={typography('body', 'md', 'strong')}
-          dotColor="neutral.500"
+          dotColor="neutral.40"
           text="Closed"
         />
       </div>

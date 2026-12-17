@@ -26,8 +26,8 @@ import RequestingDayPicker from './RequestDialog.RequestingDayPicker';
 const PickUpDate = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  border-top: 1px solid ${props => props.theme.color('neutral.300')};
-  border-bottom: 1px solid ${props => props.theme.color('neutral.300')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 
   @media (min-width: 800px) {
     display: flex;
@@ -74,7 +74,7 @@ const ErrorMessage = styled(Space).attrs({
   $h: { size: 'sm', properties: ['padding-left'] },
   $v: { size: 'sm', properties: ['margin-bottom', 'margin-top'] },
 })`
-  border-left: 5px solid ${props => props.theme.color('validation.red')};
+  border-left: 5px solid ${props => props.theme.color('ui.red.40')};
 `;
 
 type RequestDialogProps = {

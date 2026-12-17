@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { typography } from '@weco/common/utils/classnames';
 import Space from '@weco/common/views/components/styled/Space';
 import VideoEmbed from '@weco/common/views/components/VideoEmbed';
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 import {
   ExhibitionGuideComponent,
   ExhibitionGuideType,
@@ -19,9 +19,9 @@ import ExhibitionCaptions from '@weco/content/views/components/ExhibitionCaption
 const Stop = styled(Space).attrs({
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
-})<{ $backgroundColor?: PaletteColor }>`
+})<{ $backgroundColor?: ThemeColor }>`
   background: ${props =>
-    props.theme.color(props.$backgroundColor || 'warmNeutral.300')};
+    props.theme.color(props.$backgroundColor || 'neutral.10')};
   height: 100%;
 `;
 

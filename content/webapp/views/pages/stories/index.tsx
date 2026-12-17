@@ -36,7 +36,7 @@ export type Props = {
 };
 
 const ArticlesContainer = styled.div`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 const StoryCardContainer = styled(Container)`
@@ -60,16 +60,16 @@ const StoryCardContainer = styled(Container)`
       border-radius: 0;
       border-style: solid;
       border-width: 0 ${props.theme.containerPadding} 12px;
-      background: ${props.theme.color('neutral.400')};
+      background: ${props.theme.color('neutral.20')};
     }
   `)}
 
   &::-webkit-scrollbar {
-    background: ${props => props.theme.color('warmNeutral.300')};
+    background: ${props => props.theme.color('neutral.10')};
   }
 
   &::-webkit-scrollbar-thumb {
-    border-color: ${props => props.theme.color('warmNeutral.300')};
+    border-color: ${props => props.theme.color('neutral.10')};
   }
 `;
 
@@ -104,7 +104,7 @@ const StoriesPage: NextPage<Props> = ({
                 <FeaturedCard
                   type="article"
                   article={firstArticle}
-                  background="neutral.700"
+                  background="neutral.70"
                   textColor="neutral.10"
                   priority
                 />

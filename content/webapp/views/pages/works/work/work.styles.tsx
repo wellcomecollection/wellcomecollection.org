@@ -23,8 +23,8 @@ export const TreeContainer = styled.div<{ $isDarkMode?: boolean }>`
     css`
       background: linear-gradient(
         to bottom,
-        ${props.theme.color('warmNeutral.200')},
-        ${props.theme.color('warmNeutral.200')} 50%,
+        ${props.theme.color('yellow.10')},
+        ${props.theme.color('yellow.10')} 50%,
         ${props.theme.color('white')} 50%,
         ${props.theme.color('white')}
       );
@@ -58,8 +58,8 @@ export const Tree = styled.div<{
       top: 0;
       background: ${props =>
         props.$isDarkMode
-          ? props.theme.color('neutral.600')
-          : props.theme.color('yellow')};
+          ? props.theme.color('neutral.50')
+          : props.theme.color('yellow.30')};
       padding: ${props => `${props.theme.spacingUnit * 2}px`};
       margin: ${props => `${props.theme.spacingUnit}px`};
       border-radius: ${props => `${props.theme.borderRadiusUnit}px`};

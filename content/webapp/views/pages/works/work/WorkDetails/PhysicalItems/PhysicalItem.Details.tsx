@@ -30,7 +30,7 @@ const Wrapper = styled(Space).attrs({
   ${props =>
     props.$underline &&
     css`
-      border-bottom: 1px solid ${props.theme.color('warmNeutral.400')};
+      border-bottom: 1px solid ${props.theme.color('neutral.20')};
     `}
 `;
 

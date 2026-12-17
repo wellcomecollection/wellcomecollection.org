@@ -20,7 +20,7 @@ export const ToggleButton = styled.button`
   padding: 10px 14px;
   border: none;
   border-radius: 999px;
-  background-color: ${props => props.theme.color('accent.purple')};
+  background-color: ${props => props.theme.color('neutral.50')};
   color: ${props => props.theme.color('white')};
   cursor: pointer;
 
@@ -29,7 +29,7 @@ export const ToggleButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme.color('accent.purple')};
+    outline: 2px solid ${props => props.theme.color('neutral.50')};
     outline-offset: 4px;
   }
 `;
@@ -43,7 +43,7 @@ export const DismissButton = styled.button`
   padding: 0;
   border: none;
   border-radius: 50%;
-  background-color: ${props => props.theme.color('accent.purple')};
+  background-color: ${props => props.theme.color('neutral.50')};
   color: ${props => props.theme.color('white')};
   cursor: pointer;
 
@@ -53,7 +53,7 @@ export const DismissButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme.color('accent.purple')};
+    outline: 2px solid ${props => props.theme.color('neutral.50')};
     outline-offset: 2px;
   }
 `;
@@ -67,14 +67,14 @@ export const Panel = styled.div`
   max-height: 60vh;
   overflow-y: auto;
   background-color: ${props => props.theme.color('white')};
-  color: ${props => props.theme.color('neutral.700')};
-  border: 1px solid ${props => props.theme.color('neutral.400')};
+  color: ${props => props.theme.color('neutral.70')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   padding: 16px;
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme.color('accent.purple')};
+    outline: 2px solid ${props => props.theme.color('neutral.50')};
   }
 `;
 
@@ -91,7 +91,7 @@ const dashLinkStyles = css`
   }
 
   a:focus-visible {
-    outline: 2px solid ${props => props.theme.color('accent.purple')};
+    outline: 2px solid ${props => props.theme.color('neutral.50')};
     outline-offset: 2px;
   }
 `;
@@ -101,7 +101,7 @@ export const PanelHeader = styled.p`
   padding-bottom: 12px;
   font-weight: 600;
   font-size: 14px;
-  border-bottom: 1px solid ${props => props.theme.color('neutral.300')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 
   ${dashLinkStyles}
 `;
@@ -110,7 +110,7 @@ export const ToggleBlock = styled.div`
   & + & {
     margin-top: 16px;
     padding-top: 16px;
-    border-top: 1px solid ${props => props.theme.color('neutral.300')};
+    border-top: 1px solid ${props => props.theme.color('neutral.20')};
   }
 `;
 
@@ -129,7 +129,7 @@ export const ResetButton = styled.button`
   padding: 0;
   border: 0;
   background: none;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
   font-size: 12px;
   text-decoration: underline;
   cursor: pointer;
@@ -140,7 +140,7 @@ export const ResetButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme.color('accent.purple')};
+    outline: 2px solid ${props => props.theme.color('neutral.50')};
     outline-offset: 2px;
   }
 `;
@@ -157,12 +157,12 @@ export const ToggleNote = styled.span`
   margin-left: 6px;
   font-weight: 400;
   font-size: 12px;
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 export const Segmented = styled.fieldset`
   display: inline-flex;
-  border: 1px solid ${props => props.theme.color('neutral.400')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   border-radius: 999px;
   overflow: hidden;
   margin: 8px 0 0;
@@ -183,17 +183,17 @@ export const SegmentLabel = styled.label<{ $state: SegmentState }>`
   cursor: pointer;
   background-color: ${props =>
     props.$state === 'current'
-      ? props.theme.color('accent.green')
+      ? props.theme.color('teal.40')
       : props.$state === 'included'
         ? props.theme.color('teal.10')
         : 'transparent'};
   color: ${props =>
     props.$state === 'current'
       ? props.theme.color('white')
-      : props.theme.color('neutral.700')};
+      : props.theme.color('neutral.70')};
 
   & + & {
-    border-left: 1px solid ${props => props.theme.color('neutral.400')};
+    border-left: 1px solid ${props => props.theme.color('neutral.20')};
   }
 
   /* Segmented's overflow: hidden clips anything outside the pill shape, so
@@ -202,7 +202,7 @@ export const SegmentLabel = styled.label<{ $state: SegmentState }>`
   &:has(input:focus-visible) {
     position: relative;
     z-index: 1;
-    outline: 3px solid ${props => props.theme.color('accent.purple')};
+    outline: 3px solid ${props => props.theme.color('neutral.50')};
     outline-offset: -3px;
   }
 
@@ -239,7 +239,7 @@ export const LadderRung = styled.label<{
   font-size: 13px;
   line-height: ${RUNG_LINE_HEIGHT};
   font-weight: ${props => (props.$state === 'current' ? 600 : 400)};
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
   background-color: ${props =>
     props.$state === 'current' ? props.theme.color('teal.10') : 'transparent'};
   cursor: pointer;
@@ -260,8 +260,8 @@ export const LadderRung = styled.label<{
         width: 2px;
         background-color: ${
           props.$line === 'active'
-            ? props.theme.color('accent.green')
-            : props.theme.color('neutral.400')
+            ? props.theme.color('teal.40')
+            : props.theme.color('neutral.20')
         };
       }
     `}
@@ -270,12 +270,12 @@ export const LadderRung = styled.label<{
     ${props =>
       props.$state !== 'current' &&
       css`
-        background-color: ${props.theme.color('neutral.200')};
+        background-color: ${props.theme.color('neutral.05')};
       `}
   }
 
   &:has(input:focus-visible) {
-    outline: 3px solid ${props => props.theme.color('accent.purple')};
+    outline: 3px solid ${props => props.theme.color('neutral.50')};
     outline-offset: -3px;
   }
 
@@ -299,10 +299,10 @@ export const LadderMarker = styled.span<{ $state: SegmentState }>`
   border: 2px solid
     ${props =>
       props.$state === 'inactive'
-        ? props.theme.color('neutral.600')
-        : props.theme.color('accent.green')};
+        ? props.theme.color('neutral.50')
+        : props.theme.color('teal.40')};
   background-color: ${props => {
-    if (props.$state === 'current') return props.theme.color('accent.green');
+    if (props.$state === 'current') return props.theme.color('teal.40');
     return props.$state === 'included'
       ? props.theme.color('teal.10')
       : props.theme.color('white');
@@ -311,9 +311,9 @@ export const LadderMarker = styled.span<{ $state: SegmentState }>`
 
 export const PublicTag = styled.span`
   padding: 0 6px;
-  border: 1px solid ${props => props.theme.color('accent.green')};
+  border: 1px solid ${props => props.theme.color('teal.40')};
   border-radius: 999px;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -327,11 +327,11 @@ export const SelectToggleOption = styled.select`
   max-width: 100%;
   padding: 4px 8px;
   font-size: 13px;
-  border: 1px solid ${props => props.theme.color('neutral.400')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   border-radius: 4px;
 
   &:focus-visible {
-    outline: 2px solid ${props => props.theme.color('accent.purple')};
+    outline: 2px solid ${props => props.theme.color('neutral.50')};
     outline-offset: 2px;
   }
 `;

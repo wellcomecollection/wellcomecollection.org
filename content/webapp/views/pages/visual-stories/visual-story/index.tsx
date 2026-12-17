@@ -117,7 +117,7 @@ const VisualStoryPage: NextPage<Props> = ({
       {visualStories.length > 0 && (
         <Space $v={{ size: 'xl', properties: ['margin-top', 'margin-bottom'] }}>
           <ContaineredLayout gridSizes={gridSize12()}>
-            <Divider lineColor="neutral.400" />
+            <Divider lineColor="neutral.20" />
             <Space
               $v={{
                 size: 'xl',

@@ -11,7 +11,7 @@ const List = styled(PlainList)`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid ${props => props.theme.color('neutral.600')};
+  border: 2px solid ${props => props.theme.color('neutral.50')};
   border-radius: 5px;
 `;
 
@@ -19,7 +19,7 @@ const Item = styled.li<{ $isActive: boolean }>`
   ${props =>
     props.$isActive &&
     css`
-      background: ${props.theme.color('neutral.600')};
+      background: ${props.theme.color('neutral.50')};
     `}
 `;
 
@@ -72,7 +72,7 @@ const ToolbarSegmentedControl: FunctionComponent<Props> = ({
               <ButtonInner>
                 <Icon
                   icon={item.icon}
-                  iconColor={isActive ? 'neutral.10' : 'neutral.600'}
+                  iconColor={isActive ? 'neutral.10' : 'neutral.50'}
                 />
                 <Space
                   $h={

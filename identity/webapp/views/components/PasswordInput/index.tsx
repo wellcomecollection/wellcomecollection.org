@@ -56,7 +56,7 @@ export const PasswordInput: FunctionComponent<PasswordInputProps> = props => {
           onClick={toggleVisibility}
           aria-label={isVisible ? 'Hide password' : 'Show password'}
         >
-          <Icon icon={isVisible ? a11YVisual : eye} iconColor="neutral.500" />
+          <Icon icon={isVisible ? a11YVisual : eye} iconColor="neutral.40" />
         </ShowPasswordButton>
       </TextInputWrap>
     </div>

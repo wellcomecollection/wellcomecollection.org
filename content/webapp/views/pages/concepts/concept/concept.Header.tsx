@@ -35,13 +35,13 @@ const AlternativeLabels = styled(Space).attrs({
   display: flex;
   flex-wrap: wrap;
   gap: ${props => props.theme.spacingUnits['100']}px;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 const AlternativeLabel = styled.span.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
-  border-right: 1px solid ${props => props.theme.color('neutral.700')};
+  border-right: 1px solid ${props => props.theme.color('neutral.70')};
   padding-right: ${props => props.theme.spacingUnits['100']};
 
   &:last-of-type {
@@ -124,7 +124,7 @@ const ThemeHeader: FunctionComponent<{
     <HeaderColourBand
       paddingTopSize="md"
       paddingBottomCss={theme => `padding-bottom: ${theme.gutter.xlarge};`}
-      decorativeEdgeColor={hasImages ? 'neutral.700' : pageBackgroundColor}
+      decorativeEdgeColor={hasImages ? 'neutral.70' : pageBackgroundColor}
     >
       <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
         {showBackToResults ? (

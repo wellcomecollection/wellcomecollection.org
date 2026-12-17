@@ -19,7 +19,7 @@ export const InPageNavList = styled(PlainList)<{
   padding-bottom: ${props =>
     props.$hasStuck ? '0' : props.theme.spacingUnits['150']};
   border-bottom: 1px solid
-    ${props => props.theme.color(props.$isOnWhite ? 'neutral.300' : 'white')};
+    ${props => props.theme.color(props.$isOnWhite ? 'neutral.20' : 'white')};
 
   ${props =>
     props.$hasStuck &&
@@ -62,7 +62,7 @@ export const ListItem = styled.li<{ $hasStuck: boolean; $isOnWhite: boolean }>`
   padding-top: 12px;
   border-top: 1px solid
     ${props =>
-      props.theme.color(props.$hasStuck ? 'neutral.300' : 'transparent')};
+      props.theme.color(props.$hasStuck ? 'neutral.20' : 'transparent')};
 
   margin-left: -${props => props.theme.containerPadding};
   margin-right: -${props => props.theme.containerPadding};
@@ -90,7 +90,7 @@ export const ListItem = styled.li<{ $hasStuck: boolean; $isOnWhite: boolean }>`
     width: 1px;
     height: 100%;
     background: ${props =>
-      props.theme.color(props.$isOnWhite ? 'neutral.300' : 'neutral.70')};
+      props.theme.color(props.$isOnWhite ? 'neutral.20' : 'neutral.70')};
   }
 
   ${props =>
@@ -193,7 +193,7 @@ export const Root = styled(Space).attrs<{
   ${props =>
     props.$hasStuck &&
     css`
-      border-bottom: 1px solid ${props.theme.color('neutral.300')};
+      border-bottom: 1px solid ${props.theme.color('neutral.20')};
     `}
 
   ${props =>
@@ -237,7 +237,7 @@ export const MobileNavButton = styled.button.attrs({
   --mobile-nav-border-color: ${props =>
     props.$hasStuck
       ? undefined
-      : props.theme.color(props.$isOnWhite ? 'neutral.300' : 'white')};
+      : props.theme.color(props.$isOnWhite ? 'neutral.20' : 'white')};
   border-top: 1px solid var(--mobile-nav-border-color);
   border-bottom: ${props =>
     !props.$isListActive && '1px solid var(--mobile-nav-border-color)'};
@@ -274,7 +274,7 @@ export const NavGridCell = styled(GridCell)<{
   $isOnWhite: boolean;
 }>`
   --nav-grid-cell-background-color: ${props =>
-    props.$isOnWhite ? 'transparent' : props.theme.color('neutral.700')};
+    props.$isOnWhite ? 'transparent' : props.theme.color('neutral.70')};
   transition: background-color ${props => props.theme.transitionProperties};
   background-color: var(--nav-grid-cell-background-color);
   z-index: 3;

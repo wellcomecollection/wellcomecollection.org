@@ -26,7 +26,7 @@ const Rule = styled.div<StyleProps>`
 `;
 
 const Divider: FunctionComponent<Props> = ({
-  lineColor = 'warmNeutral.400',
+  lineColor = 'neutral.20',
   isStub,
 }: Props): ReactElement => <Rule $lineColor={lineColor} $isStub={isStub} />;
 

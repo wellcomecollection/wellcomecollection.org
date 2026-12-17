@@ -49,9 +49,7 @@ const CardGridFeaturedCard = ({
                 {
                   text: item.format.title,
                   labelColor:
-                    item.format.title === 'Season'
-                      ? 'accent.salmon'
-                      : undefined,
+                    item.format.title === 'Season' ? 'orange.40' : undefined,
                 },
               ]
             : []
@@ -60,7 +58,7 @@ const CardGridFeaturedCard = ({
           url: item.link || '',
           text: item.title || '',
         }}
-        background="neutral.700"
+        background="neutral.70"
         textColor="neutral.10"
         priority={priority}
       >

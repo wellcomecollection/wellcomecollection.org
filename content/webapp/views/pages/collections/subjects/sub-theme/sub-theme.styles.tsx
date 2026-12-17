@@ -20,7 +20,7 @@ export const Title = styled(Space).attrs({
 export const DarkSectionWrapper = styled(Space).attrs({
   $v: { size: 'lg', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
 
   ${Title} {
     color: ${props => props.theme.color('white')};
@@ -38,7 +38,7 @@ export const StretchWrapper = styled.section<{ $hasDarkBackground?: boolean }>`
         position: absolute;
         width: calc(100vw - 100%);
         top: 0;
-        background: ${props.theme.color('neutral.700')};
+        background: ${props.theme.color('neutral.70')};
         bottom: 0;
         right: 100%;
         z-index: 0;

@@ -10,7 +10,7 @@ const meta: Meta<typeof DecorativeEdge> = {
   title: 'Components/DecorativeEdge/WobblyEdge',
   component: DecorativeEdge,
   args: {
-    backgroundColor: 'warmNeutral.300',
+    backgroundColor: 'neutral.10',
     isValley: false,
     isRotated: false,
     intensity: 50,
@@ -20,7 +20,7 @@ const meta: Meta<typeof DecorativeEdge> = {
   argTypes: {
     backgroundColor: {
       name: 'Background color',
-      options: ['warmNeutral.300', 'white'],
+      options: ['neutral.10', 'white'],
       control: { type: 'radio' },
     },
     intensity: {

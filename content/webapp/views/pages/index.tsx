@@ -34,7 +34,7 @@ const CreamBox = styled(Space).attrs({
   $h: { size: 'md', properties: ['padding-left', 'padding-right'] },
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background: ${props => props.theme.color('warmNeutral.300')};
+  background: ${props => props.theme.color('neutral.10')};
 `;
 
 export type Props = {

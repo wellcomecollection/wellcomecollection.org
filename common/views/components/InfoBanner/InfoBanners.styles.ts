@@ -3,14 +3,14 @@ import styled from 'styled-components';
 import { typography } from '@weco/common/utils/classnames';
 import { Container } from '@weco/common/views/components/styled/Container';
 import Space from '@weco/common/views/components/styled/Space';
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 
 export const BannerContainer = styled(Space).attrs({
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
   className: typography('body', 'md', 'regular'),
-})<{ $backgroundColor?: PaletteColor }>`
+})<{ $backgroundColor?: ThemeColor }>`
   background-color: ${props =>
-    props.theme.color(props.$backgroundColor || 'yellow')};
+    props.theme.color(props.$backgroundColor || 'yellow.30')};
 `;
 
 export const BannerWrapper = styled(Container)`

@@ -65,7 +65,7 @@ const MessageContainer = styled.div`
   min-width: 300px;
   max-width: 80%;
   margin: 0 auto;
-  border: 1px solid ${props => props.theme.color('neutral.600')};
+  border: 1px solid ${props => props.theme.color('neutral.50')};
   height: 80%;
   padding: 10%;
 `;

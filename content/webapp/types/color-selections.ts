@@ -1,4 +1,6 @@
-// These colours should match those available to editors in the Prismic model
-// see: https://github.com/wellcomecollection/wellcomecollection.org/blob/main/prismic-model/src/series.ts#L22
-export type ColorSelection =
-  'accent.green' | 'accent.purple' | 'accent.salmon' | 'accent.blue';
+import { DesignSystemColor } from '@weco/common/views/themes/config';
+
+export type ColorSelection = Extract<
+  DesignSystemColor,
+  'teal.40' | 'neutral.50' | 'orange.40' | 'indigo.60'
+>;

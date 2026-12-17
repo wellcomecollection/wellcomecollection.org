@@ -29,7 +29,7 @@ const WorksCount = styled(Space).attrs({
   className: typography('body', 'sm', 'regular'),
   $v: { size: 'xs', properties: ['padding-top'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   border-top: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 

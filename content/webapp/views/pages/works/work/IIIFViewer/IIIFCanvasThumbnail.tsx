@@ -29,7 +29,7 @@ const IIIFViewerThumb = styled.span`
   margin: auto;
 
   [aria-current='true'] & {
-    background: ${props => props.theme.color('neutral.700')};
+    background: ${props => props.theme.color('neutral.70')};
   }
 `;
 

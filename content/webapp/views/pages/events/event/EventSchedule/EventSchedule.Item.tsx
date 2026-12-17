@@ -42,7 +42,7 @@ const GridWrapper = styled(Space).attrs({
     properties: ['margin-bottom', 'padding-bottom'],
   },
 })`
-  border-bottom: 1px solid ${props => props.theme.color('neutral.300')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 const EventContainer = styled(Space).attrs({
@@ -62,7 +62,7 @@ const EventContainer = styled(Space).attrs({
   className: typography('body', 'md', 'strong'),
 })`
   display: inline-block;
-  background-color: ${props => props.theme.color('yellow')};
+  background-color: ${props => props.theme.color('yellow.30')};
 `;
 
 const eventLocations = (locations: Place[], isHybridEvent: boolean) => {

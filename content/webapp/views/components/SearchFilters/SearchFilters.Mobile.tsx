@@ -41,7 +41,7 @@ const FiltersHeader = styled(Space).attrs({
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
   text-align: center;
 
   > * {
@@ -58,7 +58,7 @@ const ActiveFilters = styled(Space).attrs({
 })`
   display: inline-block;
   color: ${props => props.theme.color('neutral.70')};
-  background-color: ${props => props.theme.color('yellow')};
+  background-color: ${props => props.theme.color('yellow.30')};
   text-align: center;
   min-width: 24px;
   border-radius: ${props => props.theme.borderRadiusUnit}px;
@@ -76,7 +76,7 @@ const FiltersBody = styled(Space).attrs({
 const FilterSection = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
 })`
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 const FiltersScrollable = styled.div`
@@ -94,7 +94,7 @@ const FiltersFooter = styled(Space).attrs({
   align-items: center;
   justify-content: space-between;
   background-color: ${props => props.theme.color('neutral.05')};
-  border-top: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
   position: fixed;
   bottom: 0;
   left: 0;

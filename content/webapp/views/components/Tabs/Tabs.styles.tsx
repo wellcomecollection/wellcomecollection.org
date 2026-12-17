@@ -64,8 +64,8 @@ export const Tab = styled.div.attrs<NavItemProps>(props => ({
           props.$hideBorder
             ? 'transparent'
             : props.$isWhite
-              ? 'neutral.600'
-              : 'neutral.300'
+              ? 'neutral.50'
+              : 'neutral.20'
         )}`};
 
   a {

@@ -41,7 +41,7 @@ const StyledInputCSS = css<AnimatedUnderlineProps & { $isSelected: boolean }>`
   display: inline-block;
   border: 1px solid ${props => props.theme.color('neutral.70')};
   background-color: ${props =>
-    props.theme.color(props.$isSelected ? 'neutral.700' : 'transparent')};
+    props.theme.color(props.$isSelected ? 'neutral.70' : 'transparent')};
   color: ${props =>
     props.theme.color(props.$isSelected ? 'neutral.10' : 'neutral.70')};
   padding: 8px 16px;
@@ -50,7 +50,7 @@ const StyledInputCSS = css<AnimatedUnderlineProps & { $isSelected: boolean }>`
 
   &:hover {
     background-color: ${props =>
-      props.theme.color(props.$isSelected ? 'neutral.700' : 'neutral.10')};
+      props.theme.color(props.$isSelected ? 'neutral.70' : 'neutral.10')};
     color: ${props =>
       props.theme.color(props.$isSelected ? 'neutral.10' : 'neutral.70')};
   }

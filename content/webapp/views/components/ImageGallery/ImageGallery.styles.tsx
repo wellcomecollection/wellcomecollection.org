@@ -61,7 +61,7 @@ export const GalleryTitleIcon = styled(Space).attrs({
 type GalleryProps = {
   $isActive: boolean;
   $isStandalone: boolean;
-  $pageBackground: 'warmNeutral.300' | typeof pageBackgroundColor;
+  $pageBackground: 'neutral.10' | typeof pageBackgroundColor;
 };
 export const Gallery = styled.div<GalleryProps>`
   position: relative;
@@ -100,18 +100,18 @@ export const Gallery = styled.div<GalleryProps>`
       color: ${props.theme.color('neutral.10')};
       background: linear-gradient(
         ${props.theme.color(props.$pageBackground)} 100px,
-        ${props.theme.color('neutral.700')} 100px
+        ${props.theme.color('neutral.70')} 100px
       );
 
       ${props.theme.media('sm')(`
       background: linear-gradient(
         ${props.theme.color(props.$pageBackground)} 200px,
-        ${props.theme.color('neutral.700')} 200px
+        ${props.theme.color('neutral.70')} 200px
       );
 
       ${
         props.$isStandalone
-          ? `background: ${props.theme.color('neutral.700')};`
+          ? `background: ${props.theme.color('neutral.70')};`
           : ''
       }
     `)}
@@ -122,7 +122,7 @@ export const Gallery = styled.div<GalleryProps>`
   ${props =>
     props.$isStandalone &&
     css`
-      background: ${props.theme.color('neutral.700')};
+      background: ${props.theme.color('neutral.70')};
 
       &::before {
         top: 0;

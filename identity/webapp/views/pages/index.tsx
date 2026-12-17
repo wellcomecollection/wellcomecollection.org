@@ -182,7 +182,7 @@ const AccountPage: NextPage<Props> = ({ user: auth0UserClaims }) => {
           </Space>
         </ContaineredLayout>
         <div className="is-hidden-s">
-          <DecorativeEdge variant="wobbly" backgroundColor="warmNeutral.300" />
+          <DecorativeEdge variant="wobbly" backgroundColor="neutral.10" />
         </div>
       </Space>
       <ContaineredLayout gridSizes={gridSize10()}>

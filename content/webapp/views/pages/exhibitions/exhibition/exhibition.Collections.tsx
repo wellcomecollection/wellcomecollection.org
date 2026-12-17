@@ -16,7 +16,7 @@ const Wrapper = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
   as: 'section',
 })`
-  background: ${props => props.theme.color('warmNeutral.300')};
+  background: ${props => props.theme.color('neutral.10')};
 `;
 
 const ExhibitionCollectionsContent = ({

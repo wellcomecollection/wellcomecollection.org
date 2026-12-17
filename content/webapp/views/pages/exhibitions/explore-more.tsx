@@ -30,7 +30,7 @@ import WorkCard from '@weco/content/views/components/WorkCards/WorkCards.Card';
 const BeigeSection = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 export type WorkGroup = {

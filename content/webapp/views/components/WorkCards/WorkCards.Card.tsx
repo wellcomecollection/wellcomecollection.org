@@ -88,7 +88,7 @@ const Title = styled.h3.attrs({
 const Meta = styled.p.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   margin: 0;
 `;
 

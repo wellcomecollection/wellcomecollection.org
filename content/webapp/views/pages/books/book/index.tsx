@@ -20,7 +20,7 @@ import PopoutImage from '@weco/content/views/components/PopoutImage';
 import BookMetadata from './book.Metadata';
 
 const MetadataWrapper = styled.div`
-  border-top: 1px solid ${props => props.theme.color('neutral.300')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 const Subtitle = styled.p.attrs({

@@ -71,7 +71,7 @@ const FilterSection = styled(Space).attrs({
   $h: { size: 'md', properties: ['padding-left', 'padding-right'] },
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 const List = styled(PlainList)`
@@ -91,7 +91,7 @@ const FiltersFooter = styled(Space).attrs({
   align-items: center;
   justify-content: space-between;
   background-color: ${props => props.theme.color('neutral.05')};
-  border-top: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
   position: fixed;
   bottom: 0;
   left: 0;
@@ -110,7 +110,7 @@ const FiltersHeader = styled(Space).attrs({
 })`
   position: absolute;
   background-color: ${props => props.theme.color('neutral.05')};
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
   text-align: center;
   top: 0;
   left: 0;

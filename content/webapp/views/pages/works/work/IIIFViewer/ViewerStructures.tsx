@@ -26,7 +26,7 @@ import {
 } from '@weco/content/views/pages/works/work/work.helpers';
 
 export const List = styled(PlainList)`
-  border-left: 1px solid ${props => props.theme.color('neutral.600')};
+  border-left: 1px solid ${props => props.theme.color('neutral.50')};
 `;
 
 export const Item = styled(Space).attrs({
@@ -49,7 +49,7 @@ export const Item = styled(Space).attrs({
         left: -1px;
         bottom: 0;
         width: 4px;
-        background: ${props.theme.color('yellow')};
+        background: ${props.theme.color('yellow.30')};
       }
     `}
 `;

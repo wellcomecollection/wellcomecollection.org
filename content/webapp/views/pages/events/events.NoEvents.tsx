@@ -23,7 +23,7 @@ const ClearFiltersText = styled(Space).attrs({
   as: 'p',
   $v: { size: 'xl', properties: ['margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const NoEvents: FunctionComponent<Props> = ({ isPastListing, hasFilters }) => {

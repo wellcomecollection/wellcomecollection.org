@@ -72,7 +72,7 @@ export const WorkInformation = styled(Space).attrs<{ $isSmall?: boolean }>(
     $v: { size: '2xs', properties: ['margin-bottom'] },
   })
 )`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 // using the adjacent sibling combinator along with parent selector

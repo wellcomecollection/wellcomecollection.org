@@ -11,7 +11,7 @@ import type { ColorSelection } from '@weco/content/types/color-selections';
 import { placeholderBackgroundColor } from '@weco/content/views/components/ImagePlaceholder';
 
 const cardBackground = ({ theme }: { theme: DefaultTheme }) =>
-  theme.color('neutral.700');
+  theme.color('neutral.70');
 
 const Title = styled(Space).attrs({
   className: typography('heading', 'lg', 'regular', 'brand'),

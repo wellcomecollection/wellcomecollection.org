@@ -24,9 +24,7 @@ import ArticleScheduleItemCard from './series.ArticleScheduleItemCard';
 
 const SeriesItem = styled.div<{ $isFirst: boolean }>`
   border-top: ${props =>
-    `${props.$isFirst ? '0' : '1px'} solid ${props.theme.color(
-      'warmNeutral.400'
-    )}`};
+    `${props.$isFirst ? '0' : '1px'} solid ${props.theme.color('neutral.20')}`};
 `;
 
 export type Props = {

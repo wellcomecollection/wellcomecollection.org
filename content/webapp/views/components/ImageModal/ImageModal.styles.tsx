@@ -19,7 +19,7 @@ export const MetadataWrapper = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: 'xs', properties: ['margin-top', 'margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 export const ModalTitle = styled.h2.attrs({

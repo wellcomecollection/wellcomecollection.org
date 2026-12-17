@@ -14,7 +14,7 @@ export const MobileNavBackground = styled(Space).attrs({
 })<{ $isOnWhite: boolean }>`
   display: block;
   background-color: ${props =>
-    props.theme.color(props.$isOnWhite ? pageBackgroundColor : 'neutral.700')};
+    props.theme.color(props.$isOnWhite ? pageBackgroundColor : 'neutral.70')};
 `;
 
 export const FromCollectionsHeading = styled.h2.attrs({
@@ -37,7 +37,7 @@ export const StretchWrapper = styled.div`
     position: absolute;
     width: calc(100vw - 100%);
     top: 0;
-    background: ${props => props.theme.color('neutral.700')};
+    background: ${props => props.theme.color('neutral.70')};
     bottom: 0;
     right: 100%;
     z-index: 0;

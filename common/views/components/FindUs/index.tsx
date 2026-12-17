@@ -22,7 +22,7 @@ const PlainLink = styled.a`
   }
 
   &:hover {
-    color: ${props => props.theme.color('accent.lightGreen')};
+    color: ${props => props.theme.color('green.40')};
   }
 `;
 

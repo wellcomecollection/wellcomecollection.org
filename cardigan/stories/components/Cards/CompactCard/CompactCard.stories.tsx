@@ -73,7 +73,7 @@ const Template = args => {
                     partNumber: 2,
                   },
                 ],
-                color: 'accent.salmon',
+                color: 'orange.40',
               },
             ],
           },

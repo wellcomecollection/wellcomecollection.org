@@ -27,7 +27,7 @@ export const TreeItem = styled.li.attrs<TreeItemStyledProps>(props => ({
     );
     const guidelinePosition = getVerticalGuidePosition(props.$isCompact);
     const guidelineColor = props.$isDarkMode
-      ? props.theme.color('neutral.600')
+      ? props.theme.color('neutral.50')
       : props.theme.color('blue.30');
 
     return css`
@@ -90,18 +90,18 @@ export const TreeControl = styled.span<TreeControlStyledProps>`
     background: ${props =>
       props.$controlBackground ||
       (props.$isDarkMode
-        ? props.theme.color('neutral.600')
+        ? props.theme.color('neutral.50')
         : props.theme.color(
             props.$highlightCondition === 'primary'
               ? 'blue.30'
               : props.$highlightCondition === 'secondary'
                 ? 'blue.20'
-                : 'neutral.300'
+                : 'neutral.20'
           ))};
     border: ${props =>
       props.$controlBorder ||
       (props.$isDarkMode
-        ? `2px solid ${props.theme.color('neutral.700')}`
+        ? `2px solid ${props.theme.color('neutral.70')}`
         : props.$highlightCondition === 'secondary'
           ? `1px solid ${props.theme.color('blue.30')}`
           : `2px solid ${props.theme.color('white')}`)};

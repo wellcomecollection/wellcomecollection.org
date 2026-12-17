@@ -26,8 +26,8 @@ const ViewerButton = styled.button.attrs({
 
   &[disabled],
   &.disabled {
-    background: ${props => props.theme.color('neutral.600')};
-    border-color: ${props => props.theme.color('neutral.600')};
+    background: ${props => props.theme.color('neutral.50')};
+    border-color: ${props => props.theme.color('neutral.50')};
     cursor: not-allowed;
   }
 
@@ -59,11 +59,11 @@ const ViewerButton = styled.button.attrs({
     !props.$isDark &&
     css`
       background: ${props.theme.color('white')};
-      color: ${props.theme.color('accent.green')};
-      border: 1px solid ${props.theme.color('accent.green')};
+      color: ${props.theme.color('teal.40')};
+      border: 1px solid ${props.theme.color('teal.40')};
 
       &:not([disabled]):hover {
-        background: ${props.theme.color('accent.green')};
+        background: ${props.theme.color('teal.40')};
         color: ${props.theme.color('white')};
       }
     `}

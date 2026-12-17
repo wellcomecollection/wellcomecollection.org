@@ -32,7 +32,7 @@ export const Wrapper = styled(Space).attrs({
   }
 
   &:focus {
-    outline: 3px solid ${props => props.theme.color('yellow')};
+    outline: 3px solid ${props => props.theme.color('yellow.30')};
     outline-offset: 2px;
   }
 `;
@@ -53,14 +53,14 @@ export const ConceptDescription = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: 'xs', properties: ['margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 export const AlternativeLabels = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: 'xs', properties: ['margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 
   strong {
     font-weight: 600;
@@ -71,7 +71,7 @@ export const ConceptInformation = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: 'xs', properties: ['margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 export const SearchResultUnorderedList = styled(PlainList)`

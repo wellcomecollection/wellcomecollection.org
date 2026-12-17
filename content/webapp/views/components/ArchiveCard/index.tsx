@@ -25,7 +25,7 @@ const Root = styled(Space).attrs({
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  background: ${props => props.theme.color('warmNeutral.300')};
+  background: ${props => props.theme.color('neutral.10')};
   border-radius: ${props => props.theme.borderRadiusUnit}px;
 `;
 
@@ -105,7 +105,7 @@ const ArchiveCard: FunctionComponent<Props> = ({
         {hasMetadata && (
           <div>
             <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>
-              <Divider lineColor="warmNeutral.400" />
+              <Divider lineColor="neutral.20" />
             </Space>
             {contributor && <ContributorRow>{contributor}</ContributorRow>}
             {date && <span>Date: {date}</span>}
