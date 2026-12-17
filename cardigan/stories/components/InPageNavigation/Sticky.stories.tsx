@@ -13,7 +13,7 @@ import { Grid, GridCell } from '@weco/common/views/components/styled/Grid';
 import Space from '@weco/common/views/components/styled/Space';
 import {
   pageBackgroundColor,
-  PaletteColor,
+  ThemeColor,
 } from '@weco/common/views/themes/config';
 import InPageNavigation from '@weco/content/views/components/InPageNavigation';
 import Readme from '@weco/content/views/components/InPageNavigation/README.mdx';
@@ -26,7 +26,7 @@ const BodyGrid = styled(Grid)`
 // Mirrors the concept page's images band, which the nav's split colours follow
 const DarkBand = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
-})<{ $topColor: PaletteColor }>`
+})<{ $topColor: ThemeColor }>`
   position: relative;
   background: ${props => props.theme.color(props.$topColor)};
   ${props => props.theme.pageGridOffset('margin-right')};
@@ -50,7 +50,7 @@ const EdgeWrapper = styled.div`
 
 const GreySpace = styled(Space).attrs({
   $v: { size: 'md', properties: ['height'] },
-})<{ $topColor: PaletteColor }>`
+})<{ $topColor: ThemeColor }>`
   background-color: ${props => props.theme.color(props.$topColor)};
 `;
 
@@ -84,8 +84,8 @@ const Section: FunctionComponent<{
 );
 
 const InPageNavigationInColsContext: FunctionComponent<{
-  topColor?: PaletteColor;
-}> = ({ topColor = 'neutral.700' }) => {
+  topColor?: ThemeColor;
+}> = ({ topColor = 'neutral.70' }) => {
   const bandLinks = links.slice(0, 2);
   const otherLinks = links.slice(2);
 
@@ -141,7 +141,7 @@ type Story = StoryObj<typeof InPageNavigationInColsContext>;
 export const SideBar: Story = {
   name: 'Sticky',
   args: {
-    topColor: 'neutral.700',
+    topColor: 'neutral.70',
   },
   argTypes: {
     topColor: {

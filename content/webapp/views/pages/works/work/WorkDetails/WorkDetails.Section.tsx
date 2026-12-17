@@ -21,7 +21,7 @@ const SectionWithDivider = styled(Space).attrs({
       }
     `}
   & + & {
-    border-top: 1px solid ${props => props.theme.color('neutral.400')};
+    border-top: 1px solid ${props => props.theme.color('neutral.20')};
   }
 `;
 

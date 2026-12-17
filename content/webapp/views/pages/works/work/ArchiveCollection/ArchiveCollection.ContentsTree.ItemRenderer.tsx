@@ -123,7 +123,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
 
         <Icon
           icon={typeIcon}
-          iconColor="neutral.600"
+          iconColor="neutral.50"
           sizeOverride="height: 16px; width: 16px;"
           matchText
         />
@@ -152,7 +152,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
       <LevelCell>
         <Icon
           icon={typeIcon}
-          iconColor="neutral.600"
+          iconColor="neutral.50"
           sizeOverride="height: 16px; width: 16px;"
           matchText
         />

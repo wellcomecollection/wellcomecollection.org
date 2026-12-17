@@ -7,7 +7,7 @@ export const Container = styled(Space).attrs({
   $v: { size: 'xl', properties: ['margin-bottom'] },
 })`
   background-color: white;
-  border: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border: 1px solid ${props => props.theme.color('neutral.20')};
   border-radius: 10px;
 `;
 

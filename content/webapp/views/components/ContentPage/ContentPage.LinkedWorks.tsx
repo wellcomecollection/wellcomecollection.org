@@ -12,7 +12,7 @@ import ScrollContainer from '@weco/content/views/components/ScrollContainer';
 const FullWidthRow = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 const ListItem = styled.li`

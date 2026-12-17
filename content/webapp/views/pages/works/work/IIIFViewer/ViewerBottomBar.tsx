@@ -18,7 +18,7 @@ import ToolbarSegmentedControl from './ToolbarSegmentedControl';
 const BottomBar = styled.div`
   position: relative;
   z-index: 3;
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('white')};
   display: flex;
   justify-content: space-between;

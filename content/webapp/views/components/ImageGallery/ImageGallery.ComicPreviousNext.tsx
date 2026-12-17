@@ -27,11 +27,11 @@ const Link = styled.a.attrs<LinkProps>({
   'data-gtm-trigger': 'comic_prev_next_link',
 })<{ $isNext: boolean }>`
   position: absolute;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
   ${props => (props.$isNext ? 'right: 0;' : 'left: 0;')}
   height: 80px;
   width: 360px;
-  background: ${props => props.theme.color('warmNeutral.300')};
+  background: ${props => props.theme.color('neutral.10')};
   overflow: hidden;
   border-radius: ${props => (props.$isNext ? '6px 0 0 6px' : '0 6px 6px 0')};
   transition: transform ${props => props.theme.transitionProperties};

@@ -68,8 +68,8 @@ const PercentComplete = styled.div<{
     width: 100%;
     background-color: ${props =>
       props.$isDark
-        ? props.theme.color('neutral.400')
-        : props.theme.color('neutral.500')};
+        ? props.theme.color('neutral.20')
+        : props.theme.color('neutral.40')};
     border-radius: 4px;
     transform: translateY(-50%);
   }

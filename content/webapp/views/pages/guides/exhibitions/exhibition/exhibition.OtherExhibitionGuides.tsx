@@ -11,7 +11,7 @@ import { ExhibitionGuideBasic } from '@weco/content/types/exhibition-guides';
 import CardGrid from '@weco/content/views/components/CardGrid';
 
 const PromoContainer = styled.div`
-  background: ${props => props.theme.color('warmNeutral.300')};
+  background: ${props => props.theme.color('neutral.10')};
 `;
 
 type Props = {

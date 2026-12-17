@@ -18,11 +18,11 @@ import { Season } from '@weco/content/types/seasons';
 import DateRange from '@weco/content/views/components/DateRange';
 
 const HeaderWrapper = styled.div`
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('white')};
 `;
 const TextWrapper = styled.div`
-  border-left: 1px solid ${props => props.theme.color('accent.salmon')};
+  border-left: 1px solid ${props => props.theme.color('orange.40')};
 `;
 
 type Props = {
@@ -56,7 +56,7 @@ const SeasonsHeader: FunctionComponent<Props> = ({ season }) => {
                     {labels.length > 0 && (
                       <LabelsList
                         labels={labels}
-                        defaultLabelColor="accent.salmon"
+                        defaultLabelColor="orange.40"
                       />
                     )}
                     <Space $v={{ size: 'sm', properties: ['margin-bottom'] }}>

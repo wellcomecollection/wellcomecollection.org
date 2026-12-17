@@ -30,7 +30,7 @@ const StyledSelect = styled.div.attrs({
     appearance: none;
     padding: 8px 42px 8px 16px;
     border: ${props => `1px solid
-        ${props.theme.color(props.$darkBg ? 'neutral.300' : 'neutral.70')}`};
+        ${props.theme.color(props.$darkBg ? 'neutral.20' : 'neutral.70')}`};
     border-radius: ${props =>
       props.$isPill ? 20 : props.theme.borderRadiusUnit}px;
     background-color: ${props =>

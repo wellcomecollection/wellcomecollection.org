@@ -16,7 +16,7 @@ const DownloadContainer = styled(Space).attrs({
 })`
   max-width: 640px;
   margin: auto;
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
   border-radius: 6px;
   display: flex;
   align-items: center;

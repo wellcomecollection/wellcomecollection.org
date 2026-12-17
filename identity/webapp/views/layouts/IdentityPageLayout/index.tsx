@@ -12,7 +12,7 @@ import { Favicons } from '@weco/common/views/layouts/PageLayout';
 const Main = styled.div`
   ${props =>
     props.theme.media('sm')(`
-      background: ${props.theme.color('warmNeutral.300')};
+      background: ${props.theme.color('neutral.10')};
       min-height: calc(100vh - ${props.theme.navHeight}px);
   `)}
 `;

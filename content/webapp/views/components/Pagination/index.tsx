@@ -59,9 +59,9 @@ const ChevronWrapper = styled(Link)<{
   &[disabled] {
     pointer-events: none;
     color: ${props =>
-      props.theme.color(props.$isOnDark ? 'neutral.300' : 'neutral.500')};
+      props.theme.color(props.$isOnDark ? 'neutral.20' : 'neutral.40')};
     border-color: ${props =>
-      props.theme.color(props.$isOnDark ? 'neutral.300' : 'neutral.500')};
+      props.theme.color(props.$isOnDark ? 'neutral.20' : 'neutral.40')};
   }
 
   ${props => props.$isPrev && `margin: 0 1rem 0 0;`}
@@ -69,13 +69,13 @@ const ChevronWrapper = styled(Link)<{
   ${props => `
     color: ${props.theme.color(props.$isOnDark ? 'white' : 'neutral.70')};
     border: 1px solid ${props.theme.color(
-      props.$isOnDark ? 'neutral.400' : 'neutral.70'
+      props.$isOnDark ? 'neutral.20' : 'neutral.70'
     )};
     transform: rotate(${props.$isPrev ? '90' : '270'}deg);
 
     &:hover {
       background-color: ${props.theme.color(
-        props.$isOnDark ? 'neutral.600' : 'neutral.300'
+        props.$isOnDark ? 'neutral.50' : 'neutral.20'
       )};
     }
   `}

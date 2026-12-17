@@ -33,7 +33,7 @@ const MessageBar = styled(Space).attrs({
   $h: { size: 'md', properties: ['padding-left', 'padding-right'] },
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background: ${props => props.theme.color('yellow')};
+  background: ${props => props.theme.color('yellow.30')};
   display: flex;
   position: relative;
 

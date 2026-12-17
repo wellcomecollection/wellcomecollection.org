@@ -48,7 +48,7 @@ export type Props = {
   FeaturedMedia?: FeaturedMedia;
   HeroPicture?: ReactElement<typeof Picture>;
   isContentTypeInfoBeforeMedia?: boolean;
-  heroImageBgColor?: 'warmNeutral.300' | typeof pageBackgroundColor;
+  heroImageBgColor?: 'neutral.10' | typeof pageBackgroundColor;
   backgroundTexture?: string;
   highlightHeading?: boolean;
   SerialPartNumber?: ReactNode;

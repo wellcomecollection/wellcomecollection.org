@@ -27,7 +27,7 @@ const KioskNavigationWrapper = styled(Space).attrs({
   bottom: -1px; /* fix for sub-pixel rendering issues */
   left: 0;
   right: 0;
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('white')};
   z-index: ${props => props.theme.zIndex.kioskNavigation};
   display: flex;

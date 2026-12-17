@@ -17,7 +17,7 @@ type Props = {
 
 const PrismicImage = styled(Image)`
   color: ${props => props.theme.color('white')};
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
   display: block;
 `;
 

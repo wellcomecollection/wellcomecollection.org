@@ -322,7 +322,7 @@ const SearchPage: NextPage<Props> = withSearchLayout(
                           properties: ['margin-left', 'margin-right'],
                         }}
                       >
-                        <Divider lineColor="neutral.400" />
+                        <Divider lineColor="neutral.20" />
                       </Space>
                     )}
 

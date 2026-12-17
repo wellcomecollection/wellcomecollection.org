@@ -31,8 +31,8 @@ const ResultsLayout = styled.div`
   display: flex;
   align-items: flex-start;
   overflow-x: clip;
-  border-top: 1px solid ${props => props.theme.color('neutral.300')};
-  border-bottom: 1px solid ${props => props.theme.color('neutral.300')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 // Keeps the pagination at the bottom of the results column, which is as tall as the sidebar

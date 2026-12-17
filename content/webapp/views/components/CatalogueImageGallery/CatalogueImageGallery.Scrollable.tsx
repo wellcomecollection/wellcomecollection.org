@@ -20,7 +20,7 @@ export type Props = {
 const DetailsCopy = styled.span.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.400')};
+  color: ${props => props.theme.color('neutral.20')};
 `;
 
 const CatalogueImageGalleryScrollable: FunctionComponent<Props> = ({

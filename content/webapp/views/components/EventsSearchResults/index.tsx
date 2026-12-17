@@ -170,7 +170,7 @@ const EventsSearchResults: FunctionComponent<Props> = ({
                   <Space $v={{ size: 'sm', properties: ['margin-top'] }}>
                     <TextWithDot
                       className={typography('body', 'md', 'regular')}
-                      dotColor="validation.red"
+                      dotColor="ui.red.40"
                       text="Fully booked"
                     />
                   </Space>

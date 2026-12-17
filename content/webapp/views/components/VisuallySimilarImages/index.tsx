@@ -62,7 +62,7 @@ const Heading = styled.h3.attrs({
   ${props =>
     props.$variant === 'sidebar' &&
     css`
-      border-top: 1px solid ${props.theme.color('neutral.300')};
+      border-top: 1px solid ${props.theme.color('neutral.20')};
       ${props.theme.makeSpacePropertyValues('md', ['padding-top'])}
     `}
 `;

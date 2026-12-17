@@ -32,7 +32,7 @@ type SearchTermHighlightProps = {
 export type RotationValue = 0 | 90 | 180 | 270;
 
 const SearchTermHighlight = styled.div<SearchTermHighlightProps>`
-  background: ${props => props.theme.color('yellow')};
+  background: ${props => props.theme.color('yellow.30')};
   position: absolute;
   z-index: 1;
   top: ${props => `${props.$top}px`};

@@ -14,7 +14,7 @@ const StyledComponent = styled(Space).attrs({
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
   $v: { size: 'xs', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background: ${props => props.theme.color('accent.lightTurquoise')};
+  background: ${props => props.theme.color('blue.20')};
   display: flex;
   align-items: center;
   position: relative;

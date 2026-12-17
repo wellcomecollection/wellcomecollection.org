@@ -217,7 +217,7 @@ const WobblyEdge: FunctionComponent<Props> = ({
 
 export const WobblyBottom: FunctionComponent<
   PropsWithChildren<{
-    backgroundColor: 'warmNeutral.300' | typeof pageBackgroundColor;
+    backgroundColor: 'neutral.10' | typeof pageBackgroundColor;
   }>
 > = ({ backgroundColor, children }) => (
   <WobblyEdgeWrapper>

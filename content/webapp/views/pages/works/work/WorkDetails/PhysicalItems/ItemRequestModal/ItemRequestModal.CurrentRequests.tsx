@@ -6,7 +6,7 @@ import Space from '@weco/common/views/components/styled/Space';
 const CurrentRequestCount = styled(Space).attrs({
   $h: { size: 'xs', properties: ['padding-left', 'margin-left'] },
 })`
-  border-left: 5px solid ${props => props.theme.color('yellow')};
+  border-left: 5px solid ${props => props.theme.color('yellow.30')};
 `;
 
 const CurrentRequests: FunctionComponent<{

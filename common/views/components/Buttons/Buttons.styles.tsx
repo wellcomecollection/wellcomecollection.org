@@ -79,9 +79,9 @@ export const BasicButton = styled.button.attrs<{
 
   &[disabled],
   &.disabled {
-    background: ${props => props.theme.color('neutral.300')};
-    border-color: ${props => props.theme.color('neutral.300')};
-    color: ${props => props.theme.color('neutral.600')};
+    background: ${props => props.theme.color('neutral.20')};
+    border-color: ${props => props.theme.color('neutral.20')};
+    color: ${props => props.theme.color('neutral.50')};
     cursor: not-allowed;
 
     &:hover {

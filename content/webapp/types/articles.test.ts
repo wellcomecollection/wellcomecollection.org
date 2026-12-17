@@ -16,7 +16,7 @@ describe('getPartNumberInSeries', () => {
           type: 'series',
           title: 'Finding Audrey Amiss',
           labels: [{ text: 'Serial' }],
-          color: 'accent.green',
+          color: 'teal.40',
           schedule: [
             {
               type: 'article-schedule-items',
@@ -58,7 +58,7 @@ describe('getPartNumberInSeries', () => {
           uid: 'inside-our-collections',
           title: 'Inside Our Collections',
           labels: [{ text: 'Series' }],
-          color: 'accent.blue',
+          color: 'indigo.60',
           schedule: [],
         },
       ],

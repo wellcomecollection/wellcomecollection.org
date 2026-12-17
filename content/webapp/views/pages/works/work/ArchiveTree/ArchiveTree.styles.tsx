@@ -5,7 +5,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import { controlDimensions } from '@weco/content/views/pages/works/work/work.helpers';
 
 export const TreeContainer = styled.div`
-  border-right: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-right: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 export const ButtonWrap = styled(Space).attrs({

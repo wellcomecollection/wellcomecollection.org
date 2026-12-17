@@ -61,6 +61,6 @@ export function getPartNumberInSeries(
 
 export function getArticleColor(article: ArticleBasic): ColorSelection {
   return (
-    article.series.map(series => series.color).find(Boolean) || 'accent.purple'
+    article.series.map(series => series.color).find(Boolean) || 'neutral.50'
   );
 }

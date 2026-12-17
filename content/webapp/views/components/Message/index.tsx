@@ -10,7 +10,7 @@ const Wrapper = styled(Space).attrs({
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
 })`
   display: inline-block;
-  border-left: 5px solid ${props => props.theme.color('yellow')};
+  border-left: 5px solid ${props => props.theme.color('yellow.30')};
 `;
 
 type Props = {

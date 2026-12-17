@@ -58,7 +58,7 @@ const EventBookingButtonLink = styled(Space).attrs({
   $v: { size: 'xs', properties: ['margin-top'] },
 })`
   display: block;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 const EventBookingButton: FunctionComponent<Props> = ({ event }) => {

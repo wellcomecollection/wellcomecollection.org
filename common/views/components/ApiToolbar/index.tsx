@@ -17,7 +17,7 @@ export type ApiToolbarLink = {
 
 const ToolbarContainer = styled.div`
   display: flex;
-  background-color: ${props => props.theme.color('accent.purple')};
+  background-color: ${props => props.theme.color('neutral.50')};
   color: ${props => props.theme.color('white')};
   z-index: ${props => props.theme.zIndex.apiToolbar};
   overflow-x: scroll;

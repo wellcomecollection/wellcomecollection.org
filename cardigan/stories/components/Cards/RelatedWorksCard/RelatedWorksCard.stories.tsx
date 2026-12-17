@@ -54,7 +54,7 @@ const RelatedWorksCardStory: FunctionComponent<
     <div
       style={{
         backgroundColor: theme.color(
-          seeOnDarkBackground ? 'neutral.700' : 'white'
+          seeOnDarkBackground ? 'neutral.70' : 'white'
         ),
         padding: seeOnDarkBackground ? '20px' : '0',
         maxWidth: '420px',

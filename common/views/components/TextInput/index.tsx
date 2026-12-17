@@ -45,8 +45,8 @@ export const TextInputWrap = styled(Space).attrs<TextInputWrapProps>(props => ({
   border-color: ${props =>
     props.$status
       ? props.$status === 'error'
-        ? props.theme.color('validation.red')
-        : props.theme.color('validation.green')
+        ? props.theme.color('ui.red.40')
+        : props.theme.color('teal.50')
       : props.theme.color(props.$isNewSearchBar ? 'indigo.50' : 'neutral.70')};
 
   &:has(:focus-visible) {
@@ -74,7 +74,7 @@ export const TextInputWrap = styled(Space).attrs<TextInputWrapProps>(props => ({
   ${props =>
     props.$isDisabled &&
     css`
-      border-color: ${props.theme.color('neutral.500')};
+      border-color: ${props.theme.color('neutral.40')};
     `}
 `;
 
@@ -82,7 +82,7 @@ export const HintCopy = styled.span.attrs({
   className: typography('body', 'md', 'regular'),
 })`
   display: block;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 export const TextInputInput = styled.input.attrs<{ $type?: string }>(props => ({
@@ -101,7 +101,7 @@ export const TextInputInput = styled.input.attrs<{ $type?: string }>(props => ({
   }
 
   &:disabled {
-    background-color: ${props => props.theme.color('neutral.300')};
+    background-color: ${props => props.theme.color('neutral.20')};
   }
 `;
 
@@ -132,7 +132,7 @@ export const InputErrorMessage = ({
 }) => {
   return (
     <StatusMessage data-testid="TextInputErrorMessage" id={id} role="alert">
-      <Icon icon={exclamation} iconColor="validation.red" />
+      <Icon icon={exclamation} iconColor="ui.red.40" />
       <p>{errorMessage}</p>
     </StatusMessage>
   );
@@ -289,7 +289,7 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, Props> = (
       </TextInputWrap>
       {successMessage && isValid && showValidity && (
         <StatusMessage data-testid="TextInputSuccessMessage">
-          <Icon icon={tickCircle} iconColor="validation.green" />
+          <Icon icon={tickCircle} iconColor="teal.50" />
           <p>{successMessage}</p>
         </StatusMessage>
       )}

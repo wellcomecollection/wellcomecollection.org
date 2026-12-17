@@ -23,7 +23,7 @@ const SideColumn = styled(GridCell)`
   ${props =>
     props.theme.media('md')(`
       height: calc(100% - ${props.theme.spacingUnits['600']});
-      border-left: 1px solid ${props.theme.color('neutral.400')};
+      border-left: 1px solid ${props.theme.color('neutral.20')};
       padding-left: ${props.theme.gutter.large};
     `)}
 `;

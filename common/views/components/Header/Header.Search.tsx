@@ -32,7 +32,7 @@ const SearchBarWrapper = styled(Space).attrs({
   ${props => props.theme.makeSpacePropertyValues('md', ['padding-top'])};
   background-color: ${props =>
     props.theme.color(
-      props.$hasColorBackground ? 'accent.lightGreen' : headerBackgroundColor
+      props.$hasColorBackground ? 'green.40' : headerBackgroundColor
     )};
 `;
 

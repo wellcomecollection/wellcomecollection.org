@@ -13,11 +13,11 @@ const TimeWrapper = styled(Space).attrs({
 })`
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 const DateRangeWrapper = styled.div<{ $isPast: boolean }>`
-  ${props => props.$isPast && `color: ${props.theme.color('neutral.600')};`};
+  ${props => props.$isPast && `color: ${props.theme.color('neutral.50')};`};
   flex: 1;
 `;
 
@@ -35,10 +35,10 @@ const EventDateList: FunctionComponent<{ event: HasTimes }> = ({ event }) => {
             </DateRangeWrapper>
 
             {isPast(eventTime.range.endDateTime) ? (
-              <EventStatus text="Past" color="neutral.500" />
+              <EventStatus text="Past" color="neutral.40" />
             ) : eventTime.isFullyBooked.inVenue &&
               eventTime.isFullyBooked.online ? (
-              <EventStatus text="Full" color="validation.red" />
+              <EventStatus text="Full" color="ui.red.40" />
             ) : null}
           </TimeWrapper>
         );

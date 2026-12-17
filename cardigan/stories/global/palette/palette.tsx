@@ -61,7 +61,7 @@ const PaletteColor = styled.div<{ $hasBorder: boolean }>`
   /* stylelint-disable value-keyword-case */
   border: ${props =>
     `1px solid ${
-      props.$hasBorder ? props.theme.color('neutral.500') : 'transparent'
+      props.$hasBorder ? props.theme.color('neutral.40') : 'transparent'
     }`};
   /* stylelint-enable value-keyword-case */
 
