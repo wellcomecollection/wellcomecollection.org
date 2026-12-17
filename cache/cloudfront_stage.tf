@@ -35,20 +35,18 @@ module "stage_wc_org_cloudfront_distribution" {
   github_actions_ip_set_arn = aws_wafv2_ip_set.github_actions.arn
   header_shared_secret      = local.current_shared_secret
 
-  # Trialling the unrecognised-Host block here before prod: scanners hitting
-  # the distribution's *.cloudfront.net default domain get cert-mismatch 502s
-  # at the origin, which trip the CloudFront 5xx alarm (three times on
-  # 2026-08-12/13). Nothing legitimate uses that hostname.
+  # Scanners hitting the distribution's *.cloudfront.net default domain get
+  # cert-mismatch 502s at the origin, which trip the CloudFront 5xx alarm
+  # (three times on 2026-08-12/13). Nothing legitimate uses that hostname.
   enable_unrecognised_host_block = true
 
-  # Trialling the /search challenge here before prod (see the search-challenge
-  # rule in the module for why this is high-risk).
+  # See the search-challenge rule in the module for why this is high-risk.
   enable_search_challenge = true
 
-  # Trialling the /works/<id>/items challenge here before prod (see the items-challenge rule in the module).
+  # See the items-challenge rule in the module.
   enable_items_challenge = true
 
-  # Trialling the /search exemption from SQLi_QUERYARGUMENTS here before prod (see sqli-query-arguments-block in the module).
+  # Exempts /search from SQLi_QUERYARGUMENTS (see sqli-query-arguments-block in the module).
   enable_search_sqli_exemption = true
 
   # Cuts billed challenge responses by blocking provably fabricated user
@@ -63,14 +61,14 @@ module "stage_wc_org_cloudfront_distribution" {
   # Matches prod.
   bot_control_inspection_level = "TARGETED"
 
-  # Trialling the missing-Accept-Language block here before prod: real
-  # browsers always send the header; the clients that omit it are crawlers
-  # and bots that never solve the challenge they would otherwise be served.
+  # Real browsers always send Accept-Language; the clients that omit it are
+  # crawlers and bots that never solve the challenge they would otherwise be
+  # served.
   enable_search_missing_lang_block = true
 
-  # Trialling the works/images/concepts fabricated-browser block here before
-  # prod: blocks fraud that poses as a browser without self-identifying,
-  # while leaving honest crawlers and user-triggered AI agents untouched.
+  # Blocks fraud on works, images and concepts pages that poses as a browser
+  # without self-identifying, while leaving honest crawlers and
+  # user-triggered AI agents untouched.
   enable_works_fabricated_ua_block = true
 
   # Caps traffic on the works.www alias, which only a crawler uses, as one
@@ -81,15 +79,15 @@ module "stage_wc_org_cloudfront_distribution" {
   # own budget leaves it for readers.
   enable_apac_crawler_budgets = true
 
-  # APAC /works budget (platform-infrastructure#730): the CAPTCHA planned for
-  # prod. Stage admits no APAC traffic, so e2e carries the live test.
+  # APAC /works budget (platform-infrastructure#730). Stage admits no APAC
+  # traffic, so it can only be tested on e2e.
   apac_works_budget_action = "captcha"
 
   # Lightpanda harvests item pages from rotating IPv6 proxies and solves the
-  # challenge. Stage first, then prod.
+  # challenge.
   blocked_user_agent_patterns = ["Lightpanda/"]
 
   # Silent challenge on /concepts/ pages while over budget
-  # (platform-infrastructure#730). Stage first, then prod.
+  # (platform-infrastructure#730).
   concepts_budget_action = "challenge"
 }

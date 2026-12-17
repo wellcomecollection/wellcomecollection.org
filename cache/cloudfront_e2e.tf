@@ -54,12 +54,12 @@ module "e2e_wc_org_cloudfront_distribution" {
   # Proven on stage; see cloudfront_prod.tf.
   enable_unrecognised_host_block = true
 
-  # Trialling the geo consent challenge here before prod; stage's country
-  # block makes it unreachable there.
+  # Geo consent challenge, as on prod. Stage's country block makes it
+  # unreachable there, so it can only be tested here.
   enable_geo_challenge              = true
   search_challenge_immunity_seconds = 14400
 
-  # APAC /works CAPTCHA, tested here since stage blocks APAC countries
-  # (platform-infrastructure#730).
+  # APAC /works CAPTCHA (platform-infrastructure#730). Stage blocks APAC
+  # countries, so this is the only place to test it from an APAC VPN.
   apac_works_budget_action = "captcha"
 }
