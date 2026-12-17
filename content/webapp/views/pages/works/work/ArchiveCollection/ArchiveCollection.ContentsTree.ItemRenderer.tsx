@@ -22,7 +22,7 @@ import {
   UiTreeNode,
 } from '@weco/content/views/pages/works/work/work.types';
 
-import { getAccessLabel } from './ArchiveCollection.Contents.helpers';
+import { getAccessCellText } from './ArchiveCollection.Contents.helpers';
 import {
   ChevronSpacer,
   compactControlDimensions,
@@ -159,7 +159,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
         {getWorkLevelLabel(data.type)}
       </LevelCell>
 
-      {showAccess && <span>{getAccessLabel(data) ?? '--'}</span>}
+      {showAccess && <span>{getAccessCellText(data)}</span>}
     </ContentsRow>
   );
 };

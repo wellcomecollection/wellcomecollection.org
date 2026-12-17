@@ -10,6 +10,7 @@ import { Work } from '@weco/content/services/wellcome/catalogue/types';
 import {
   ARCHIVE_COLLECTION_CONTENTS_PAGE_SIZE,
   getArchiveCollectionContents,
+  getWorksByReferenceNumbers,
   LARGE_ARCHIVE_ROW_THRESHOLD,
 } from '@weco/content/services/wellcome/catalogue/works';
 import { getArchiveAncestorArray } from '@weco/content/utils/works';
@@ -24,7 +25,11 @@ import NestedList, {
 } from '@weco/content/views/pages/works/work/NestedList';
 import { UiTree } from '@weco/content/views/pages/works/work/work.types';
 
-import { getRowAriaLabelWithAccess } from './ArchiveCollection.Contents.helpers';
+import {
+  addItemsToTree,
+  getRowAriaLabelWithAccess,
+  getRowsAwaitingItems,
+} from './ArchiveCollection.Contents.helpers';
 import ContentsTreeItemRenderer from './ArchiveCollection.ContentsTree.ItemRenderer';
 import {
   ChevronSpacer,
@@ -54,8 +59,11 @@ function getOpenUnfetchedIds(tree: UiTree): string[] {
 
 const ArchiveCollectionContents: FunctionComponent<{
   work: Work;
+  // From the server's access counts request. Undefined if that failed, in
+  // which case the first contents request finds out instead.
+  rowCount?: number;
   isActive: boolean;
-}> = ({ work, isActive }) => {
+}> = ({ work, rowCount, isActive }) => {
   const { isEnhanced } = useAppContext();
   const { stagingApi } = useFeatureFlags();
   const { cataloguePipeline } = useModes();
@@ -69,9 +77,19 @@ const ArchiveCollectionContents: FunctionComponent<{
   const [totalPages, setTotalPages] = useState<number>();
   const [totalResults, setTotalResults] = useState<number>();
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [isLargeArchive, setIsLargeArchive] = useState(false);
+  const [isLargeArchive, setIsLargeArchive] = useState(
+    rowCount !== undefined && rowCount >= LARGE_ARCHIVE_ROW_THRESHOLD
+  );
 
   const hasFetched = useRef(false);
+
+  // Large archives' rows come from `parts`, which carry no items, so their
+  // items are fetched separately. Fetched works are kept here rather than
+  // only in the tree because NestedList can write back a tree from before
+  // they were added (it doesn't use functional updates), and they need
+  // putting back without fetching again.
+  const fetchedWorksById = useRef(new Map<string, Work>());
+  const requestedItemIds = useRef(new Set<string>());
 
   // Mirrors `tree` so loadPage's post-await read isn't a stale closure.
   const treeRef = useRef(tree);
@@ -85,11 +103,24 @@ const ArchiveCollectionContents: FunctionComponent<{
     return Object.fromEntries(visibleIds.map((id, index) => [id, index]));
   }, [tree]);
 
+  const treeContainerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const elementToFocus = tabbableId && document.getElementById(tabbableId);
-    if (elementToFocus) {
-      elementToFocus.focus();
-    }
+    if (!elementToFocus) return;
+
+    // Some tree updates only add data (a large archive's items arriving after
+    // a folder's opened), so leave focus alone if it's moved out of the tree
+    // or onto something inside the row, such as its title link. It still
+    // comes back from the body, where it lands if the tree redraws.
+    const { activeElement } = document;
+    const isFocusElsewhere =
+      activeElement &&
+      activeElement !== document.body &&
+      !treeContainerRef.current?.contains(activeElement);
+    if (isFocusElsewhere || elementToFocus.contains(activeElement)) return;
+
+    elementToFocus.focus();
   }, [tree, tabbableId]);
 
   // Returns whether the page actually loaded, so callers can tell a
@@ -161,6 +192,10 @@ const ArchiveCollectionContents: FunctionComponent<{
     if (!isActive || hasFetched.current) return;
     hasFetched.current = true;
 
+    // A large archive doesn't page in its contents, so there's nothing to
+    // fetch until folders are opened
+    if (isLargeArchive) return;
+
     // Reset the guard on failure (a handled API error or a thrown one),
     // so switching away from and back to the tab retries instead of
     // leaving the fallback tree stuck for good.
@@ -171,6 +206,44 @@ const ArchiveCollectionContents: FunctionComponent<{
       });
   }, [isActive, collectionRootId, stagingApi, cataloguePipeline]);
 
+  useEffect(() => {
+    // The tab panel stays mounted (see above), so wait until it's shown
+    if (!isActive || !isLargeArchive) return;
+
+    const awaiting = getRowsAwaitingItems(tree);
+    if (awaiting.some(work => fetchedWorksById.current.has(work.id))) {
+      setTree(currentTree =>
+        addItemsToTree(currentTree, fetchedWorksById.current)
+      );
+    }
+
+    // A failed or unmatched request isn't retried, so those rows stay blank
+    const toFetch = awaiting.filter(
+      work =>
+        !fetchedWorksById.current.has(work.id) &&
+        !requestedItemIds.current.has(work.id) &&
+        work.referenceNumber
+    );
+    if (toFetch.length === 0) return;
+    toFetch.forEach(work => requestedItemIds.current.add(work.id));
+
+    const wantedIds = new Set(toFetch.map(work => work.id));
+    getWorksByReferenceNumbers(
+      toFetch.map(work => work.referenceNumber as string),
+      stagingApi,
+      cataloguePipeline
+    )
+      .then(works => {
+        works
+          .filter(work => wantedIds.has(work.id))
+          .forEach(work => fetchedWorksById.current.set(work.id, work));
+        setTree(currentTree =>
+          addItemsToTree(currentTree, fetchedWorksById.current)
+        );
+      })
+      .catch(() => undefined);
+  }, [tree, isActive, isLargeArchive, stagingApi, cataloguePipeline]);
+
   async function showMore() {
     setIsLoadingMore(true);
     try {
@@ -180,11 +253,10 @@ const ArchiveCollectionContents: FunctionComponent<{
     }
   }
 
-  // Only archives that page in full have each row's items (large ones build
-  // rows from `parts`, which carry no access method), and totalResults is
-  // only set for those. Until the first page arrives we don't know which
-  // kind this is, so the column stays hidden.
-  const showAccess = totalResults !== undefined;
+  // Until we know whether this is a large archive (whose rows' items are
+  // fetched separately) or a small one (whose first contents page has
+  // them), the column stays hidden.
+  const showAccess = totalResults !== undefined || isLargeArchive;
 
   const hasMorePages = totalPages !== undefined && page < totalPages;
   const nextBatchSize = Math.min(
@@ -204,7 +276,12 @@ const ArchiveCollectionContents: FunctionComponent<{
           </ContentsHeaderRow>
         </TreeBand>
 
-        <Tree $isEnhanced={isEnhanced} $showFirstLevelGuideline $isCompact>
+        <Tree
+          ref={treeContainerRef}
+          $isEnhanced={isEnhanced}
+          $showFirstLevelGuideline
+          $isCompact
+        >
           {isEnhanced && (
             <TreeInstructions>{treeInstructions}</TreeInstructions>
           )}

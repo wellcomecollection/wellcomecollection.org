@@ -68,6 +68,7 @@ const ArchiveCollectionLayout = ({
     contents: (
       <ArchiveCollectionContents
         work={work}
+        rowCount={accessCounts?.rowCount}
         isActive={selectedTab === 'contents'}
       />
     ),
