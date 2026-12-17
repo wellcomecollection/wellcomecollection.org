@@ -13,7 +13,7 @@ const DownloadOptions = styled.div.attrs({
   className: typography('body', 'lg', 'strong'),
 })`
   white-space: normal;
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 
   li + li {
     margin-top: ${props => `${props.theme.spacingUnit * 2}px`};

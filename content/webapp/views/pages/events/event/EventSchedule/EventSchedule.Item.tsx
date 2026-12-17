@@ -268,7 +268,7 @@ const EventScheduleItem: FunctionComponent<Props> = ({
               <Space $v={{ size: 'sm', properties: ['margin-top'] }}>
                 <LabelsList
                   labels={event.secondaryLabels}
-                  defaultLabelColor="black"
+                  defaultLabelColor="neutral.70"
                 />
               </Space>
             )}

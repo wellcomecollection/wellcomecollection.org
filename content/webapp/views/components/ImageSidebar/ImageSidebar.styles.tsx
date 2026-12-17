@@ -34,7 +34,7 @@ export const SidebarWrapper = styled.section<{
   display: flex;
   flex-direction: column;
   background-color: ${props => props.theme.color(pageBackgroundColor)};
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
   transform: ${props => (props.$isOpen ? 'none' : 'translateY(100%)')};
   transition: ${props =>
     props.$isInstant ? 'none' : `transform ${TRANSITION_MS}ms ease-in-out`};
@@ -190,7 +190,7 @@ export const StepBar = styled.div`
   justify-content: space-between;
   padding: ${props => props.theme.spacingUnits['100']}
     ${props => props.theme.spacingUnits['200']};
-  background-color: ${props => props.theme.color('black')};
+  background-color: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color(pageBackgroundColor)};
 
   ${StepButton} {

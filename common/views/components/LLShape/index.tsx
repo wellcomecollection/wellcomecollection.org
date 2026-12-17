@@ -2,13 +2,13 @@
 import { CSSProperties } from 'react';
 import { useTheme } from 'styled-components';
 
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 
 const LLShape = ({
   color,
   styles,
 }: {
-  color?: PaletteColor;
+  color?: ThemeColor;
   styles?: CSSProperties;
 }) => {
   const theme = useTheme();

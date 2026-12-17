@@ -8,7 +8,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import Tabs from '@weco/content/views/components/Tabs';
 import Readme from '@weco/content/views/components/Tabs/README.mdx';
 
-type WrapperProps = { $backgroundColor: 'white' | 'black' };
+type WrapperProps = { $backgroundColor: 'white' | 'neutral.70' };
 const Wrapper = styled(Space).attrs({
   $v: { size: 'md', properties: ['margin-bottom'] },
 })<WrapperProps>`
@@ -22,7 +22,7 @@ const TabsContainer = ({ items, isWhite, tabBehaviour, ...rest }) => {
 
   return (
     <Container>
-      <Wrapper $backgroundColor={isWhite ? 'black' : 'white'}>
+      <Wrapper $backgroundColor={isWhite ? 'neutral.70' : 'white'}>
         {tabBehaviour === 'navigate' ? (
           <Tabs
             tabBehaviour={tabBehaviour}

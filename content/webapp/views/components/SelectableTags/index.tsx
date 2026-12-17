@@ -39,11 +39,11 @@ const StyledInputCSS = css<AnimatedUnderlineProps & { $isSelected: boolean }>`
   ${AnimatedUnderlineCSS}
 
   display: inline-block;
-  border: 1px solid ${props => props.theme.color('black')};
+  border: 1px solid ${props => props.theme.color('neutral.70')};
   background-color: ${props =>
     props.theme.color(props.$isSelected ? 'neutral.700' : 'transparent')};
   color: ${props =>
-    props.theme.color(props.$isSelected ? 'neutral.10' : 'black')};
+    props.theme.color(props.$isSelected ? 'neutral.10' : 'neutral.70')};
   padding: 8px 16px;
   border-radius: 100px;
   cursor: pointer;
@@ -52,7 +52,7 @@ const StyledInputCSS = css<AnimatedUnderlineProps & { $isSelected: boolean }>`
     background-color: ${props =>
       props.theme.color(props.$isSelected ? 'neutral.700' : 'neutral.10')};
     color: ${props =>
-      props.theme.color(props.$isSelected ? 'neutral.10' : 'black')};
+      props.theme.color(props.$isSelected ? 'neutral.10' : 'neutral.70')};
   }
 `;
 
@@ -167,7 +167,7 @@ const SelectableTags: FunctionComponent<SelectableTagsProps> = ({
                 key={tag.id}
                 htmlFor={toHtmlId(tag.id)}
                 $isSelected={!!isSelected}
-                $lineColor={isSelected ? 'white' : 'black'}
+                $lineColor={isSelected ? 'white' : 'neutral.70'}
                 $lineThickness={1.4}
               >
                 <span>{tag.label}</span>

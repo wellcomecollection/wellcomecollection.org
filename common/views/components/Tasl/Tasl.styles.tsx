@@ -47,6 +47,6 @@ export const InfoContainer = styled(Space).attrs({
   $h: { size: 'xs', properties: ['padding-left'] },
 })`
   color: ${props => props.theme.color('white')};
-  background-color: ${props => props.theme.color('black')};
+  background-color: ${props => props.theme.color('neutral.70')};
   padding-right: 36px;
 `;

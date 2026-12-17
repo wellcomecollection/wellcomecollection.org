@@ -26,7 +26,7 @@ export const StyledLink = styled(NextLink)<StyledLinkProps>`
   display: inline-block;
   min-height: ${controlDimensions.controlHeight}px;
   line-height: 1;
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
   background: ${props =>
     props.$isCurrent ? props.theme.color('green.20') : 'transparent'};
   cursor: pointer;

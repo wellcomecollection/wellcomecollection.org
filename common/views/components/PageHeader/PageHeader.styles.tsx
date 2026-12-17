@@ -23,7 +23,7 @@ export const Wrapper = styled(Space)<{ $isOnDarkHeader?: boolean }>`
     padding: 0;
 
     /* Browsers don't print the dark header background, so go back to dark text */
-    ${props => props.$isOnDarkHeader && `color: ${props.theme.color('black')};`}
+    ${props => props.$isOnDarkHeader && `color: ${props.theme.color('neutral.70')};`}
   }
 `;
 

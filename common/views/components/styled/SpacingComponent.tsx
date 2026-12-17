@@ -68,7 +68,7 @@ const SpacingComponent = styled.div.attrs<{ $sliceType?: string }>(props => ({
     .content-type-visual-story & {
       &:has(h2:first-child) {
         ${props => props.theme.responsiveSpaceMixin('space.xl', 'margin-top')}
-        border-top: 1px solid ${props => props.theme.color('black')};
+        border-top: 1px solid ${props => props.theme.color('neutral.70')};
       }
     }
   }

@@ -160,7 +160,7 @@ export const Palette = () => {
     <>
       {Object.keys(paletteColors).map((category, i) => (
         <SectionWrapper key={category}>
-          {i !== 0 && <Divider lineColor="black" />}
+          {i !== 0 && <Divider lineColor="neutral.70" />}
           <SectionTitle>{paletteColors[category].label}</SectionTitle>
           <SectionDescription>
             {paletteColors[category].description}

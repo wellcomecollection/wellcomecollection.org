@@ -1,9 +1,9 @@
 import { css } from 'styled-components';
 
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 
 export type AnimatedUnderlineProps = {
-  $lineColor: PaletteColor;
+  $lineColor: ThemeColor;
   $lineThickness?: number;
 };
 

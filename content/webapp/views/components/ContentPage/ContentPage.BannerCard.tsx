@@ -24,7 +24,7 @@ const CardOuter = styled.a<CardOuterProps>`
   background: ${props => props.theme.color(props.$background)};
   color: ${props =>
     props.theme.color(
-      props.$background === 'neutral.700' ? 'warmNeutral.300' : 'black'
+      props.$background === 'neutral.700' ? 'warmNeutral.300' : 'neutral.70'
     )};
 
   ${props => props.theme.media('md')`

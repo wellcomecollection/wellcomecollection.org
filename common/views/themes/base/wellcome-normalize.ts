@@ -1,7 +1,7 @@
 import { css } from 'styled-components';
 
 export const focusStyle = css`
-  outline: 0.3rem double ${props => props.theme.color('black')};
+  outline: 0.3rem double ${props => props.theme.color('neutral.70')};
   box-shadow: 0 0 0 0.3rem ${props => props.theme.color('white')};
 `;
 

@@ -25,7 +25,7 @@ const IconContainer = styled.div<{
       `
       border-radius: 50%;
       border: 2px solid
-        ${props.theme.color(props.$darkTheme ? 'blue.30' : 'black')};
+        ${props.theme.color(props.$darkTheme ? 'blue.30' : 'neutral.70')};
       width: 20px;
       height: 20px;
     `}

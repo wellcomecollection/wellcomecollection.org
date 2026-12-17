@@ -34,7 +34,7 @@ const RestrictedMessage = styled(Space).attrs({
 })`
   position: relative;
   border-radius: 3px;
-  border: 1px solid ${props => props.theme.color('black')};
+  border: 1px solid ${props => props.theme.color('neutral.70')};
   background-color: ${props => props.theme.color('white')};
 
   &::after {
@@ -45,7 +45,7 @@ const RestrictedMessage = styled(Space).attrs({
     height: 8px;
     width: calc(100% + 2px);
     border-radius: 3px;
-    background-color: ${props => props.theme.color('black')};
+    background-color: ${props => props.theme.color('neutral.70')};
     z-index: -1;
   }
 `;

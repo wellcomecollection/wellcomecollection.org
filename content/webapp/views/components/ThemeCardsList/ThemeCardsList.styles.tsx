@@ -24,5 +24,5 @@ export const Title = styled.h2.attrs<{
 `;
 
 export const Description = styled.p`
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 `;

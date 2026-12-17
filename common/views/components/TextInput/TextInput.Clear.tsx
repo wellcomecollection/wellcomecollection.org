@@ -45,7 +45,7 @@ const ClearSearch: FunctionComponent<Props> = ({
       type="button"
       aria-label="clear"
     >
-      <Icon iconColor="black" icon={clear} title="Clear" />
+      <Icon iconColor="neutral.70" icon={clear} title="Clear" />
     </Button>
   );
 };

@@ -70,7 +70,7 @@ export const Title = styled.h2.attrs<{ $isHover?: boolean }>(props => ({
     : typography('body', 'md', 'regular'),
 }))<{ $linesToClamp: number }>`
   ${props => props.theme.clampLines(props.$linesToClamp)};
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
   margin-top: ${props =>
     props.$isHover ? 0 : props.theme.spacingUnits['050']};
 

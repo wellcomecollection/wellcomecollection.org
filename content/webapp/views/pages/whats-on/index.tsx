@@ -157,7 +157,7 @@ const WhatsOnPage: NextPage<Props> = props => {
                             type="exhibition"
                             exhibition={firstExhibition}
                             background="teal.20"
-                            textColor="black"
+                            textColor="neutral.70"
                             priority
                           />
                         </ContaineredLayout>

@@ -151,7 +151,7 @@ const Tags: FunctionComponent<Props> = ({
               <SelectableTagLink
                 ref={tagRef}
                 href={linkAttributes.href}
-                $lineColor="black"
+                $lineColor="neutral.70"
                 $lineThickness={1.4}
                 $isSelected={false}
               >

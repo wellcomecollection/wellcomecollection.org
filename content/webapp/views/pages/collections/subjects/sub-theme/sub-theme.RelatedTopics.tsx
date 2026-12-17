@@ -34,7 +34,7 @@ const SubThemeRelatedTopics = ({
           <RelatedConceptItem key={item.id}>
             <SelectableTagLink
               href={`/concepts/${item.id}`}
-              $lineColor="black"
+              $lineColor="neutral.70"
               $lineThickness={1.4}
               $isSelected={false}
               {...dataGtmPropsToAttributes({

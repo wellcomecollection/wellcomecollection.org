@@ -13,7 +13,7 @@ export const ProgressBar = styled(Space).attrs({
 `;
 
 export const ProgressIndicator = styled.div<{ $percentage: number }>`
-  background-color: ${props => props.theme.color('black')};
+  background-color: ${props => props.theme.color('neutral.70')};
   width: ${props => `${props.$percentage}%`};
   height: 10px;
 `;

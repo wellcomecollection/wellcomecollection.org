@@ -102,7 +102,7 @@ export const NavItemInner = styled(Space).attrs<{ $selected: boolean }>(
   cursor: pointer;
   color: ${props =>
     props.theme.color(
-      props.$isWhite ? 'white' : props.$selected ? 'black' : 'neutral.50'
+      props.$isWhite ? 'white' : props.$selected ? 'neutral.70' : 'neutral.50'
     )};
   transition: all ${props => props.theme.transitionProperties};
 

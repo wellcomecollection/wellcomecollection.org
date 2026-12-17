@@ -41,7 +41,7 @@ const Wrapper = styled(Space).attrs({
   ${CheckboxRadioBox} {
     background-color: ${props => props.theme.color('white')};
     border-color: ${props => props.theme.color('white')};
-    color: ${props => props.theme.color('black')};
+    color: ${props => props.theme.color('neutral.70')};
   }
 `;
 

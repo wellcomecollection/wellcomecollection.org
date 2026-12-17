@@ -181,7 +181,7 @@ const getColor = (name: ThemeColor): string =>
 export const pageBackgroundColor = 'neutral.05' satisfies DesignSystemColor;
 
 /** The near-black backdrop behind images and video (e.g. the viewer canvas).
- * Darker than `black`, which is the text colour.
+ * Darker than `neutral.70`, which is the text colour.
  */
 export const mediaBackgroundColor = 'neutral.80' satisfies DesignSystemColor;
 
@@ -269,7 +269,7 @@ const marbleWhiteCharcoal: ButtonColors = {
 const yellowYellowBlack: ButtonColors = {
   border: 'yellow',
   background: 'yellow',
-  text: 'black',
+  text: 'neutral.70',
 };
 
 const whiteWhiteCharcoal: ButtonColors = {

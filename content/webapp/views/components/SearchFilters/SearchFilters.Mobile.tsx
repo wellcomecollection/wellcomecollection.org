@@ -57,7 +57,7 @@ const ActiveFilters = styled(Space).attrs({
   $v: { size: 'xs', properties: ['padding-top', 'padding-bottom'] },
 })`
   display: inline-block;
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
   background-color: ${props => props.theme.color('yellow')};
   text-align: center;
   min-width: 24px;

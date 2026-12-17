@@ -73,7 +73,7 @@ const DownloadItemRenderer: FunctionComponent<DownloadItemRendererProps> = ({
           <Icon
             rotate={item.openStatus ? undefined : 270}
             icon={chevron}
-            iconColor={isDarkMode ? 'white' : 'black'}
+            iconColor={isDarkMode ? 'white' : 'neutral.70'}
           />
         </TreeControl>
       )}

@@ -67,7 +67,7 @@ const ChevronWrapper = styled(Link)<{
   ${props => props.$isPrev && `margin: 0 1rem 0 0;`}
 
   ${props => `
-    color: ${props.theme.color(props.$isOnDark ? 'white' : 'black')};
+    color: ${props.theme.color(props.$isOnDark ? 'white' : 'neutral.70')};
     border: 1px solid ${props.theme.color(
       props.$isOnDark ? 'neutral.400' : 'neutral.70'
     )};

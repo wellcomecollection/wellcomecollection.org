@@ -33,5 +33,7 @@ export const CloseButton = styled.button`
   margin: 0;
   padding: 0;
   color: ${props =>
-    props.theme.color('black')}; /* This avoids the default blue links on iOS */
+    props.theme.color(
+      'neutral.70'
+    )}; /* This avoids the default blue links on iOS */
 `;

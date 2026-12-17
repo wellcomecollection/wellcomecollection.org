@@ -455,7 +455,11 @@ const InPageNavigation: FunctionComponent<Props> = ({
                     $isActive={isActive}
                     $isOnWhite={!!isOnWhite}
                     $lineColor={
-                      hasStuck ? 'black' : isOnWhite ? 'black' : 'white'
+                      hasStuck
+                        ? 'neutral.70'
+                        : isOnWhite
+                          ? 'neutral.70'
+                          : 'white'
                     }
                     {...dataGtmPropsToAttributes({
                       trigger: 'link_click_page_position',

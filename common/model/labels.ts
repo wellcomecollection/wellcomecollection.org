@@ -4,12 +4,11 @@ export type LabelColor =
   | DesignSystemColor
   | 'accent.salmon'
   | 'yellow'
-  | 'black'
   | 'warmNeutral.300'
   | 'white'
   | 'transparent';
 
-type TextColor = DesignSystemColor | 'yellow' | 'black' | 'white';
+type TextColor = DesignSystemColor | 'yellow' | 'white';
 
 export type Label = {
   text: string;

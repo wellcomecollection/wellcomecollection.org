@@ -128,7 +128,7 @@ const IconWrapper = styled.span`
 const LinksWithArrow = ({ links }: { links: Link[] }) => {
   return links.map(link => (
     <li key={link.url} style={{ marginBottom: '1rem' }}>
-      <StyledLink $lineColor="black" href={link.url}>
+      <StyledLink $lineColor="neutral.70" href={link.url}>
         <span>{link.text || 'Find out more'}</span>
         <IconWrapper>
           <Icon icon={arrowSmall} />

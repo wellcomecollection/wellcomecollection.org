@@ -71,7 +71,7 @@ const IIIFViewerThumbNumber = styled.span.attrs({
   color: ${props => props.theme.color('white')};
 
   [aria-current='true'] & {
-    color: ${props => props.theme.color('black')};
+    color: ${props => props.theme.color('neutral.70')};
     background-color: ${props => props.theme.color('neutral.10')};
   }
 `;

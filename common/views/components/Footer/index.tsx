@@ -28,7 +28,7 @@ const Wrapper = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top'] },
 })`
   position: relative;
-  background-color: ${props => props.theme.color('black')};
+  background-color: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('neutral.10')};
 `;
 

@@ -10,7 +10,7 @@ import {
 // Controls are blue.30 on dark backgrounds. On light ones they stay black, as
 // blue.30 isn't accessible there.
 export const controlColor = (isDark: boolean): ThemeColor =>
-  isDark ? 'blue.30' : 'black';
+  isDark ? 'blue.30' : 'neutral.70';
 
 export const AudioPlayerWrapper = styled(Space).attrs({
   as: 'figure',
@@ -37,7 +37,7 @@ export const TimeWrapper = styled.div.attrs({
   display: flex;
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
-  color: ${props => props.theme.color(props.$isDark ? 'white' : 'black')};
+  color: ${props => props.theme.color(props.$isDark ? 'white' : 'neutral.70')};
 `;
 
 export const SkipPlayWrapper = styled.div`
@@ -90,7 +90,7 @@ const hoverScaleIconFill = css<{ $isDark: boolean }>`
 `;
 
 export const TitleWrapper = styled.span<{ $isDark: boolean }>`
-  color: ${props => props.theme.color(props.$isDark ? 'white' : 'black')};
+  color: ${props => props.theme.color(props.$isDark ? 'white' : 'neutral.70')};
 `;
 
 export const PlayPauseInner = styled.div<{ $isDark: boolean }>`

@@ -35,7 +35,7 @@ const Wrapper = styled.div<{ $isOnDark: boolean }>`
   ${props =>
     props.$isOnDark &&
     css`
-      background-color: ${props.theme.color('black')};
+      background-color: ${props.theme.color('neutral.70')};
     `}
 `;
 

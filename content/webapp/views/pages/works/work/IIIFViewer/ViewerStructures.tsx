@@ -40,7 +40,7 @@ export const Item = styled(Space).attrs({
   ${props =>
     props.$isActive &&
     css`
-      background: ${props.theme.color('black')};
+      background: ${props.theme.color('neutral.70')};
 
       &::before {
         content: '';

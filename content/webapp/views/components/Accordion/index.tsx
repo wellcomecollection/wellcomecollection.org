@@ -43,7 +43,7 @@ const Summary = styled(Space).attrs({
   }
 
   .icon {
-    border: 2px solid ${props => props.theme.color('black')};
+    border: 2px solid ${props => props.theme.color('neutral.70')};
     border-radius: 50%;
     transition: transform ${props => props.theme.transitionProperties};
 

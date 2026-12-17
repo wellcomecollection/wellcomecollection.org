@@ -6,7 +6,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import { mediaBackgroundColor } from '@weco/common/views/themes/config';
 
 export const Container = styled.div`
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 export const ImageInfoWrapper = styled.div`

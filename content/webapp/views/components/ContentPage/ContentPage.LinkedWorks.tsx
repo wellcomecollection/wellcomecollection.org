@@ -37,7 +37,7 @@ const ListItem = styled.li`
 const DetailsCopy = styled.span.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
-  color: ${props => props.theme.color('black')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 type LinkedWorkProps = {

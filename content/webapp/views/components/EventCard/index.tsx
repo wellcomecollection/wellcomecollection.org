@@ -222,7 +222,7 @@ const EventCard: FunctionComponent<Props> = ({
           <Space $v={{ size: 'xs', properties: ['padding-top'] }}>
             <LabelsList
               labels={event.secondaryLabels}
-              defaultLabelColor="black"
+              defaultLabelColor="neutral.70"
             />
           </Space>
         </Space>

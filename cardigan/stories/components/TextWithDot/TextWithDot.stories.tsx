@@ -6,7 +6,7 @@ const meta: Meta<typeof TextWithDot> = {
   title: 'Components/TextWithDot',
   component: TextWithDot,
   args: {
-    dotColor: 'black',
+    dotColor: 'neutral.70',
     text: 'This is some text',
   },
   argTypes: {
@@ -16,7 +16,7 @@ const meta: Meta<typeof TextWithDot> = {
         type: 'select',
       },
       options: [
-        'black',
+        'neutral.70',
         'accent.blue',
         'accent.purple',
         'accent.green',
