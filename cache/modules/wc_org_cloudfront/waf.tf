@@ -1,10 +1,11 @@
 locals {
-  // Rate limits cover 5 minute windows
+  // These two limits count over 5 minutes (WAF's default); 
+  // the other rate rules set their own windows.
 
   // We saw significant performance degradation for
   // random (404ing) requests at about 8-10k transactions per minute,
   // which led us to set this initially to 5000. We later saw non-random
-  // requests (ie, to non-404ing) URLs that were causing the content application
+  // requests (ie, to non-404ing URLs) that were causing the content application
   // to struggle at around 800tpm, leading us to halve that number.
   blanket_rate_limit = 2500
 
@@ -47,11 +48,11 @@ locals {
   // This is the complete list of Bot Control rules from
   // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
   //
-  // For ease of maintenance, we have the complete list here and comment out those rules which are
-  // we wish to be enabled or that we wish to remain enabled.
+  // For ease of maintenance, we have the complete list here and comment out the rules we want
+  // enabled.
   // Everything that is not commented out in this list will be disabled by setting its action to count.
   //
-  // Config and rationale currently reflect's @jamieparkinson's understanding 3/1/2024
+  // Config and rationale currently reflect @jamieparkinson's understanding 2024-01-03
   //
   // TL;DR comment out a rule if you want to enable it
   bot_control_rule_no_block_list = [
@@ -76,12 +77,12 @@ locals {
 
   // The targeted-inspection rules start in count mode: they label /search
   // traffic for analysis without acting. Remove a rule from this list to
-  // enable its default action once the label soak supports it.
+  // enable its default action once the labelled traffic shows it's safe.
   bot_control_targeted_count_list = [
     // CAUTION: names must exactly match the rules in the pinned rule set
     // version (aws wafv2 describe-managed-rule-group); an override for a
     // name that does not exist is silently ignored and the real rule runs
-    // with its default action (Captcha or Block for several of these).
+    // with its default action (CAPTCHA or Block for several of these).
     "TGT_VolumetricIpTokenAbsent",
     "TGT_VolumetricSession",
     "TGT_VolumetricSessionMaximum",
@@ -923,14 +924,89 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
+  rule {
+    name     = "bot-control-rule-group"
+    priority = 15
+
+    // Because the Bot Control rules are quite aggressive, they block some useful bots
+    // such as Updown. While we could add overrides for specific bots, we don't want to have to
+    // keep coming back here as we use different monitoring services, scripts, etc.
+    //
+    // Instead, we're starting by disabling most of the more high-risk rules and retaining only the
+    // ones like CategorySeo which we know cover the majority of our known-bad bot traffic.
+    // Rules can be found here:
+    // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
+    override_action {
+      none {}
+    }
+
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesBotControlRuleSet"
+        vendor_name = "AWS"
+        version     = "Version_3.1"
+
+        managed_rule_group_configs {
+          aws_managed_rules_bot_control_rule_set {
+            inspection_level        = var.bot_control_inspection_level
+            enable_machine_learning = var.bot_control_inspection_level == "TARGETED"
+          }
+        }
+
+        // TARGETED is billed per request analysed at 10x the COMMON rate, so
+        // it is only affordable scoped down to the /search pages it exists to
+        // protect. The seo-user-agent-block rule replaces the group's
+        // site-wide CategorySeo coverage while this scope-down is active.
+        dynamic "scope_down_statement" {
+          for_each = var.bot_control_inspection_level == "TARGETED" ? [1] : []
+          content {
+            byte_match_statement {
+              positional_constraint = "STARTS_WITH"
+              search_string         = "/search"
+
+              field_to_match {
+                uri_path {}
+              }
+
+              text_transformation {
+                priority = 0
+                type     = "NONE"
+              }
+            }
+          }
+        }
+
+        dynamic "rule_action_override" {
+          for_each = concat(
+            local.bot_control_rule_no_block_list,
+            var.bot_control_inspection_level == "TARGETED" ? local.bot_control_targeted_count_list : [],
+          )
+          content {
+            name = rule_action_override.value
+            action_to_use {
+              count {}
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      sampled_requests_enabled   = true
+      metric_name                = "weco-cloudfront-acl-bot-control-${var.namespace}"
+    }
+  }
+
   // Silently challenges clients that don't run JavaScript on /search pages,
   // which are expensive to render and effectively uncacheable. Real browsers
   // solve the challenge invisibly. Only the works search page is
   // noindex,nofollow, so this can affect crawling of the other /search pages.
   //
-  // CAUTION: a challenge served to a fetch/XHR or asset request cannot render
-  // its interstitial and breaks the page. Keep the scope to /search page URLs
-  // only, and test any change on stage first.
+  // CAUTION: a challenge served to a fetch/XHR or asset request has nowhere
+  // to show the challenge page, so the page that made the request breaks.
+  // Keep the scope to /search page URLs only, and test any change on stage
+  // first.
   dynamic "rule" {
     for_each = var.enable_search_challenge ? [1] : []
     content {
@@ -1018,9 +1094,10 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   // One shared budget for /concepts/<id> pages: a crawler on residential
   // proxies sends about one request per address from countries with no
-  // regional rule, so only a path budget sees its waves. Before the regional
-  // limits so, once it challenges, the crawler stops filling them. Page URLs
-  // only, as with search-challenge. Count first to set the limit
+  // regional rule, so per-IP and per-country limits never see it; only a
+  // limit on the /concepts path does. It runs before the regional limits, so
+  // once it starts challenging, the crawler's requests stop counting against
+  // them. Page URLs only, as with search-challenge
   // (platform-infrastructure#730).
   dynamic "rule" {
     for_each = var.concepts_budget_action == "off" ? [] : [1]
@@ -1217,98 +1294,13 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
-  // APAC /works budget (platform-infrastructure#730). Crawlers that pass the
-  // geo challenge (88% of the APAC limit's blocks carried a WAF token on
-  // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
-  // page get its 429s. Their own budget leaves the shared one for readers on
-  // other pages. Count first to set the limit. On block or captcha, /works
-  // also leaves the shared budget's scope, since requests under this limit
-  // would still count there. A CAPTCHA rather than a block lets readers
-  // through while crawlers fill it: the October 2026 geo CAPTCHA stopped
-  // these JS-capable crawlers at the puzzle (wellcomecollection.org#13665).
-  // Took apac-script-rate-limit's rate slot; that crawler had stopped.
-  // Runs after apac-fleet-rate-limit: that fleet solved the CAPTCHA (98% of
-  // attempts on 2026-12-15) only to be blocked by its own budget next.
-  dynamic "rule" {
-    for_each = var.apac_works_budget_action == "off" ? [] : [1]
-    content {
-      name     = "apac-works-budget"
-      priority = 22
-
-      action {
-        dynamic "count" {
-          for_each = var.apac_works_budget_action == "count" ? [1] : []
-          content {}
-        }
-        dynamic "block" {
-          for_each = var.apac_works_budget_action == "block" ? [1] : []
-          content {
-            custom_response {
-              response_code = 429
-            }
-          }
-        }
-        dynamic "captcha" {
-          for_each = var.apac_works_budget_action == "captcha" ? [1] : []
-          content {}
-        }
-      }
-
-      dynamic "captcha_config" {
-        for_each = var.apac_works_budget_action == "captcha" ? [1] : []
-        content {
-          immunity_time_property {
-            immunity_time = var.apac_works_captcha_immunity_seconds
-          }
-        }
-      }
-
-      statement {
-        rate_based_statement {
-          aggregate_key_type    = "CONSTANT"
-          evaluation_window_sec = 60
-          limit                 = var.apac_works_budget_limit
-
-          scope_down_statement {
-            and_statement {
-              statement {
-                geo_match_statement {
-                  country_codes = local.apac_rate_limit_countries
-                }
-              }
-
-              statement {
-                regex_match_statement {
-                  regex_string = local.works_path_regex
-
-                  field_to_match {
-                    uri_path {}
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "NONE"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      visibility_config {
-        cloudwatch_metrics_enabled = true
-        sampled_requests_enabled   = true
-        metric_name                = "apac-works-budget-${var.namespace}"
-      }
-    }
-  }
-
   // Own budget for a crawler that filled geo-rate-limit-APAC's shared budget:
   // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
   // (measured 2026-11-29). Its requests under this limit still count towards
   // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
-  // blocks climb again, check the JA4s in the WAF logs first.
+  // blocks climb again, check the JA4s in the WAF logs first. A JA4 is a
+  // fingerprint of how the client sets up its HTTPS connection, which tells
+  // a real browser apart from a script posing as one.
   dynamic "rule" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
@@ -1383,6 +1375,92 @@ resource "aws_wafv2_web_acl" "wc_org" {
         cloudwatch_metrics_enabled = true
         sampled_requests_enabled   = true
         metric_name                = "apac-fleet-rate-limit-${var.namespace}"
+      }
+    }
+  }
+
+  // APAC /works budget (platform-infrastructure#730). Crawlers that pass the
+  // geo challenge (88% of the APAC limit's blocks carried a WAF token on
+  // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
+  // page get its 429s. Their own budget leaves the shared one for readers on
+  // other pages. On block or captcha, /works also leaves the shared budget's
+  // scope, since requests under this limit would still count there. A
+  // CAPTCHA rather than a block lets readers through while crawlers fill it:
+  // the October 2026 geo CAPTCHA stopped these JS-capable crawlers at the
+  // puzzle (wellcomecollection.org#13665). Runs after apac-fleet-rate-limit:
+  // that fleet solved the CAPTCHA (98% of attempts on 2026-12-15) only to be
+  // blocked by its own budget next.
+  dynamic "rule" {
+    for_each = var.apac_works_budget_action == "off" ? [] : [1]
+    content {
+      name     = "apac-works-budget"
+      priority = 22
+
+      action {
+        dynamic "count" {
+          for_each = var.apac_works_budget_action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "block" {
+          for_each = var.apac_works_budget_action == "block" ? [1] : []
+          content {
+            custom_response {
+              response_code = 429
+            }
+          }
+        }
+        dynamic "captcha" {
+          for_each = var.apac_works_budget_action == "captcha" ? [1] : []
+          content {}
+        }
+      }
+
+      dynamic "captcha_config" {
+        for_each = var.apac_works_budget_action == "captcha" ? [1] : []
+        content {
+          immunity_time_property {
+            immunity_time = var.apac_works_captcha_immunity_seconds
+          }
+        }
+      }
+
+      statement {
+        rate_based_statement {
+          aggregate_key_type    = "CONSTANT"
+          evaluation_window_sec = 60
+          limit                 = var.apac_works_budget_limit
+
+          scope_down_statement {
+            and_statement {
+              statement {
+                geo_match_statement {
+                  country_codes = local.apac_rate_limit_countries
+                }
+              }
+
+              statement {
+                regex_match_statement {
+                  regex_string = local.works_path_regex
+
+                  field_to_match {
+                    uri_path {}
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "NONE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        sampled_requests_enabled   = true
+        metric_name                = "apac-works-budget-${var.namespace}"
       }
     }
   }
@@ -1632,80 +1710,6 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
-  rule {
-    name     = "bot-control-rule-group"
-    priority = 15
-
-    // Because the Bot Control rules are quite aggressive, they block some useful bots
-    // such as Updown. While we could add overrides for specific bots, we don"t want to have to
-    // keep coming back here as we use different monitoring services, scripts, etc.
-    //
-    // Instead, we"re starting by disabling most of the more high-risk rules and retaining only the
-    // ones like CategorySeo which we know cover the majority of our known-bad bot traffic.
-    // Rules can be found here:
-    // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
-    override_action {
-      none {}
-    }
-
-    statement {
-      managed_rule_group_statement {
-        name        = "AWSManagedRulesBotControlRuleSet"
-        vendor_name = "AWS"
-        version     = "Version_3.1"
-
-        managed_rule_group_configs {
-          aws_managed_rules_bot_control_rule_set {
-            inspection_level        = var.bot_control_inspection_level
-            enable_machine_learning = var.bot_control_inspection_level == "TARGETED"
-          }
-        }
-
-        // TARGETED is billed per request analysed at 10x the COMMON rate, so
-        // it is only affordable scoped down to the /search pages it exists to
-        // protect. The seo-user-agent-block rule replaces the group's
-        // site-wide CategorySeo coverage while this scope-down is active.
-        dynamic "scope_down_statement" {
-          for_each = var.bot_control_inspection_level == "TARGETED" ? [1] : []
-          content {
-            byte_match_statement {
-              positional_constraint = "STARTS_WITH"
-              search_string         = "/search"
-
-              field_to_match {
-                uri_path {}
-              }
-
-              text_transformation {
-                priority = 0
-                type     = "NONE"
-              }
-            }
-          }
-        }
-
-        dynamic "rule_action_override" {
-          for_each = concat(
-            local.bot_control_rule_no_block_list,
-            var.bot_control_inspection_level == "TARGETED" ? local.bot_control_targeted_count_list : [],
-          )
-          content {
-            name = rule_action_override.value
-            action_to_use {
-              count {}
-            }
-          }
-        }
-      }
-    }
-
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      sampled_requests_enabled   = true
-      metric_name                = "weco-cloudfront-acl-bot-control-${var.namespace}"
-    }
-  }
-
   // Replaces Bot Control's site-wide CategorySeo blocking, which only covers
   // /search once the group is scoped down for targeted inspection.
   rule {
@@ -1781,7 +1785,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // Blocks self-identifying automation that solves the challenge and loads
   // the origin, e.g. the Lightpanda harvest of item pages since 2026-10-22.
   // Near the end, so it only sees what earlier rules would allow;
-  // sqli-query-arguments-block (30) can still block after it.
+  // sqli-query-arguments-block (33) can still block after it.
   dynamic "rule" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {

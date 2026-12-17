@@ -50,6 +50,10 @@ Not worth writing down:
 - Test steps. A comment narrating the next line (`// Click the button`, `// Check the heading is visible`) says less than the line does, and the test name is usually the better place for it. Do comment what the code can't show: why a wait is there, what a test is working around, why an assertion is written the odd way
 - Function openers. A JSDoc block that restates the signature adds nothing. Write one where there's a contract worth stating - what it assumes, what it returns in the awkward cases, what it touches besides its return value
 - CSS declarations. `/* Centre the label */` above `display: flex; align-items: center;` is the declaration again. Give the reason instead: what it lines up with, which browser needs it, what breaks without it
+- Status. "Trialling here" or "still counting" stops being true once the work moves on. Comments describe what the code does now; status goes in the ticket, which the comment can link to (e.g. `platform-infrastructure#730`)
+- Values the code already holds. A priority, limit or count repeated in a comment has to change whenever the code does, so refer to it by name instead
+
+A comment can be as long as its reasoning needs, but write it for someone from the other side of the stack: plain words, and explain a specialist term the first time it comes up.
 
 Inside a type or props literal, a comment that does earn its place sits directly above its field, with no blank line separating them.
 
@@ -131,9 +135,17 @@ Don't add, remove, rename or move these attributes, change their values, or rest
 
 On desktop, the "On this page" nav (`InPageNavigation`) colours its text dark by default and light only over an element marked `data-in-page-nav-dark`, measuring that element's top and bottom as the page scrolls. If a page puts a dark background behind the nav (including one that only reaches behind the sidebar via a `::before`), mark the element that draws it, or the nav's text will be dark on dark. Where the band ends in a `WobblyEdge`, also mark the edge's wrapper `data-in-page-nav-dark-edge` so the split follows its slope (see the concept page). The marker goes on the element whose box matches the dark area. When reviewing, flag a dark background behind the nav without one.
 
+## Terraform
+
+- Run `terraform fmt` on any `.tf` file you change
+- WAF rules sit in the file in the same order as their `priority`, so the file reads in the order WAF evaluates them
+- A WAF rule's `metric_name` ends in `-${var.namespace}`, because one module builds the prod, stage and e2e ACLs and they'd otherwise share a CloudWatch metric
+- Consider starting a new blocking WAF rule in count mode, to see what it would catch before it blocks anything
+- When bumping a pinned managed rule group's `version`, check every override's rule name against that version: an override for a name that doesn't exist is silently ignored
+
 ## PR Review Guidelines
 
-When reviewing, check changes against the coding standards above (accessibility, duplication, naming, comments, Prismic conventions, API failure handling, e2e analytics-blocking, GTM attribute changes, in-page nav dark markers).
+When reviewing, check changes against the coding standards above (accessibility, duplication, naming, comments, Prismic conventions, API failure handling, e2e analytics-blocking, GTM attribute changes, in-page nav dark markers, Terraform WAF rule order and metric names).
 
 ### TODOs and Technical Debt
 
