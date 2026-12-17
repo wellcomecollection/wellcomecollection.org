@@ -1,10 +1,11 @@
 locals {
-  // Rate limits cover 5 minute windows
+  // These two limits count over 5 minutes (WAF's default); 
+  // the other rate rules set their own windows.
 
   // We saw significant performance degradation for
   // random (404ing) requests at about 8-10k transactions per minute,
   // which led us to set this initially to 5000. We later saw non-random
-  // requests (ie, to non-404ing) URLs that were causing the content application
+  // requests (ie, to non-404ing URLs) that were causing the content application
   // to struggle at around 800tpm, leading us to halve that number.
   blanket_rate_limit = 2500
 
@@ -47,11 +48,11 @@ locals {
   // This is the complete list of Bot Control rules from
   // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
   //
-  // For ease of maintenance, we have the complete list here and comment out those rules which are
-  // we wish to be enabled or that we wish to remain enabled.
+  // For ease of maintenance, we have the complete list here and comment out the rules we want
+  // enabled.
   // Everything that is not commented out in this list will be disabled by setting its action to count.
   //
-  // Config and rationale currently reflect's @jamieparkinson's understanding 3/1/2024
+  // Config and rationale currently reflect @jamieparkinson's understanding 2024-01-03
   //
   // TL;DR comment out a rule if you want to enable it
   bot_control_rule_no_block_list = [
@@ -81,7 +82,7 @@ locals {
     // CAUTION: names must exactly match the rules in the pinned rule set
     // version (aws wafv2 describe-managed-rule-group); an override for a
     // name that does not exist is silently ignored and the real rule runs
-    // with its default action (Captcha or Block for several of these).
+    // with its default action (CAPTCHA or Block for several of these).
     "TGT_VolumetricIpTokenAbsent",
     "TGT_VolumetricSession",
     "TGT_VolumetricSessionMaximum",
@@ -928,10 +929,10 @@ resource "aws_wafv2_web_acl" "wc_org" {
     priority = 15
 
     // Because the Bot Control rules are quite aggressive, they block some useful bots
-    // such as Updown. While we could add overrides for specific bots, we don"t want to have to
+    // such as Updown. While we could add overrides for specific bots, we don't want to have to
     // keep coming back here as we use different monitoring services, scripts, etc.
     //
-    // Instead, we"re starting by disabling most of the more high-risk rules and retaining only the
+    // Instead, we're starting by disabling most of the more high-risk rules and retaining only the
     // ones like CategorySeo which we know cover the majority of our known-bad bot traffic.
     // Rules can be found here:
     // https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html
