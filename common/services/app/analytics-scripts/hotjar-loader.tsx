@@ -87,6 +87,9 @@ export const HotjarLoader: FunctionComponent<Props> = ({ betaTestPaths }) => {
     if (!scriptLoaded) return;
 
     const sendSurveyEvent = (url: string) => {
+      // Consent can be revoked after the script has loaded, or while it loads
+      if (!getConsentState('analytics')) return;
+
       // No serverData: an error page, where no survey shows
       if (!latestBetaTestPaths.current) return;
 
