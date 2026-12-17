@@ -200,14 +200,16 @@ describe('getWorksByReferenceNumbers', () => {
     expect(works?.map(work => work.id)).toEqual(['a', 'b']);
   });
 
-  it('splits more than 100 reference numbers into batches', async () => {
+  it('splits more than 50 reference numbers into batches, each asking for a full page', async () => {
     mockWellcomeApiQuery.mockResolvedValue(resultList([]));
 
     await getWorksByReferenceNumbers(
-      Array.from({ length: 102 }, (_, i) => `REF/${i}`)
+      Array.from({ length: 52 }, (_, i) => `REF/${i}`)
     );
 
     expect(mockWellcomeApiQuery).toHaveBeenCalledTimes(2);
+    const url = new URL(mockWellcomeApiQuery.mock.calls[0][0]);
+    expect(url.searchParams.get('pageSize')).toBe('100');
   });
 
   it('starts a new batch before the URL gets too long for the API', async () => {
@@ -237,7 +239,7 @@ describe('getWorksByReferenceNumbers', () => {
       });
 
     const works = await getWorksByReferenceNumbers(
-      Array.from({ length: 101 }, (_, i) => `REF/${i}`)
+      Array.from({ length: 51 }, (_, i) => `REF/${i}`)
     );
 
     expect(works.map(work => work.id)).toEqual(['a']);

@@ -442,8 +442,13 @@ export async function getArchiveCollectionContents(
     : undefined;
 }
 
-// The works API's largest page size, so a batch fits in one page
-const REFERENCE_NUMBER_BATCH_SIZE = 100;
+// The works API's largest page size
+const MAX_PAGE_SIZE = 100;
+
+// Half a page, so a batch's results still fit on one page if some of its
+// reference numbers also match other works' identifiers. We haven't seen that
+// happen, but only the first page is fetched.
+const REFERENCE_NUMBER_BATCH_SIZE = 50;
 
 // The catalogue API answers 414 to URLs much past 2,000 characters, which
 // 100 deeply nested reference numbers (e.g. JDW/2/8/1/123) easily make once
@@ -491,7 +496,7 @@ export async function getWorksByReferenceNumbers(
     batchReferenceNumbers(referenceNumbers).map(batch =>
       getWorks({
         params: { identifiers: batch },
-        pageSize: REFERENCE_NUMBER_BATCH_SIZE,
+        pageSize: MAX_PAGE_SIZE,
         // Only items are needed for the Access column (availabilities come
         // back regardless), and the usual includes more than double the size
         isMinimalIncludes: true,
