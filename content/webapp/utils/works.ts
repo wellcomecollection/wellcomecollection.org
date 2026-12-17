@@ -183,8 +183,9 @@ export type ArchiveLabels = {
 };
 
 /** Whether work is available online. */
-const isAvailableOnline = (work: Work): boolean =>
-  (work.availabilities ?? []).some(({ id }) => id === 'online');
+export const isAvailableOnline = (
+  work: Pick<Work, 'availabilities'>
+): boolean => (work.availabilities ?? []).some(({ id }) => id === 'online');
 
 /**
  * Returns all ancestors of a work, ordered from the most distant, keeping

@@ -16,14 +16,21 @@ export { compactControlDimensions } from '@weco/content/views/pages/works/work/w
 const nameCellTextIndent = (spacingUnit: number) =>
   compactControlDimensions.controlWidth + spacingUnit;
 
-// Visual 3-column (Name/Reference/Level) layout on desktop, but stacks into a single column on mobile.
-// Below `sm` there's no room for 3 columns, so rows stack into a vertical flex column instead (order below controls the stack order).
-// The column grid only applies from `sm` up.
-const CONTENTS_GRID_COLUMNS = '1fr 160px 110px';
+// Visual Name/Reference/Level(/Access) columns on desktop, but stacks into a single column on smaller screens.
+// Below `md` there's no room for the columns, so rows stack into a vertical flex column instead (order below controls the stack order).
+// At `sm` the fixed columns left deeply nested titles almost no width (#14078), so the column grid only applies from `md` up. Access is only shown for
+// archives small enough to fetch every row's items (see ArchiveCollection.Contents.tsx).
+const contentsGridColumns = (showAccess?: boolean) =>
+  showAccess ? '1fr 160px 110px 150px' : '1fr 160px 110px';
 
 export const ContentsRow = styled.div.attrs({
   className: typography('body', 'sm', 'regular'),
-})<{ $isEvenRow?: boolean; $indentPx?: number; $hasControl?: boolean }>`
+})<{
+  $isEvenRow?: boolean;
+  $indentPx?: number;
+  $hasControl?: boolean;
+  $showAccess?: boolean;
+}>`
   display: flex;
   flex-direction: column;
 
@@ -59,29 +66,36 @@ export const ContentsRow = styled.div.attrs({
     color: inherit;
   }
 
-  /* Vertical padding only goes on the visually first/last cells (Name,
-     Reference), so the stack reads as one padded row rather than adding
-     space between every line. */
+  /* Vertical padding only goes on the visually first/last cells (Name, then
+     Access or Reference), so the stack reads as one padded row rather than
+     adding space between every line. */
   > *:nth-child(1) {
     ${props => props.theme.makeSpacePropertyValues('xs', ['padding-top'])}
   }
 
-  /* Mobile order is Name, Level, Reference (matching the design) - 'order'
-     only affects flex items, so it's a no-op once 'sm' switches to grid
-     below and the desktop columns stay Name/Reference/Level. */
+  /* Mobile order is Name, Level, Reference, Access (matching the design) -
+     'order' only affects flex items, so it's a no-op once 'md' switches to
+     grid below and the desktop columns stay Name/Reference/Level/Access. */
   > *:nth-child(2) {
     order: 2;
-    ${props => props.theme.makeSpacePropertyValues('xs', ['padding-bottom'])}
+    ${props =>
+      !props.$showAccess &&
+      props.theme.makeSpacePropertyValues('xs', ['padding-bottom'])}
   }
 
   > *:nth-child(3) {
     order: 1;
   }
 
+  > *:nth-child(4) {
+    order: 3;
+    ${props => props.theme.makeSpacePropertyValues('xs', ['padding-bottom'])}
+  }
+
   ${props =>
-    props.theme.media('sm')(`
+    props.theme.media('md')(`
       display: grid;
-      grid-template-columns: ${CONTENTS_GRID_COLUMNS};
+      grid-template-columns: ${contentsGridColumns(props.$showAccess)};
       column-gap: 10px;
 
       > * {
@@ -95,7 +109,8 @@ export const ContentsRow = styled.div.attrs({
       /* Resets the mobile-only reordering above - needs the same
          nth-child specificity as those rules, a bare '> *' loses to them. */
       > *:nth-child(2),
-      > *:nth-child(3) {
+      > *:nth-child(3),
+      > *:nth-child(4) {
         order: initial;
       }
 
@@ -116,17 +131,17 @@ export const ContentsRow = styled.div.attrs({
 
 // The column headings shown above the tree. Purely decorative (the
 // TreeBand wrapping it is aria-hidden) - real column labels are already
-// part of each row's aria-label - so hidden below `sm` entirely rather
+// part of each row's aria-label - so hidden below `md` entirely rather
 // than stacking, same as the data it's labelling.
 export const ContentsHeaderRow = styled.div.attrs({
   className: typography('body', 'sm', 'regular'),
-})`
+})<{ $showAccess?: boolean }>`
   display: none;
 
   ${props =>
-    props.theme.media('sm')(`
+    props.theme.media('md')(`
       display: grid;
-      grid-template-columns: ${CONTENTS_GRID_COLUMNS};
+      grid-template-columns: ${contentsGridColumns(props.$showAccess)};
       column-gap: 10px;
 
       > * {
@@ -144,11 +159,11 @@ export const ContentsHeaderRow = styled.div.attrs({
 `;
 
 // The "Show N more rows" control + results summary below the tree. Always
-// 2 cells (unlike ContentsRow's 3 Name/Reference/Level), so it's its own
+// 2 cells (unlike ContentsRow's Name/Reference/Level/Access), so it's its own
 // component rather than reusing ContentsRow's nth-child-based rules
 export const ContentsFooterRow = styled.div.attrs({
   className: typography('body', 'sm', 'regular'),
-})`
+})<{ $showAccess?: boolean }>`
   display: flex;
   flex-direction: column-reverse;
   ${props => props.theme.makeSpacePropertyValues('xs', ['row-gap'])}
@@ -173,9 +188,9 @@ export const ContentsFooterRow = styled.div.attrs({
   }
 
   ${props =>
-    props.theme.media('sm')(`
+    props.theme.media('md')(`
       display: grid;
-      grid-template-columns: ${CONTENTS_GRID_COLUMNS};
+      grid-template-columns: ${contentsGridColumns(props.$showAccess)};
       column-gap: 10px;
 
       > * {
@@ -198,10 +213,10 @@ export const ContentsRowSummaryCell = styled.span`
   padding-left: ${props => 10 + nameCellTextIndent(props.theme.spacingUnit)}px;
 
   ${props =>
-    props.theme.media('sm')(`
+    props.theme.media('md')(`
       color: inherit;
       padding-left: 0;
-      grid-column: 2 / span 2;
+      grid-column: 2 / -1;
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -219,7 +234,7 @@ export const LevelCell = styled.span`
   vertical-align: middle;
 
   ${props =>
-    props.theme.media('sm')(`
+    props.theme.media('md')(`
       .icon {
         display: none;
       }
@@ -241,12 +256,12 @@ export const NameCell = styled.span`
   /* > targets just the folder/file icon, not the chevron nested inside
      TreeControl - that one has to stay, it's the expand/collapse control.
      The folder/file icon's redundant now LevelCell has its own, so it's
-     hidden below 'sm'. */
+     hidden below 'md'. */
   > .icon {
     display: none;
 
     ${props =>
-      props.theme.media('sm')(`
+      props.theme.media('md')(`
         display: inline-block;
       `)}
   }

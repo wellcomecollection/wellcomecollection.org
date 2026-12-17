@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, ReactNode } from 'react';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import {
@@ -22,6 +22,7 @@ import {
   UiTreeNode,
 } from '@weco/content/views/pages/works/work/work.types';
 
+import { getAccessLabel } from './ArchiveCollection.Contents.helpers';
 import {
   ChevronSpacer,
   compactControlDimensions,
@@ -29,6 +30,18 @@ import {
   LevelCell,
   NameCell,
 } from './ArchiveCollection.ContentsTree.styles';
+
+// Deeply nested reference numbers (e.g. PP/CRI/L/1/8/27/3/3/18/2) are wider
+// than the Reference column and have no spaces to wrap at, so they'd spill
+// into the Level column. <wbr> lets them wrap after a slash without adding
+// a character, so copying the reference still gives the original.
+function withBreaksAfterSlashes(referenceNumber: string): ReactNode[] {
+  return referenceNumber
+    .split('/')
+    .flatMap((part, index, parts) =>
+      index < parts.length - 1 ? [part, '/', <wbr key={index} />] : [part]
+    );
+}
 
 type ContentsTreeItemRendererProps = {
   item: UiTreeNode;
@@ -38,6 +51,7 @@ type ContentsTreeItemRendererProps = {
   highlightCondition?: 'primary' | 'secondary';
   isDarkMode?: boolean;
   rowIndexById?: Record<string, number>;
+  showAccess?: boolean;
 };
 
 const ContentsTreeItemRenderer: FunctionComponent<
@@ -50,6 +64,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
   highlightCondition,
   isDarkMode,
   rowIndexById,
+  showAccess,
 }) => {
   const { isEnhanced } = useAppContext();
 
@@ -87,6 +102,7 @@ const ContentsTreeItemRenderer: FunctionComponent<
       $isEvenRow={rowIndex !== undefined && rowIndex % 2 === 0}
       $indentPx={indentPx}
       $hasControl={hasControl}
+      $showAccess={showAccess}
     >
       <NameCell>
         {isEnhanced && hasControl ? (
@@ -129,7 +145,9 @@ const ContentsTreeItemRenderer: FunctionComponent<
         </NextLink>
       </NameCell>
 
-      <span>{data.referenceNumber}</span>
+      <span>
+        {data.referenceNumber && withBreaksAfterSlashes(data.referenceNumber)}
+      </span>
 
       <LevelCell>
         <Icon
@@ -140,6 +158,8 @@ const ContentsTreeItemRenderer: FunctionComponent<
         />
         {getWorkLevelLabel(data.type)}
       </LevelCell>
+
+      {showAccess && <span>{getAccessLabel(data) ?? '--'}</span>}
     </ContentsRow>
   );
 };
