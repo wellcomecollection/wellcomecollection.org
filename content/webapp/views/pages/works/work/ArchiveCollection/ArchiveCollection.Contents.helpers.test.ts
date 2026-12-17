@@ -126,6 +126,16 @@ describe('getAccessLabel', () => {
   });
 });
 
+// Shaped like an entry in `parts`: no items or availabilities
+const makePart = (id: string, type: TreeDataWork['type'] = 'Work') =>
+  ({
+    id,
+    title: id,
+    alternativeTitles: [],
+    referenceNumber: `PP/CRI/K/1/${id}`,
+    type,
+  }) as TreeDataWork;
+
 describe('getRowAriaLabelWithAccess', () => {
   it('adds the access label to the row label', () => {
     expect(
@@ -146,17 +156,13 @@ describe('getRowAriaLabelWithAccess', () => {
       })
     ).toBe('Newspaper clipping, reference number PP/TLC/A, Section');
   });
-});
 
-// Shaped like an entry in `parts`: no items or availabilities
-const makePart = (id: string, type: TreeDataWork['type'] = 'Work') =>
-  ({
-    id,
-    title: id,
-    alternativeTitles: [],
-    referenceNumber: `PP/CRI/K/1/${id}`,
-    type,
-  }) as TreeDataWork;
+  it('leaves the access label out while the row is waiting for its items', () => {
+    expect(
+      getRowAriaLabelWithAccess({ openStatus: false, data: makePart('a') })
+    ).toBe('a, reference number PP/CRI/K/1/a, Item');
+  });
+});
 
 describe('getAccessCellText', () => {
   it('is empty for a work whose items have not been fetched', () => {

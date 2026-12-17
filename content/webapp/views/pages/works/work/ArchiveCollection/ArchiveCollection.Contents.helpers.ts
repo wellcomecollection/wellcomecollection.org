@@ -107,7 +107,11 @@ export function addItemsToTree(
 
 // The column header is aria-hidden, so each row's label reads out its cells
 export function getRowAriaLabelWithAccess(item: UiTreeNode): string {
-  const accessLabel = getAccessLabel(item.data as TreeDataWork);
+  const work = item.data as TreeDataWork;
+
+  // Matches the blank Access cell, rather than announcing a label for items
+  // we don't know about yet
+  const accessLabel = isAwaitingItems(work) ? undefined : getAccessLabel(work);
   const label = getAriaLabel(item);
   return accessLabel ? `${label}, ${accessLabel}` : label;
 }
