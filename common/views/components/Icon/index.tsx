@@ -58,6 +58,7 @@ const Wrapper = styled.span.attrs({
 
 type Props = {
   icon: IconSvg;
+  brandIcon?: BrandIconSvg;
   rotate?: number;
   iconColor?: ThemeColor;
   matchText?: boolean;
@@ -88,6 +89,7 @@ const renderBrandIcon = (BrandSvg: BrandIconSvg) => {
 
 const Icon: FunctionComponent<Props> = ({
   icon,
+  brandIcon: brandIconOverride,
   rotate,
   iconColor,
   matchText,
@@ -96,7 +98,9 @@ const Icon: FunctionComponent<Props> = ({
   attrs = {},
 }: Props) => {
   const { brandIcons: showBrandIcons } = useFeatureFlags();
-  const brandIconSvg = showBrandIcons ? brandIcons.get(icon) : undefined;
+  const brandIconSvg = showBrandIcons
+    ? (brandIconOverride ?? brandIcons.get(icon))
+    : undefined;
   const brandIcon = brandIconSvg && renderBrandIcon(brandIconSvg);
   const brandIconSize = brandIcon?.size;
 
