@@ -1,16 +1,30 @@
-import { FunctionComponent, useEffect, useState } from 'react';
+import Router from 'next/router';
+import { FunctionComponent, useEffect, useRef, useState } from 'react';
 
 import {
   CookieConsentEvent,
   getConsentState,
 } from '@weco/common/services/app/civic-uk';
+import { BetaTestPaths } from '@weco/toggles';
+
+import { hotjarSurveyEvent } from './hotjar-survey-event';
 
 const HOTJAR_ID = 3858;
 const HOTJAR_SV = 6;
 
-export const HotjarLoader: FunctionComponent = () => {
+type WindowWithHotjar = Window & {
+  hj?: (...args: unknown[]) => void;
+};
+
+type Props = {
+  betaTestPaths?: BetaTestPaths;
+};
+
+export const HotjarLoader: FunctionComponent<Props> = ({ betaTestPaths }) => {
   const [hasConsent, setHasConsent] = useState<boolean>(false);
   const [scriptLoaded, setScriptLoaded] = useState<boolean>(false);
+  const latestPaths = useRef(betaTestPaths);
+  latestPaths.current = betaTestPaths;
 
   useEffect(() => {
     // Check initial consent state from cookie
@@ -65,6 +79,32 @@ export const HotjarLoader: FunctionComponent = () => {
       })(window, document, 'https://static.hotjar.com/c/hotjar-', '.js?sv=');
     }
   }, [hasConsent, scriptLoaded]);
+
+  // routeChangeComplete runs once the new page's test paths have arrived.
+  // Router rather than useRouter(), whose object is a copy from one render and
+  // would keep the first page's route in this listener.
+  useEffect(() => {
+    if (!scriptLoaded) return;
+
+    const sendSurveyEvent = (url: string) => {
+      const tests = latestPaths.current;
+
+      // No serverData: an error page, where no survey shows
+      if (!tests) return;
+
+      const { pathname } = new URL(url, window.location.origin);
+      const event = hotjarSurveyEvent({
+        pathname,
+        route: Router.pathname,
+        tests,
+      });
+      if (event) (window as WindowWithHotjar).hj?.('event', event);
+    };
+
+    sendSurveyEvent(window.location.href);
+    Router.events.on('routeChangeComplete', sendSurveyEvent);
+    return () => Router.events.off('routeChangeComplete', sendSurveyEvent);
+  }, [scriptLoaded]);
 
   // This component doesn't render anything
   return null;
