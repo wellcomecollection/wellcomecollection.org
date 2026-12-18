@@ -28,6 +28,9 @@ Disallow: /
 User-agent: cohere-ai
 Disallow: /
 
+User-agent: ExaSearchBot
+Disallow: /
+
 User-agent: GPTBot
 Disallow: /
 
