@@ -71,13 +71,9 @@ module "stage_wc_org_cloudfront_distribution" {
   # user-triggered AI agents untouched.
   enable_works_fabricated_ua_block = true
 
-  # Caps traffic on the works.www alias, which only a crawler uses, as one
-  # budget, so it stops filling the shared US rate limit.
-  enable_works_www_rate_limit = true
-
-  # A crawler fills geo-rate-limit-APAC's shared budget most of the day; its
-  # own budget leaves it for readers.
-  enable_apac_crawler_budgets = true
+  # A crawler fleet fills the APAC and US budgets; its own budget leaves them
+  # for readers.
+  enable_bot_fleet_rate_limit = true
 
   # APAC /works budget (platform-infrastructure#730). Stage admits no APAC
   # traffic, so it can only be tested on e2e.
