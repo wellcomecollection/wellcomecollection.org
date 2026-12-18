@@ -1474,25 +1474,39 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
         // We have seen significant bot traffic from these regions, so we
         // rate limit to a lower threshold. /works has its own budget while
-        // apac-works-budget blocks or shows a CAPTCHA.
+        // apac-works-budget blocks or shows a CAPTCHA. Not /_next/static/,
+        // as for the US limit: page assets filled the shared budget.
         scope_down_statement {
-          dynamic "geo_match_statement" {
-            for_each = contains(["block", "captcha"], var.apac_works_budget_action) ? [] : [1]
-            content {
-              country_codes = local.apac_rate_limit_countries
+          and_statement {
+            statement {
+              geo_match_statement {
+                country_codes = local.apac_rate_limit_countries
+              }
             }
-          }
 
-          dynamic "and_statement" {
-            for_each = contains(["block", "captcha"], var.apac_works_budget_action) ? [1] : []
-            content {
-              statement {
-                geo_match_statement {
-                  country_codes = local.apac_rate_limit_countries
+            statement {
+              not_statement {
+                statement {
+                  byte_match_statement {
+                    positional_constraint = "STARTS_WITH"
+                    search_string         = "/_next/static/"
+
+                    field_to_match {
+                      uri_path {}
+                    }
+
+                    text_transformation {
+                      priority = 0
+                      type     = "NONE"
+                    }
+                  }
                 }
               }
+            }
 
-              statement {
+            dynamic "statement" {
+              for_each = contains(["block", "captcha"], var.apac_works_budget_action) ? [1] : []
+              content {
                 not_statement {
                   statement {
                     regex_match_statement {
