@@ -85,7 +85,7 @@ module "prod_wc_org_cloudfront_distribution" {
 
   # A crawler fleet fills the APAC and US budgets; its own budget leaves them
   # for readers.
-  enable_fleet_rate_limit = true
+  enable_bot_fleet_rate_limit = true
 
   # APAC /works budget (platform-infrastructure#730): a CAPTCHA once APAC
   # /works passes the limit, which also takes /works out of the shared APAC limit.

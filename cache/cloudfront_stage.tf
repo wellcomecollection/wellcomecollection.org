@@ -73,7 +73,7 @@ module "stage_wc_org_cloudfront_distribution" {
 
   # A crawler fleet fills the APAC and US budgets; its own budget leaves them
   # for readers.
-  enable_fleet_rate_limit = true
+  enable_bot_fleet_rate_limit = true
 
   # APAC /works budget (platform-infrastructure#730). Stage admits no APAC
   # traffic, so it can only be tested on e2e.

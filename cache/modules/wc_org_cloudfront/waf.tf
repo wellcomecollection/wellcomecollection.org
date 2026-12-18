@@ -1056,9 +1056,9 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // a real browser apart from a script posing as one. Runs before
   // items-challenge so the fleet is blocked rather than challenged first.
   dynamic "rule" {
-    for_each = var.enable_fleet_rate_limit ? [1] : []
+    for_each = var.enable_bot_fleet_rate_limit ? [1] : []
     content {
-      name     = "fleet-rate-limit"
+      name     = "bot-fleet-rate-limit"
       priority = 17
 
       action {
@@ -1073,80 +1073,116 @@ resource "aws_wafv2_web_acl" "wc_org" {
         rate_based_statement {
           aggregate_key_type    = "CONSTANT"
           evaluation_window_sec = 60
-          limit                 = var.fleet_rate_limit
+          limit                 = var.bot_fleet_rate_limit
 
           scope_down_statement {
-            and_statement {
+            or_statement {
+              # In APAC it crawls any page.
               statement {
-                or_statement {
+                and_statement {
                   statement {
                     geo_match_statement {
                       country_codes = local.apac_rate_limit_countries
                     }
                   }
 
-                  # Outside APAC it crawls item pages, from US and Mexican
-                  # proxies (about 800k a day on 2026-12-17).
                   statement {
-                    and_statement {
-                      statement {
-                        geo_match_statement {
-                          country_codes = ["US", "MX"]
+                    regex_match_statement {
+                      regex_string = local.crawler_fleet_ja4_regex
+
+                      field_to_match {
+                        ja4_fingerprint {
+                          fallback_behavior = "NO_MATCH"
                         }
                       }
 
-                      statement {
-                        regex_match_statement {
-                          regex_string = "^(/_next/data/[^/]+)?/works/[^/]+/items(\\.json)?$"
+                      text_transformation {
+                        priority = 0
+                        type     = "NONE"
+                      }
+                    }
+                  }
 
-                          field_to_match {
-                            uri_path {}
-                          }
+                  # The JA4 is ordinary Chrome's, so the language narrows it to the
+                  # fleet. Readers with this Chrome set to zh-CN share its budget.
+                  statement {
+                    byte_match_statement {
+                      positional_constraint = "EXACTLY"
+                      search_string         = "zh-cn,zh;q=0.9"
 
-                          text_transformation {
-                            priority = 0
-                            type     = "NONE"
-                          }
+                      field_to_match {
+                        single_header {
+                          name = "accept-language"
                         }
+                      }
+
+                      text_transformation {
+                        priority = 0
+                        type     = "LOWERCASE"
                       }
                     }
                   }
                 }
               }
 
+              # Outside APAC it crawls item pages, from US and Mexican proxies
+              # (about 800k a day on 2026-12-17).
               statement {
-                regex_match_statement {
-                  regex_string = local.crawler_fleet_ja4_regex
-
-                  field_to_match {
-                    ja4_fingerprint {
-                      fallback_behavior = "NO_MATCH"
+                and_statement {
+                  statement {
+                    geo_match_statement {
+                      country_codes = ["US", "MX"]
                     }
                   }
 
-                  text_transformation {
-                    priority = 0
-                    type     = "NONE"
-                  }
-                }
-              }
+                  statement {
+                    regex_match_statement {
+                      regex_string = "^(/_next/data/[^/]+)?/works/[^/]+/items(\\.json)?$"
 
-              # The JA4 is ordinary Chrome's, so the language narrows it to the
-              # fleet. Readers with this Chrome set to zh-CN share its budget.
-              statement {
-                byte_match_statement {
-                  positional_constraint = "EXACTLY"
-                  search_string         = "zh-cn,zh;q=0.9"
+                      field_to_match {
+                        uri_path {}
+                      }
 
-                  field_to_match {
-                    single_header {
-                      name = "accept-language"
+                      text_transformation {
+                        priority = 0
+                        type     = "NONE"
+                      }
                     }
                   }
 
-                  text_transformation {
-                    priority = 0
-                    type     = "LOWERCASE"
+                  statement {
+                    regex_match_statement {
+                      regex_string = local.crawler_fleet_ja4_regex
+
+                      field_to_match {
+                        ja4_fingerprint {
+                          fallback_behavior = "NO_MATCH"
+                        }
+                      }
+
+                      text_transformation {
+                        priority = 0
+                        type     = "NONE"
+                      }
+                    }
+                  }
+
+                  statement {
+                    byte_match_statement {
+                      positional_constraint = "EXACTLY"
+                      search_string         = "zh-cn,zh;q=0.9"
+
+                      field_to_match {
+                        single_header {
+                          name = "accept-language"
+                        }
+                      }
+
+                      text_transformation {
+                        priority = 0
+                        type     = "LOWERCASE"
+                      }
+                    }
                   }
                 }
               }
@@ -1158,7 +1194,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
       visibility_config {
         cloudwatch_metrics_enabled = true
         sampled_requests_enabled   = true
-        metric_name                = "fleet-rate-limit-${var.namespace}"
+        metric_name                = "bot-fleet-rate-limit-${var.namespace}"
       }
     }
   }
@@ -1340,7 +1376,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // scope, since requests under this limit would still count there. A
   // CAPTCHA rather than a block lets readers through while crawlers fill it:
   // the October 2026 geo CAPTCHA stopped these JS-capable crawlers at the
-  // puzzle (wellcomecollection.org#13665). Runs after fleet-rate-limit:
+  // puzzle (wellcomecollection.org#13665). Runs after bot-fleet-rate-limit:
   // that fleet solved the CAPTCHA (98% of attempts on 2026-12-15) only to be
   // blocked by its own budget next.
   dynamic "rule" {

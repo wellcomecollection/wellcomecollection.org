@@ -158,7 +158,7 @@ variable "concepts_budget_limit" {
   description = "Requests a minute to /concepts/<id> pages, from everyone together, before concepts-budget acts. Normal peaks were about 550 a minute and crawler waves 1,200 to 3,000 in November and December 2026."
 }
 
-variable "enable_fleet_rate_limit" {
+variable "enable_bot_fleet_rate_limit" {
   type        = bool
   default     = false
   description = "Give an identified crawler fleet its own shared rate budget (APAC on any page, the US and Mexico on item pages), so it stops filling the regional budgets readers rely on."
@@ -192,10 +192,10 @@ variable "apac_works_captcha_immunity_seconds" {
   }
 }
 
-variable "fleet_rate_limit" {
+variable "bot_fleet_rate_limit" {
   type        = number
   default     = 30
-  description = "Requests a minute allowed to fleet-rate-limit before it answers 429. These requests also count towards the regional limits, so keep it well under them."
+  description = "Requests a minute allowed to bot-fleet-rate-limit before it answers 429. These requests also count towards the regional limits, so keep it well under them."
 }
 
 variable "bot_control_inspection_level" {
