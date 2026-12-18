@@ -141,18 +141,6 @@ variable "enable_works_fabricated_ua_block" {
   description = "Block fabricated-browser traffic on /works*, /images* and /concepts*: a browser-posing User-Agent with no Accept-Language and no self-identification. Exempts honest crawlers, link-preview fetchers and user-triggered AI agents. Prove on stage before enabling elsewhere."
 }
 
-variable "enable_works_www_rate_limit" {
-  type        = bool
-  default     = false
-  description = "Rate-limit, as one shared budget, requests to the works.www alias or with a works.www Referer, ahead of the shared US limit."
-}
-
-variable "works_www_rate_limit" {
-  type        = number
-  default     = 300
-  description = "Requests a minute allowed in total for works-www-rate-limit before it answers 429."
-}
-
 variable "concepts_budget_action" {
   type        = string
   default     = "off"
@@ -170,10 +158,10 @@ variable "concepts_budget_limit" {
   description = "Requests a minute to /concepts/<id> pages, from everyone together, before concepts-budget acts. Normal peaks were about 550 a minute and crawler waves 1,200 to 3,000 in November and December 2026."
 }
 
-variable "enable_apac_crawler_budgets" {
+variable "enable_fleet_rate_limit" {
   type        = bool
   default     = false
-  description = "Give an identified crawler its own shared rate budget ahead of geo-rate-limit-APAC, so it stops filling the regional budget readers rely on."
+  description = "Give an identified crawler fleet its own shared rate budget (APAC on any page, the US and Mexico on item pages), so it stops filling the regional budgets readers rely on."
 }
 
 variable "apac_works_budget_action" {
@@ -204,10 +192,10 @@ variable "apac_works_captcha_immunity_seconds" {
   }
 }
 
-variable "apac_crawler_rate_limit" {
+variable "fleet_rate_limit" {
   type        = number
   default     = 30
-  description = "Requests a minute allowed to each APAC crawler budget before it answers 429. These requests also count towards geo-rate-limit-APAC, so keep it well under that limit."
+  description = "Requests a minute allowed to fleet-rate-limit before it answers 429. These requests also count towards the regional limits, so keep it well under them."
 }
 
 variable "bot_control_inspection_level" {

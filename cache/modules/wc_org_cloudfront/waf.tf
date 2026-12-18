@@ -1056,9 +1056,9 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // a real browser apart from a script posing as one. Runs before
   // items-challenge so the fleet is blocked rather than challenged first.
   dynamic "rule" {
-    for_each = var.enable_apac_crawler_budgets ? [1] : []
+    for_each = var.enable_fleet_rate_limit ? [1] : []
     content {
-      name     = "apac-fleet-rate-limit"
+      name     = "fleet-rate-limit"
       priority = 17
 
       action {
@@ -1073,7 +1073,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
         rate_based_statement {
           aggregate_key_type    = "CONSTANT"
           evaluation_window_sec = 60
-          limit                 = var.apac_crawler_rate_limit
+          limit                 = var.fleet_rate_limit
 
           scope_down_statement {
             and_statement {
@@ -1158,7 +1158,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
       visibility_config {
         cloudwatch_metrics_enabled = true
         sampled_requests_enabled   = true
-        metric_name                = "apac-fleet-rate-limit-${var.namespace}"
+        metric_name                = "fleet-rate-limit-${var.namespace}"
       }
     }
   }
@@ -1272,87 +1272,9 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
-  // Caps traffic on the works.www alias, which only a crawler uses: it
-  // spreads over tens of thousands of addresses (so per-IP limits miss it)
-  // and fills geo-rate-limit-USA's shared US budget, getting real US readers
-  // 429s. Matches the alias host, and the works.www Referer its page
-  // renderer sends when fetching assets from content.www (the site's assets
-  // host, which readers use, so it is not matched itself). Measured
-  // 2026-11-25: no reader traffic on the alias. Before the US limit so the
-  // crawler stops counting there.
-  dynamic "rule" {
-    for_each = var.enable_works_www_rate_limit ? [1] : []
-    content {
-      name     = "works-www-rate-limit"
-      priority = 20
-
-      action {
-        block {
-          custom_response {
-            response_code = 429
-          }
-        }
-      }
-
-      statement {
-        rate_based_statement {
-          aggregate_key_type    = "CONSTANT"
-          evaluation_window_sec = 60
-          limit                 = var.works_www_rate_limit
-
-          scope_down_statement {
-            or_statement {
-              statement {
-                byte_match_statement {
-                  positional_constraint = "STARTS_WITH"
-                  search_string         = "works.www."
-
-                  field_to_match {
-                    single_header {
-                      name = "host"
-                    }
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "LOWERCASE"
-                  }
-                }
-              }
-
-              statement {
-                byte_match_statement {
-                  positional_constraint = "CONTAINS"
-                  search_string         = "//works.www.wellcomecollection.org"
-
-                  field_to_match {
-                    single_header {
-                      name = "referer"
-                    }
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "LOWERCASE"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      visibility_config {
-        cloudwatch_metrics_enabled = true
-        sampled_requests_enabled   = true
-        metric_name                = "works-www-rate-limit-${var.namespace}"
-      }
-    }
-  }
-
   rule {
     name     = "geo-rate-limit-USA"
-    priority = 21
+    priority = 20
 
     action {
       block {
@@ -1418,14 +1340,14 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // scope, since requests under this limit would still count there. A
   // CAPTCHA rather than a block lets readers through while crawlers fill it:
   // the October 2026 geo CAPTCHA stopped these JS-capable crawlers at the
-  // puzzle (wellcomecollection.org#13665). Runs after apac-fleet-rate-limit:
+  // puzzle (wellcomecollection.org#13665). Runs after fleet-rate-limit:
   // that fleet solved the CAPTCHA (98% of attempts on 2026-12-15) only to be
   // blocked by its own budget next.
   dynamic "rule" {
     for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
       name     = "apac-works-budget"
-      priority = 22
+      priority = 21
 
       action {
         dynamic "count" {
@@ -1498,7 +1420,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-APAC"
-    priority = 23
+    priority = 22
 
     action {
       block {
@@ -1567,7 +1489,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-LATAM"
-    priority = 24
+    priority = 23
 
     action {
       block {
@@ -1604,7 +1526,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "blanket-rate-limiting"
-    priority = 25
+    priority = 24
 
     action {
       block {}
@@ -1626,7 +1548,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "restrictive-rate-limiting"
-    priority = 26
+    priority = 25
 
     action {
       block {}
@@ -1664,7 +1586,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-crs
   rule {
     name     = "core-rule-group"
-    priority = 27
+    priority = 26
 
     override_action {
       none {}
@@ -1687,7 +1609,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html#aws-managed-rule-groups-use-case-sql-db
   rule {
     name     = "sqli-rule-group"
-    priority = 28
+    priority = 27
 
     override_action {
       none {}
@@ -1721,7 +1643,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-known-bad-inputs
   rule {
     name     = "known-bad-inputs-rule-group"
-    priority = 29
+    priority = 28
 
     override_action {
       none {}
@@ -1745,7 +1667,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // /search once the group is scoped down for targeted inspection.
   rule {
     name     = "seo-user-agent-block"
-    priority = 30
+    priority = 29
 
     action {
       block {}
@@ -1782,7 +1704,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.count_hosts) > 0 ? [1] : []
     content {
       name     = "host-count"
-      priority = 31
+      priority = 30
 
       action {
         count {}
@@ -1821,7 +1743,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {
       name     = "blocked-user-agent"
-      priority = 32
+      priority = 31
 
       action {
         block {}
@@ -1864,7 +1786,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_search_sqli_exemption ? [1] : []
     content {
       name     = "sqli-query-arguments-block"
-      priority = 33
+      priority = 32
 
       action {
         block {}
