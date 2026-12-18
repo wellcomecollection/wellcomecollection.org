@@ -79,9 +79,6 @@ module "stage_wc_org_cloudfront_distribution" {
   # own budget leaves it for readers.
   enable_apac_crawler_budgets = true
 
-  # The same crawler on item pages from the US and Mexico.
-  enable_fleet_items_budget = true
-
   # APAC /works budget (platform-infrastructure#730). Stage admits no APAC
   # traffic, so it can only be tested on e2e.
   apac_works_budget_action = "captcha"

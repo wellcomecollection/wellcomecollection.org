@@ -176,12 +176,6 @@ variable "enable_apac_crawler_budgets" {
   description = "Give an identified crawler its own shared rate budget ahead of geo-rate-limit-APAC, so it stops filling the regional budget readers rely on."
 }
 
-variable "enable_fleet_items_budget" {
-  type        = bool
-  default     = false
-  description = "Give apac-fleet-rate-limit's crawler a shared rate budget on item pages from the US and Mexico."
-}
-
 variable "apac_works_budget_action" {
   type        = string
   default     = "off"

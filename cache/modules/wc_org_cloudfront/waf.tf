@@ -1047,15 +1047,18 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
-  // The apac-fleet-rate-limit crawler also loads item pages from US and
-  // Mexican proxies (about 800k requests a day on 17 Dec 2026), solving
-  // items-challenge. Item pages are almost all it requests from there, and a
-  // reader who matches loses item availability rather than the page. Runs
-  // before items-challenge so the fleet is not challenged first.
+  // Own budget for a crawler that filled geo-rate-limit-APAC's shared budget:
+  // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
+  // (measured 2026-11-29). Its requests under this limit still count towards
+  // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
+  // blocks climb again, check the JA4s in the WAF logs first. A JA4 is a
+  // fingerprint of how the client sets up its HTTPS connection, which tells
+  // a real browser apart from a script posing as one. Runs before
+  // items-challenge so the fleet is blocked rather than challenged first.
   dynamic "rule" {
-    for_each = var.enable_fleet_items_budget ? [1] : []
+    for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
-      name     = "fleet-items-rate-limit"
+      name     = "apac-fleet-rate-limit"
       priority = 17
 
       action {
@@ -1075,22 +1078,38 @@ resource "aws_wafv2_web_acl" "wc_org" {
           scope_down_statement {
             and_statement {
               statement {
-                geo_match_statement {
-                  country_codes = ["US", "MX"]
-                }
-              }
-
-              statement {
-                regex_match_statement {
-                  regex_string = "^(/_next/data/[^/]+)?/works/[^/]+/items(\\.json)?$"
-
-                  field_to_match {
-                    uri_path {}
+                or_statement {
+                  statement {
+                    geo_match_statement {
+                      country_codes = local.apac_rate_limit_countries
+                    }
                   }
 
-                  text_transformation {
-                    priority = 0
-                    type     = "NONE"
+                  # Outside APAC it crawls item pages, from US and Mexican
+                  # proxies (about 800k a day on 2026-12-17).
+                  statement {
+                    and_statement {
+                      statement {
+                        geo_match_statement {
+                          country_codes = ["US", "MX"]
+                        }
+                      }
+
+                      statement {
+                        regex_match_statement {
+                          regex_string = "^(/_next/data/[^/]+)?/works/[^/]+/items(\\.json)?$"
+
+                          field_to_match {
+                            uri_path {}
+                          }
+
+                          text_transformation {
+                            priority = 0
+                            type     = "NONE"
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -1112,6 +1131,8 @@ resource "aws_wafv2_web_acl" "wc_org" {
                 }
               }
 
+              # The JA4 is ordinary Chrome's, so the language narrows it to the
+              # fleet. Readers with this Chrome set to zh-CN share its budget.
               statement {
                 byte_match_statement {
                   positional_constraint = "EXACTLY"
@@ -1137,7 +1158,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
       visibility_config {
         cloudwatch_metrics_enabled = true
         sampled_requests_enabled   = true
-        metric_name                = "fleet-items-rate-limit-${var.namespace}"
+        metric_name                = "apac-fleet-rate-limit-${var.namespace}"
       }
     }
   }
@@ -1389,90 +1410,6 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
-  // Own budget for a crawler that filled geo-rate-limit-APAC's shared budget:
-  // a headless Chrome fleet sending zh-CN on proxies in HK, SG and CN
-  // (measured 2026-11-29). Its requests under this limit still count towards
-  // the APAC budget, so keep the limit low. Fingerprints can change; if APAC
-  // blocks climb again, check the JA4s in the WAF logs first. A JA4 is a
-  // fingerprint of how the client sets up its HTTPS connection, which tells
-  // a real browser apart from a script posing as one.
-  dynamic "rule" {
-    for_each = var.enable_apac_crawler_budgets ? [1] : []
-    content {
-      name     = "apac-fleet-rate-limit"
-      priority = 22
-
-      action {
-        block {
-          custom_response {
-            response_code = 429
-          }
-        }
-      }
-
-      statement {
-        rate_based_statement {
-          aggregate_key_type    = "CONSTANT"
-          evaluation_window_sec = 60
-          limit                 = var.apac_crawler_rate_limit
-
-          scope_down_statement {
-            and_statement {
-              statement {
-                geo_match_statement {
-                  country_codes = local.apac_rate_limit_countries
-                }
-              }
-
-              statement {
-                regex_match_statement {
-                  regex_string = local.crawler_fleet_ja4_regex
-
-                  field_to_match {
-                    ja4_fingerprint {
-                      fallback_behavior = "NO_MATCH"
-                    }
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "NONE"
-                  }
-                }
-              }
-
-              # The JA4 is ordinary Chrome's, so the language narrows it to the
-              # fleet. Readers with this Chrome set to zh-CN share its budget.
-              statement {
-                byte_match_statement {
-                  positional_constraint = "EXACTLY"
-                  search_string         = "zh-cn,zh;q=0.9"
-
-                  field_to_match {
-                    single_header {
-                      name = "accept-language"
-                    }
-                  }
-
-                  text_transformation {
-                    priority = 0
-                    type     = "LOWERCASE"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      visibility_config {
-        cloudwatch_metrics_enabled = true
-        sampled_requests_enabled   = true
-        metric_name                = "apac-fleet-rate-limit-${var.namespace}"
-      }
-    }
-  }
-
   // APAC /works budget (platform-infrastructure#730). Crawlers that pass the
   // geo challenge (88% of the APAC limit's blocks carried a WAF token on
   // 2026-12-13) fill geo-rate-limit-APAC, mostly on /works, so readers on any
@@ -1488,7 +1425,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
       name     = "apac-works-budget"
-      priority = 23
+      priority = 22
 
       action {
         dynamic "count" {
@@ -1561,7 +1498,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-APAC"
-    priority = 24
+    priority = 23
 
     action {
       block {
@@ -1630,7 +1567,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-LATAM"
-    priority = 25
+    priority = 24
 
     action {
       block {
@@ -1667,7 +1604,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "blanket-rate-limiting"
-    priority = 26
+    priority = 25
 
     action {
       block {}
@@ -1689,7 +1626,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "restrictive-rate-limiting"
-    priority = 27
+    priority = 26
 
     action {
       block {}
@@ -1727,7 +1664,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-crs
   rule {
     name     = "core-rule-group"
-    priority = 28
+    priority = 27
 
     override_action {
       none {}
@@ -1750,7 +1687,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html#aws-managed-rule-groups-use-case-sql-db
   rule {
     name     = "sqli-rule-group"
-    priority = 29
+    priority = 28
 
     override_action {
       none {}
@@ -1784,7 +1721,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-known-bad-inputs
   rule {
     name     = "known-bad-inputs-rule-group"
-    priority = 30
+    priority = 29
 
     override_action {
       none {}
@@ -1808,7 +1745,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // /search once the group is scoped down for targeted inspection.
   rule {
     name     = "seo-user-agent-block"
-    priority = 31
+    priority = 30
 
     action {
       block {}
@@ -1845,7 +1782,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.count_hosts) > 0 ? [1] : []
     content {
       name     = "host-count"
-      priority = 32
+      priority = 31
 
       action {
         count {}
@@ -1884,7 +1821,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {
       name     = "blocked-user-agent"
-      priority = 33
+      priority = 32
 
       action {
         block {}
@@ -1927,7 +1864,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_search_sqli_exemption ? [1] : []
     content {
       name     = "sqli-query-arguments-block"
-      priority = 34
+      priority = 33
 
       action {
         block {}
