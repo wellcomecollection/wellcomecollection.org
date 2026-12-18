@@ -2,7 +2,7 @@
 # default region. The Chatbot topic renders the alarm in Slack.
 resource "aws_cloudwatch_metric_alarm" "prod_cloudfront_5xx" {
   alarm_name          = "wc-org-prod-cloudfront-5xx-alarm"
-  alarm_description   = "[component=${local.alarm_component} severity=high] wellcomecollection.org is serving over 2% 5xx responses"
+  alarm_description   = "[component=${local.alarm_component} severity=high] wellcomecollection.org is serving over 2% 5xx responses to visitors. If wc-org-prod-origin-5xx-alarm is firing too, the apps are failing and stale pages are not covering it. If only this one is, CloudFront may not be reaching the apps at all."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
   metric_name         = "5xxErrorRate"
