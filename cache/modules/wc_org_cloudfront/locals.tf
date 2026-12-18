@@ -8,6 +8,11 @@ locals {
   # Shared by geo-rate-limit-APAC and the crawler budgets that sit ahead of it.
   apac_rate_limit_countries = ["CN", "SG", "HK", "VN"]
 
+  # apac-fleet-rate-limit and fleet-items-rate-limit's crawler. Its JA4 suffix
+  # rotates since 2026-12-18; the prefix alone is shared with ordinary Chrome,
+  # so the rules also need its exact Accept-Language.
+  crawler_fleet_ja4_regex = "^(t13d1517h2_8daaf6152771_dcad5a053991|t13d1518h2_8daaf6152771_[0-9a-f]{12})$"
+
   # Work pages and their client-side navigation data, for apac-works-budget.
   works_path_regex = "^(/_next/data/[^/]+)?/works([/.]|$)"
 

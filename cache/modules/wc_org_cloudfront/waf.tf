@@ -1047,6 +1047,101 @@ resource "aws_wafv2_web_acl" "wc_org" {
     }
   }
 
+  // The apac-fleet-rate-limit crawler also loads item pages from US and
+  // Mexican proxies (about 800k requests a day on 17 Dec 2026), solving
+  // items-challenge. Item pages are almost all it requests from there, and a
+  // reader who matches loses item availability rather than the page. Runs
+  // before items-challenge so the fleet is not challenged first.
+  dynamic "rule" {
+    for_each = var.enable_fleet_items_budget ? [1] : []
+    content {
+      name     = "fleet-items-rate-limit"
+      priority = 17
+
+      action {
+        block {
+          custom_response {
+            response_code = 429
+          }
+        }
+      }
+
+      statement {
+        rate_based_statement {
+          aggregate_key_type    = "CONSTANT"
+          evaluation_window_sec = 60
+          limit                 = var.apac_crawler_rate_limit
+
+          scope_down_statement {
+            and_statement {
+              statement {
+                geo_match_statement {
+                  country_codes = ["US", "MX"]
+                }
+              }
+
+              statement {
+                regex_match_statement {
+                  regex_string = "^(/_next/data/[^/]+)?/works/[^/]+/items(\\.json)?$"
+
+                  field_to_match {
+                    uri_path {}
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "NONE"
+                  }
+                }
+              }
+
+              statement {
+                regex_match_statement {
+                  regex_string = local.crawler_fleet_ja4_regex
+
+                  field_to_match {
+                    ja4_fingerprint {
+                      fallback_behavior = "NO_MATCH"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "NONE"
+                  }
+                }
+              }
+
+              statement {
+                byte_match_statement {
+                  positional_constraint = "EXACTLY"
+                  search_string         = "zh-cn,zh;q=0.9"
+
+                  field_to_match {
+                    single_header {
+                      name = "accept-language"
+                    }
+                  }
+
+                  text_transformation {
+                    priority = 0
+                    type     = "LOWERCASE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        sampled_requests_enabled   = true
+        metric_name                = "fleet-items-rate-limit-${var.namespace}"
+      }
+    }
+  }
+
   // JS challenge on /works/<id>/items: since 2026-08-18 a headless fleet on
   // residential proxies (few requests per IP, current browser UAs and headers)
   // loads these pages, so nothing keyed on IP, UA or headers catches it.
@@ -1057,7 +1152,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_items_challenge ? [1] : []
     content {
       name     = "items-challenge"
-      priority = 17
+      priority = 18
 
       action {
         challenge {}
@@ -1103,7 +1198,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.concepts_budget_action == "off" ? [] : [1]
     content {
       name     = "concepts-budget"
-      priority = 18
+      priority = 19
 
       action {
         dynamic "count" {
@@ -1168,7 +1263,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_works_www_rate_limit ? [1] : []
     content {
       name     = "works-www-rate-limit"
-      priority = 19
+      priority = 20
 
       action {
         block {
@@ -1236,7 +1331,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-USA"
-    priority = 20
+    priority = 21
 
     action {
       block {
@@ -1305,7 +1400,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_apac_crawler_budgets ? [1] : []
     content {
       name     = "apac-fleet-rate-limit"
-      priority = 21
+      priority = 22
 
       action {
         block {
@@ -1330,9 +1425,8 @@ resource "aws_wafv2_web_acl" "wc_org" {
               }
 
               statement {
-                byte_match_statement {
-                  positional_constraint = "EXACTLY"
-                  search_string         = "t13d1517h2_8daaf6152771_dcad5a053991"
+                regex_match_statement {
+                  regex_string = local.crawler_fleet_ja4_regex
 
                   field_to_match {
                     ja4_fingerprint {
@@ -1394,7 +1488,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.apac_works_budget_action == "off" ? [] : [1]
     content {
       name     = "apac-works-budget"
-      priority = 22
+      priority = 23
 
       action {
         dynamic "count" {
@@ -1467,7 +1561,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-APAC"
-    priority = 23
+    priority = 24
 
     action {
       block {
@@ -1536,7 +1630,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "geo-rate-limit-LATAM"
-    priority = 24
+    priority = 25
 
     action {
       block {
@@ -1573,7 +1667,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "blanket-rate-limiting"
-    priority = 25
+    priority = 26
 
     action {
       block {}
@@ -1595,7 +1689,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
 
   rule {
     name     = "restrictive-rate-limiting"
-    priority = 26
+    priority = 27
 
     action {
       block {}
@@ -1633,7 +1727,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-crs
   rule {
     name     = "core-rule-group"
-    priority = 27
+    priority = 28
 
     override_action {
       none {}
@@ -1656,7 +1750,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html#aws-managed-rule-groups-use-case-sql-db
   rule {
     name     = "sqli-rule-group"
-    priority = 28
+    priority = 29
 
     override_action {
       none {}
@@ -1690,7 +1784,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // See: https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html#aws-managed-rule-groups-baseline-known-bad-inputs
   rule {
     name     = "known-bad-inputs-rule-group"
-    priority = 29
+    priority = 30
 
     override_action {
       none {}
@@ -1714,7 +1808,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
   // /search once the group is scoped down for targeted inspection.
   rule {
     name     = "seo-user-agent-block"
-    priority = 30
+    priority = 31
 
     action {
       block {}
@@ -1751,7 +1845,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.count_hosts) > 0 ? [1] : []
     content {
       name     = "host-count"
-      priority = 31
+      priority = 32
 
       action {
         count {}
@@ -1790,7 +1884,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = length(var.blocked_user_agent_patterns) > 0 ? [1] : []
     content {
       name     = "blocked-user-agent"
-      priority = 32
+      priority = 33
 
       action {
         block {}
@@ -1833,7 +1927,7 @@ resource "aws_wafv2_web_acl" "wc_org" {
     for_each = var.enable_search_sqli_exemption ? [1] : []
     content {
       name     = "sqli-query-arguments-block"
-      priority = 33
+      priority = 34
 
       action {
         block {}
