@@ -6,7 +6,7 @@
 # added to the total as well as the errors to keep the rate meaningful.
 resource "aws_cloudwatch_metric_alarm" "prod_origin_5xx" {
   alarm_name          = "wc-org-prod-origin-5xx-alarm"
-  alarm_description   = "[component=${local.alarm_component} severity=high] The wellcomecollection.org apps are returning over 2% 5xx responses to CloudFront. Visitors may be getting stale pages rather than errors, so check the apps and their APIs even if the site looks fine."
+  alarm_description   = "[component=${local.alarm_component} severity=high] The wellcomecollection.org apps are returning over 2% 5xx responses to CloudFront. If wc-org-prod-cloudfront-5xx-alarm is not firing too, visitors are mostly getting stale pages rather than errors, so check the apps and their APIs even if the site looks fine."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
   threshold           = 2
