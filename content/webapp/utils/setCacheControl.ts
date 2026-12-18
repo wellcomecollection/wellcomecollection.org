@@ -6,6 +6,11 @@ export const cacheTTL = {
   events: 60, // 1 minute
 } as const;
 
+// If the app returns a 5xx (e.g. during a Prismic outage), CloudFront keeps
+// serving the last good copy it holds for up to this long instead.
+// Only works where an edge still has the page cached; see #14086
+const STALE_IF_ERROR_SECONDS = 86400; // 1 day
+
 export const setCacheControl = (
   res: ServerResponse,
   ttl: (typeof cacheTTL)[keyof typeof cacheTTL] = cacheTTL.default
@@ -19,7 +24,10 @@ export const setCacheControl = (
    * Our cache policies:
    * https://github.com/wellcomecollection/wellcomecollection.org/blob/main/cache/modules/cloudfront_policies/cache_policies.tf
    */
-  res.setHeader('Cache-Control', `max-age=${ttl}`);
+  res.setHeader(
+    'Cache-Control',
+    `max-age=${ttl}, stale-if-error=${STALE_IF_ERROR_SECONDS}`
+  );
 
   /**
    * Response content depends on toggle_* and other cookies (see
