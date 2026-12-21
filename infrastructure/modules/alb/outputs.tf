@@ -17,3 +17,7 @@ output "zone_id" {
 output "id" {
   value = aws_alb.alb.id
 }
+
+output "arn_suffix" {
+  value = aws_alb.alb.arn_suffix
+}
