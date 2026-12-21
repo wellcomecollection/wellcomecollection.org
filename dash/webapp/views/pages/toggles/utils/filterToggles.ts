@@ -7,8 +7,62 @@ const GENERAL_FEATURE_FLAG_IDS = [
   'apiToolbar',
   'toggleWidget',
   'betaTestsExempt',
-  'conceptsSearch',
 ];
+
+export type DigitalTeamSubgroup = {
+  id: string;
+  title: string;
+  featureFlags: FeatureFlag[];
+};
+
+// In order of day-to-day use. A Digital team flag missing from these goes in
+// an "Other" subgroup at the end, so a new flag still shows up.
+const DIGITAL_TEAM_SUBGROUPS = [
+  {
+    id: 'data-sources',
+    title: 'Data sources',
+    flagIds: ['stagingApi', 'identityApiV2', 'prismicStage'],
+  },
+  {
+    id: 'inspecting-content',
+    title: 'Inspecting content',
+    flagIds: ['conceptsSearch', 'themePagesAllFields'],
+  },
+  {
+    id: 'incidents',
+    title: 'Incidents',
+    flagIds: [
+      'issuesBanner',
+      'disableRequesting',
+      'disableSignup',
+      'disableLogin',
+      'aggregationsInSearch',
+    ],
+  },
+];
+
+const OTHER_SUBGROUP = { id: 'other', title: 'Other' };
+
+/** Splits the Digital team flags into their subgroups, leaving out empty ones. */
+const groupDigitalTeamFlags = (
+  featureFlags: FeatureFlag[]
+): DigitalTeamSubgroup[] => {
+  const knownIds = DIGITAL_TEAM_SUBGROUPS.flatMap(s => s.flagIds);
+  const subgroups = [
+    ...DIGITAL_TEAM_SUBGROUPS.map(({ id, title, flagIds }) => ({
+      id,
+      title,
+      featureFlags: featureFlags
+        .filter(t => flagIds.includes(t.id))
+        .sort((a, b) => flagIds.indexOf(a.id) - flagIds.indexOf(b.id)),
+    })),
+    {
+      ...OTHER_SUBGROUP,
+      featureFlags: featureFlags.filter(t => !knownIds.includes(t.id)),
+    },
+  ];
+  return subgroups.filter(s => s.featureFlags.length > 0);
+};
 
 type Toggles = {
   featureFlags: FeatureFlag[];
@@ -49,6 +103,7 @@ export const filterToggles = (
       .filter(t => t.type === 'permanent')
       .filter(t => !GENERAL_FEATURE_FLAG_IDS.includes(t.id))
   );
+  const digitalTeamSubgroups = groupDigitalTeamFlags(permanentFeatureFlags);
   const experimentalFeatureFlags = filterFeatureFlags(
     featureFlags.filter(t => t.type === 'experimental')
   );
@@ -101,6 +156,7 @@ export const filterToggles = (
   return {
     generalFeatureFlags,
     permanentFeatureFlags,
+    digitalTeamSubgroups,
     experimentalFeatureFlags,
     stageFeatureFlags,
     filteredPhasedFlags,
