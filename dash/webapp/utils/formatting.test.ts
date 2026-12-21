@@ -29,14 +29,19 @@ describe('getHumanFriendlyDateString', () => {
     ).toMatch(/^yesterday @ /);
   });
 
-  // The date's format follows the browser's locale, so this only checks it's
-  // not a relative one
   it('gives the date for anything older', () => {
-    const result = getHumanFriendlyDateString(
-      new Date(2026, 11, 19, 12, 0).toISOString()
-    );
+    const date = new Date(2026, 11, 19, 12, 0);
 
-    expect(result).not.toMatch(/^(today|yesterday)/);
-    expect(result).toContain('2026 @ ');
+    // In whatever locale the tests run in, as the function uses that
+    const expectedDate = new Intl.DateTimeFormat([], {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'short',
+    }).format(date);
+
+    const result = getHumanFriendlyDateString(date.toISOString());
+
+    expect(result.slice(0, expectedDate.length + 3)).toBe(`${expectedDate} @ `);
   });
 });
