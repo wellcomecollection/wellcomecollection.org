@@ -118,7 +118,7 @@ Our APIs (Content, Catalogue, Concepts, Prismic, IIIF) do go down. When writing 
 - Check `type === 'Error'` before reading a Wellcome API result, and don't assume a list has items
 - Fetch through `wellcomeApiQuery`. If you need the raw response, use `readApiResponse` and `logFetchFailure` rather than your own error handling, and pass on the `httpStatus` they return
 - Pass `appError` the message from `apiErrorMessage(error, '<API> API error')`
-- A 500 from `appError` keeps the page's cache time; a thrown one is only cached briefly
+- A 5xx is sent with `no-store`, whether it comes from `appError` or a throw (via `_error.tsx`), so CloudFront only keeps the error for its 10-second minimum rather than the page's cache time, and serves the last good copy instead where it has one
 - If a part of a page fetched in the browser fails, hide it rather than breaking the page or leaving it loading
 
 ## E2E Testing (Playwright)
