@@ -44,12 +44,16 @@ export const decorators = [
   },
 ];
 
-export const themeColors = Object.entries(designSystemColors).map(
-  ([key, value]) => ({
-    name: key,
-    value,
-  })
-);
+const scaleOf = name => name.split('.')[0];
+const scales = [...new Set(Object.keys(designSystemColors).map(scaleOf))];
+
+export const themeColors = Object.entries(designSystemColors)
+  .sort(
+    ([a], [b]) =>
+      scales.indexOf(scaleOf(a)) - scales.indexOf(scaleOf(b)) ||
+      a.localeCompare(b, undefined, { numeric: true })
+  )
+  .map(([key, value]) => ({ name: key, value }));
 
 export const parameters = {
   options: {
