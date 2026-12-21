@@ -33,7 +33,9 @@ const Panel = styled.div<{ $shift: number }>`
   position: absolute;
   top: calc(100% + 10px);
   left: ${props => PANEL_LEFT - props.$shift}px;
-  z-index: 2;
+
+  /* Above the phase markers, which it covers on a narrow window */
+  z-index: 10;
   box-sizing: border-box;
   width: min(430px, calc(100vw - ${tokens.spacing.xl}));
   display: flex;
