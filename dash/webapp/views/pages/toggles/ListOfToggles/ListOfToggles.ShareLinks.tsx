@@ -17,12 +17,9 @@ import {
 } from '../toggles.FlashBadgeIconButton';
 import { SiteLink } from './ListOfToggles.ShareLinks.helpers';
 
-const PANEL_WIDTH = '430px';
-
-// Where the panel starts, and its notch, from the trigger's left edge. The
-// notch then points at the middle of the trigger
+// Where the panel starts, from the trigger's left edge. Also used to work out
+// whether it would run off the window
 const PANEL_LEFT = -4;
-const NOTCH_LEFT = 10;
 
 const Trigger = styled(IconActionButton)`
   &[aria-expanded='true'] {
@@ -38,7 +35,7 @@ const Panel = styled.div<{ $shift: number }>`
   left: ${props => PANEL_LEFT - props.$shift}px;
   z-index: 2;
   box-sizing: border-box;
-  width: min(${PANEL_WIDTH}, calc(100vw - ${tokens.spacing.xl}));
+  width: min(430px, calc(100vw - ${tokens.spacing.xl}));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -60,11 +57,12 @@ const Panel = styled.div<{ $shift: number }>`
     display: none;
   }
 
+  /* The notch, pointing at the middle of the trigger */
   &::before {
     content: '';
     position: absolute;
     top: -7px;
-    left: ${props => NOTCH_LEFT + props.$shift}px;
+    left: ${props => 10 + props.$shift}px;
     width: 12px;
     height: 12px;
     border-top: 1px solid ${tokens.colors.border.default};
