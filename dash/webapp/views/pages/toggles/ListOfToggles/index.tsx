@@ -16,6 +16,8 @@ type ListOfTogglesProps = {
   description: string;
   emptyMessage?: string;
   onReset: () => void;
+  /** Reset only covers the flags that match, so the button says so */
+  isSearching: boolean;
   featureFlags: FeatureFlag[];
   /** Lists the flags under these, in place of one list of `featureFlags` */
   subgroups?: {
@@ -35,6 +37,7 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
   description,
   emptyMessage,
   onReset,
+  isSearching,
   featureFlags,
   subgroups,
   betaTests,
@@ -72,8 +75,12 @@ const ListOfToggles: FunctionComponent<ListOfTogglesProps> = ({
       reset={
         hasOverrides
           ? {
-              label: 'Reset to defaults',
-              ariaLabel: `Reset to defaults for ${title}`,
+              label: isSearching
+                ? 'Reset matching to defaults'
+                : 'Reset to defaults',
+              ariaLabel: isSearching
+                ? `Reset the flags matching your search to defaults for ${title}`
+                : `Reset to defaults for ${title}`,
               onClick: onReset,
             }
           : undefined

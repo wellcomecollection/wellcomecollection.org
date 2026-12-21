@@ -285,6 +285,7 @@ const TogglesPage: FunctionComponent = () => {
                   featureFlags={generalFeatureFlags}
                   toggleStates={toggleStates}
                   setToggleStates={setToggleStates}
+                  isSearching={searchQuery !== ''}
                 />
               )}
 
@@ -306,6 +307,7 @@ const TogglesPage: FunctionComponent = () => {
                   }}
                   toggleStates={toggleStates}
                   setToggleStates={setToggleStates}
+                  isSearching={searchQuery !== ''}
                 />
               )}
             </SectionInner>
@@ -339,6 +341,7 @@ const TogglesPage: FunctionComponent = () => {
                   featureFlags={experimentalFeatureFlags}
                   toggleStates={toggleStates}
                   setToggleStates={setToggleStates}
+                  isSearching={searchQuery !== ''}
                 />
               )}
 
@@ -374,6 +377,7 @@ const TogglesPage: FunctionComponent = () => {
                   featureFlags={stageFeatureFlags}
                   toggleStates={toggleStates}
                   setToggleStates={setToggleStates}
+                  isSearching={searchQuery !== ''}
                 />
               )}
             </SectionInner>
