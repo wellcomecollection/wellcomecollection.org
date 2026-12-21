@@ -329,14 +329,23 @@ const ShareLinks: FunctionComponent<ShareLinksProps> = ({
   const panelId = useId();
 
   useLayoutEffect(() => {
-    if (!isOpen || !wrapperRef.current || !panelRef.current) return;
-    const panelLeft =
-      wrapperRef.current.getBoundingClientRect().left + PANEL_LEFT;
-    const overflow =
-      panelLeft +
-      panelRef.current.offsetWidth -
-      (document.documentElement.clientWidth - VIEWPORT_MARGIN);
-    setShift(Math.max(0, overflow));
+    if (!isOpen) return;
+
+    const place = () => {
+      if (!wrapperRef.current || !panelRef.current) return;
+      const panelLeft =
+        wrapperRef.current.getBoundingClientRect().left + PANEL_LEFT;
+      const overflow =
+        panelLeft +
+        panelRef.current.offsetWidth -
+        (document.documentElement.clientWidth - VIEWPORT_MARGIN);
+      setShift(Math.max(0, overflow));
+    };
+    place();
+
+    // The panel's width and the trigger's position both follow the window's
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
   }, [isOpen]);
 
   useEffect(() => {
