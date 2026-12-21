@@ -27,7 +27,7 @@ export const TableOfContentsSublist = styled.ul`
     display: inline;
   }
 
-  > li::before {
+  > li + li::before {
     content: ' · ';
   }
 
@@ -213,7 +213,7 @@ export const ToggleInfo = styled.div`
 
   /* Keep prose a readable length while the badges sit at the card's edge */
   p {
-    max-width: 70ch;
+    max-width: 85ch;
   }
 `;
 

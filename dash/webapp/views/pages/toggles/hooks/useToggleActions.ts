@@ -2,6 +2,7 @@ import { getCookies } from 'cookies-next';
 import { useRouter } from 'next/router';
 import { Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 
+import { pluralise } from '@weco/dash/utils/formatting';
 import {
   ModeDefinition,
   PublishedPhasedFlag,
@@ -20,6 +21,7 @@ type ToggleActionsProps = {
   featureFlags: FeatureFlag[];
   phasedFlags: PublishedPhasedFlag[];
   modes: ModeDefinition[];
+  toggleStates: ToggleStates;
   setToggleStates: Dispatch<SetStateAction<ToggleStates>>;
   setPhasedFlagStates: Dispatch<SetStateAction<Record<string, string>>>;
   setModeStates: Dispatch<SetStateAction<Record<string, string>>>;
@@ -35,6 +37,7 @@ export const useToggleActions = ({
   featureFlags,
   phasedFlags,
   modes,
+  toggleStates,
   setToggleStates,
   setPhasedFlagStates,
   setModeStates,
@@ -200,12 +203,20 @@ export const useToggleActions = ({
         }
         return next;
       });
+
+      // Name what actually changed, which may be fewer than the flags reset
+      const changed = flags.filter(
+        flag => toggleStates[flag.id] !== flag.defaultValue
+      );
       setMessage({
-        text: `${groupTitle} flags have been reset to their default values.`,
+        text:
+          changed.length === 1
+            ? `${changed[0].title} has been reset to its default value.`
+            : `${pluralise(changed.length, `${groupTitle} flag`)} have been reset to their default values.`,
         isError: false,
       });
     },
-    []
+    [toggleStates]
   );
 
   const resetPhasedFlags = useCallback(() => {

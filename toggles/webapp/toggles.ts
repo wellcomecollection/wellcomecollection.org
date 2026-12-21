@@ -166,7 +166,7 @@ const toggleConfig = {
     },
     {
       id: 'prismicStage',
-      title: 'Use Prismic stage environment content',
+      title: 'Prismic stage environment',
       initialValue: false,
       description:
         "Makes all content queries to the Prismic stage environment instead of production. Useful for testing model changes or previewing landing page changes that wouldn't be possible with standard Prismic preview.",
