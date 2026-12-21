@@ -11,7 +11,7 @@ const contextWithCacheTime = () => {
 };
 
 describe('appError', () => {
-  it('sends no-store with a 5xx, so CloudFront does not keep the error', () => {
+  it("replaces the page's cache time with no-store on a 5xx", () => {
     const context = contextWithCacheTime();
 
     appError(context, 500, 'Catalogue API error');
