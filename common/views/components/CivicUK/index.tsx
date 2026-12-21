@@ -7,7 +7,6 @@ import { typography } from '@weco/common/utils/classnames';
 import {
   brandButtonColors,
   designSystemColor,
-  themeValues,
 } from '@weco/common/views/themes/config';
 
 const headingStyles =
@@ -111,32 +110,32 @@ const CivicUK = ({ apiKey, defer }: { apiKey: string; defer?: boolean }) => {
     #ccc .ccc-content--light h2,
     #ccc .ccc-content--light h3,
     #ccc .ccc-content--light span {
-      color: ${themeValues.color('neutral.70')} !important;
+      color: ${theme.color('neutral.70')} !important;
     }
     #ccc .ccc-notify-button {
       border-radius: 0 !important;
     }
     ${primaryButtons} {
-      border-color: ${themeValues.color(primary.default.border)} !important;
+      border-color: ${theme.color(primary.default.border)} !important;
     }
     ${primaryButtons.replaceAll(', ', ':active, ')}:active {
-      background-color: ${themeValues.color(primary.active.background)} !important;
-      border-color: ${themeValues.color(primary.active.border)} !important;
+      background-color: ${theme.color(primary.active.background)} !important;
+      border-color: ${theme.color(primary.active.border)} !important;
     }
     /* Civic gives the label span the button's background too */
     ${primaryButtons.replaceAll(', ', ':active span, ')}:active span {
-      background-color: ${themeValues.color(primary.active.background)} !important;
+      background-color: ${theme.color(primary.active.background)} !important;
     }
     ${secondaryButton} {
-      background-color: ${themeValues.color(secondary.default.background)} !important;
-      border-color: ${themeValues.color(secondary.default.border)} !important;
+      background-color: ${theme.color(secondary.default.background)} !important;
+      border-color: ${theme.color(secondary.default.border)} !important;
     }
     ${secondaryButton}:active {
-      background-color: ${themeValues.color(secondary.active.background)} !important;
-      border-color: ${themeValues.color(secondary.active.border)} !important;
+      background-color: ${theme.color(secondary.active.background)} !important;
+      border-color: ${theme.color(secondary.active.border)} !important;
     }
     ${secondaryButton}, ${secondaryButton} span {
-      color: ${themeValues.color(secondary.default.text)} !important;
+      color: ${theme.color(secondary.default.text)} !important;
     }
     #ccc .ccc-notify-button:hover span,
     #ccc .ccc-notify-button:active span {
@@ -145,9 +144,9 @@ const CivicUK = ({ apiKey, defer }: { apiKey: string; defer?: boolean }) => {
       text-underline-offset: 0.2em;
     }
     #ccc .ccc-notify-button:focus-visible {
-      outline: 2px solid ${themeValues.color('neutral.70')} !important;
+      outline: 2px solid ${theme.color('neutral.70')} !important;
       outline-offset: 2px;
-      box-shadow: 0 0 0 2px ${themeValues.color('neutral.05')} !important;
+      box-shadow: 0 0 0 2px ${theme.color('neutral.05')} !important;
     }
   `;
 

@@ -11,7 +11,6 @@ import styled, { css } from 'styled-components';
 import { typography } from '@weco/common/utils/classnames';
 import { dataGtmPropsToAttributes } from '@weco/common/utils/gtm';
 import Space from '@weco/common/views/components/styled/Space';
-import { themeValues } from '@weco/common/views/themes/config';
 import { SourceOntology } from '@weco/content/services/wellcome/catalogue/types';
 
 import MeshLogo from './mesh-logo.png';
@@ -55,8 +54,8 @@ const SourcePill = styled.div.attrs({
   height: 22px;
   vertical-align: middle;
 
-  background-color: ${themeValues.color('green.30')};
-  color: ${themeValues.color('neutral.70')};
+  background-color: ${props => props.theme.color('green.30')};
+  color: ${props => props.theme.color('neutral.70')};
 
   @media (hover: hover) {
     &:hover ${SourceBoxContainer} {

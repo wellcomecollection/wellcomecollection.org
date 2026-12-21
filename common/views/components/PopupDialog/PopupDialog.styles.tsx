@@ -7,10 +7,7 @@ import {
 } from '@weco/common/views/components/Buttons';
 import { brandControlStyles } from '@weco/common/views/components/Control';
 import Space from '@weco/common/views/components/styled/Space';
-import {
-  brandButtonColors,
-  themeValues,
-} from '@weco/common/views/themes/config';
+import { brandButtonColors } from '@weco/common/views/themes/config';
 
 type PopupDialogOpenProps = {
   $shouldStartAnimation: boolean;
@@ -123,7 +120,7 @@ export const PopupDialogClose = styled.button`
   /* A dark outline, so the light circle shows against the white dialog */
   &,
   &:hover {
-    border-color: ${themeValues.color('neutral.70')};
+    border-color: ${props => props.theme.color('neutral.70')};
   }
 `;
 

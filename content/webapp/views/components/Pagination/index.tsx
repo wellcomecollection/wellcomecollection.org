@@ -7,7 +7,6 @@ import { chevron } from '@weco/common/icons';
 import { typography } from '@weco/common/utils/classnames';
 import { formatNumber } from '@weco/common/utils/grammar';
 import Icon from '@weco/common/views/components/Icon';
-import { themeValues } from '@weco/common/views/themes/config';
 import useUrlHash from '@weco/content/hooks/useUrlHash';
 
 type Props = {
@@ -82,10 +81,10 @@ const ChevronWrapper = styled(Link)<{
 
   /* The brand outlines it, then fills it and thickens the ring on hover */
   ${props => {
-    const ink = themeValues.color(
+    const ink = props.theme.color(
       props.$isOnDark ? 'neutral.10' : 'neutral.70'
     );
-    const paper = themeValues.color(
+    const paper = props.theme.color(
       props.$isOnDark ? 'neutral.70' : 'neutral.10'
     );
 
@@ -108,9 +107,9 @@ const ChevronWrapper = styled(Link)<{
       }
 
       &[disabled] {
-        background-color: ${themeValues.color('ui.grey.40')};
-        border-color: ${themeValues.color('ui.grey.60')};
-        color: ${themeValues.color('ui.grey.60')};
+        background-color: ${props.theme.color('ui.grey.40')};
+        border-color: ${props.theme.color('ui.grey.60')};
+        color: ${props.theme.color('ui.grey.60')};
       }
     `;
   }}
