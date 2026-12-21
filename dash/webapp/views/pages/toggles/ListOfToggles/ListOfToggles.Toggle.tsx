@@ -57,6 +57,7 @@ type ToggleProps = {
   betaContext: BetaContext;
   toggleStates: ToggleStates;
   setToggleStates: Dispatch<SetStateAction<ToggleStates>>;
+  titleLevel?: 'h4' | 'h5';
 };
 
 const Toggle: FunctionComponent<ToggleProps> = ({
@@ -65,6 +66,7 @@ const Toggle: FunctionComponent<ToggleProps> = ({
   betaContext,
   toggleStates,
   setToggleStates,
+  titleLevel = 'h4',
 }) => {
   const isPublicOn = toggle.defaultValue === true;
 
@@ -103,7 +105,7 @@ const Toggle: FunctionComponent<ToggleProps> = ({
                   betaHistory={betaHistory(betaTest)}
                 >
                   <ToggleTitle
-                    as="h4"
+                    as={titleLevel}
                     style={{ display: 'inline' }}
                     aria-labelledby={`heading-${toggle.id}`}
                   >

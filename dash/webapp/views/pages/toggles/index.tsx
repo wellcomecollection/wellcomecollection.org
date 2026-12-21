@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { FunctionComponent, useEffect, useState } from 'react';
+import { FunctionComponent, useEffect, useRef, useState } from 'react';
 
 import { pluralise } from '@weco/dash/utils/formatting';
 import Header from '@weco/dash/views/components/Header';
@@ -11,6 +11,7 @@ import {
 } from '@weco/dash/views/components/PageLayout';
 import { tokens } from '@weco/dash/views/themes/tokens';
 
+import { useClosedSubgroups } from './hooks/useClosedSubgroups';
 import {
   MESSAGE_TIMEOUT_MS,
   useFloatingMessage,
@@ -75,22 +76,13 @@ const TogglesPage: FunctionComponent = () => {
     setMessage,
   });
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Scroll to hash anchor after data loads (sections aren't in the DOM on first render)
-  useEffect(() => {
-    if (featureFlags.length === 0) return;
-    const hash = window.location.hash;
-    if (hash) {
-      const el = document.querySelector(hash);
-      if (el) {
-        el.scrollIntoView();
-      }
-    }
-  }, [featureFlags]);
+  const subgroupState = useClosedSubgroups(searchQuery);
+  const [hashToScroll, setHashToScroll] = useState<string>();
 
   const {
     generalFeatureFlags,
     permanentFeatureFlags,
+    digitalTeamSubgroups,
     experimentalFeatureFlags,
     stageFeatureFlags,
     filteredPhasedFlags,
@@ -99,6 +91,45 @@ const TogglesPage: FunctionComponent = () => {
     hasWorkInProgress,
     totalResults,
   } = filterToggles({ featureFlags, phasedFlags, modes }, searchQuery);
+
+  // A closed subgroup holding the target opens first, so the scroll waits for
+  // the next render
+  const goToHash = () => {
+    const hash = window.location.hash;
+    if (!hash) return;
+
+    const target = hash.slice(1);
+    const subgroup = digitalTeamSubgroups.find(group =>
+      group.featureFlags.some(flag => target === `toggle-${flag.id}`)
+    );
+    if (subgroup) subgroupState.reveal(subgroup.id);
+
+    setHashToScroll(hash);
+  };
+
+  // The listener is only added once, so it calls whichever goToHash is newest
+  const goToHashRef = useRef(goToHash);
+  goToHashRef.current = goToHash;
+
+  // Scroll to hash anchor after data loads (sections aren't in the DOM on first render)
+  useEffect(() => {
+    if (featureFlags.length === 0) return;
+    goToHash();
+  }, [featureFlags]);
+
+  // Also when the hash changes on the open page, e.g. a pasted link or the
+  // browser's Back, which can't scroll to a flag in a closed subgroup itself
+  useEffect(() => {
+    const onHashChange = () => goToHashRef.current();
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!hashToScroll) return;
+    document.querySelector(hashToScroll)?.scrollIntoView();
+    setHashToScroll(undefined);
+  }, [hashToScroll]);
 
   // Starring is only useful once you can actually see the widget it feeds -
   // toggleStates reflects this user's own cookie override, or the public
@@ -268,6 +299,11 @@ const TogglesPage: FunctionComponent = () => {
                   anchorId="digital-team"
                   description="For the Digital team's own work."
                   featureFlags={permanentFeatureFlags}
+                  subgroups={{
+                    groups: digitalTeamSubgroups,
+                    isOpen: subgroupState.isOpen,
+                    onToggle: subgroupState.toggle,
+                  }}
                   toggleStates={toggleStates}
                   setToggleStates={setToggleStates}
                 />
