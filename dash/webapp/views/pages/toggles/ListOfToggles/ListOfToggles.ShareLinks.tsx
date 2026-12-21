@@ -24,9 +24,6 @@ const PANEL_WIDTH = '430px';
 const PANEL_LEFT = -4;
 const NOTCH_LEFT = 10;
 
-// The least space kept between the panel and the window's right edge
-const VIEWPORT_MARGIN = 16;
-
 const Trigger = styled(IconActionButton)`
   &[aria-expanded='true'] {
     background: ${tokens.colors.info.light};
@@ -335,10 +332,13 @@ const ShareLinks: FunctionComponent<ShareLinksProps> = ({
       if (!wrapperRef.current || !panelRef.current) return;
       const panelLeft =
         wrapperRef.current.getBoundingClientRect().left + PANEL_LEFT;
+
+      // How far past the window's right edge, less a margin, it would reach
       const overflow =
         panelLeft +
         panelRef.current.offsetWidth -
-        (document.documentElement.clientWidth - VIEWPORT_MARGIN);
+        (document.documentElement.clientWidth -
+          parseInt(tokens.spacing.md, 10));
       setShift(Math.max(0, overflow));
     };
     place();
