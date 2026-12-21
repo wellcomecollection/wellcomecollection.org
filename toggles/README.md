@@ -266,7 +266,7 @@ Query params let you turn toggles on and off from a link, e.g. when sharing a fe
 
 ### Sharing a toggle: website links
 
-When sharing a toggle with someone, use a `?toggle=` link on the website. It works on any page, so it can take people straight to the page you want them to look at, and one link can set several toggles. The cookies it saves last a year and are the same ones the dashboard writes, so they can also be reset from the dashboard.
+When sharing a toggle with someone, use a `?toggle=` link on the website. It works on any page, so it can take people straight to the page you want them to look at, and one link can set several toggles. The cookies it saves last an hour, so a link handed out in user testing wears off by itself. They have the same names as the ones the dashboard writes, so they can also be reset from the dashboard, and opening a link replaces a dashboard choice for the same toggle. To keep a toggle on for longer, set it on the dashboard, where it lasts a year.
 
 The links below use the home page, but the `?toggle=` part works on any page, e.g. `https://wellcomecollection.org/search/images?toggle={toggle_id}`. Copy a whole link and swap in the ids:
 
