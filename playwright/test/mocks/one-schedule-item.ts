@@ -246,7 +246,7 @@ export const oneScheduleItem: prismic.Query<RawArticlesDocument> = {
               slug: 'apocalypse-how',
               lang: 'en-gb',
               data: {
-                color: 'indigo.60',
+                color: 'accent.blue',
                 contributors: [],
                 contributorsTitle: [],
                 seasons: [],
