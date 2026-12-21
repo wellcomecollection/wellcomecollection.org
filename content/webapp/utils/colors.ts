@@ -7,6 +7,12 @@ const seriesColors = {
   'accent.blue': 'indigo.60',
 } as const satisfies Record<string, ColorSelection>;
 
-export const getSeriesColor = (
-  prismicColor: keyof typeof seriesColors | undefined
-): ColorSelection => seriesColors[prismicColor ?? 'accent.purple'];
+const isSeriesColor = (
+  prismicColor?: string
+): prismicColor is keyof typeof seriesColors =>
+  !!prismicColor && Object.hasOwn(seriesColors, prismicColor);
+
+export const getSeriesColor = (prismicColor?: string): ColorSelection =>
+  isSeriesColor(prismicColor)
+    ? seriesColors[prismicColor]
+    : seriesColors['accent.purple'];
