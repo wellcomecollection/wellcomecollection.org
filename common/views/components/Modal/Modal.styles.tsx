@@ -1,7 +1,7 @@
 import styled, { css } from 'styled-components';
 
 import Space from '@weco/common/views/components/styled/Space';
-import { designSystemColor } from '@weco/common/views/themes/config';
+import { themeValues } from '@weco/common/views/themes/config';
 
 export const Overlay = styled.div`
   z-index: ${props => props.theme.zIndex.modalOverlay};
@@ -27,8 +27,8 @@ const BUTTON_SIZE = 44;
 const SLOT_SIZE = 28;
 
 const closeButtonStyles = (isOnDark: boolean) => {
-  const fill = designSystemColor(isOnDark ? 'neutral.10' : 'neutral.70');
-  const ink = designSystemColor(isOnDark ? 'neutral.70' : 'neutral.10');
+  const fill = themeValues.color(isOnDark ? 'neutral.10' : 'neutral.70');
+  const ink = themeValues.color(isOnDark ? 'neutral.70' : 'neutral.10');
 
   return css`
     width: ${BUTTON_SIZE}px;

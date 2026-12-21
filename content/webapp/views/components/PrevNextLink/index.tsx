@@ -6,7 +6,7 @@ import { arrow } from '@weco/common/icons';
 import { LinkProps } from '@weco/common/model/link-props';
 import { typography } from '@weco/common/utils/classnames';
 import Icon from '@weco/common/views/components/Icon';
-import { designSystemColor } from '@weco/common/views/themes/config';
+import { themeValues } from '@weco/common/views/themes/config';
 
 type StyleProps = { $isOnDark: boolean; $isStacked?: boolean };
 
@@ -16,7 +16,7 @@ const Label = styled.span``;
 const baseStyles = css<StyleProps>`
   display: inline-flex;
   color: ${props =>
-    designSystemColor(props.$isOnDark ? 'neutral.10' : 'neutral.70')};
+    themeValues.color(props.$isOnDark ? 'neutral.10' : 'neutral.70')};
   text-decoration: none;
 
   ${props =>
@@ -32,7 +32,7 @@ const baseStyles = css<StyleProps>`
 `;
 
 const disabledStyles = css`
-  color: ${designSystemColor('ui.grey.40')};
+  color: ${themeValues.color('ui.grey.40')};
   cursor: not-allowed;
 `;
 
