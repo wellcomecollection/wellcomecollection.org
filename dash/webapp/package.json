@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next",
     "build": "next build",
+    "test": "jest",
     "deploy": "aws s3 sync ./out s3://dash.wellcomecollection.org --only-show-errors --acl public-read && aws cloudfront create-invalidation --distribution-id EIOS79GG23UUY --paths '/*'"
   },
   "dependencies": {
@@ -17,5 +18,9 @@
     "react-dom": "^19.1.0",
     "styled-components": "^6.4.2",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "jest": "^30.5.0"
   }
 }
