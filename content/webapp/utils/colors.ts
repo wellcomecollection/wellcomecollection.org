@@ -1,5 +1,8 @@
 import { ColorSelection } from '@weco/content/types/color-selections';
 
+// The keys are the options in the series `color` select in Prismic
+// (common/customtypes/series/index.json), stored on each series document under
+// the old palette names, so they have to keep matching it.
 const seriesColors = {
   'accent.green': 'teal.40',
   'accent.purple': 'neutral.50',
