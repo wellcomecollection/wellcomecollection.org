@@ -92,8 +92,11 @@ export const Palette = () => {
           {i !== 0 && <Divider lineColor="neutral.70" />}
           <SectionTitle>{category}</SectionTitle>
           <PaletteSection>
-            {Object.entries(paletteColors[category]).map(
-              ([colorName, colorValues]) => (
+            {Object.entries(paletteColors[category])
+              .sort(([a], [b]) =>
+                a.localeCompare(b, undefined, { numeric: true })
+              )
+              .map(([colorName, colorValues]) => (
                 <PaletteBlock key={colorName}>
                   <PaletteName>{colorName}</PaletteName>
                   <PaletteColor
@@ -118,8 +121,7 @@ export const Palette = () => {
                     </PaletteCode>
                   </PaletteHex>
                 </PaletteBlock>
-              )
-            )}
+              ))}
           </PaletteSection>
         </SectionWrapper>
       ))}
