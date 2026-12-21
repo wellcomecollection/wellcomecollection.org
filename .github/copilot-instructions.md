@@ -160,6 +160,7 @@ When reviewing, check whether documentation needs updating:
 - Files in `docs/` that relate to the changes
 - Code comments that might be outdated by the changes
 - API documentation if endpoints or contracts change
+- `docs/user-testing-toggle-links.md` if `?toggle=` links or the dashboard's link buttons change. It's written for user researchers, so keep it in plain language
 - The AGENTS.md and copilot-instructions.md files if the changes affect coding standards or instructions for Copilot
 
 If the PR changes behaviour or adds features but doesn't update relevant docs, flag it.
