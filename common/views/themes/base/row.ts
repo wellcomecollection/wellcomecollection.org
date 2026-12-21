@@ -1,6 +1,9 @@
 import { css } from 'styled-components';
 
-import { pageBackgroundColor } from '@weco/common/views/themes/config';
+import {
+  designSystemColor,
+  pageBackgroundColor,
+} from '@weco/common/views/themes/config';
 
 // The wavy bottom edge, filled to match the strip above it
 const wobblyEdge = (fill: string) =>
@@ -32,8 +35,7 @@ export const row = css`
       right: 0;
       content: '';
       margin-top: -5px;
-      background-image: ${props =>
-        wobblyEdge(props.theme.color(pageBackgroundColor))};
+      background-image: ${wobblyEdge(designSystemColor(pageBackgroundColor))};
       background-size: cover;
     }
   }
