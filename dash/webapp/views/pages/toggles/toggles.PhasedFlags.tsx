@@ -295,6 +295,7 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                     style={{
                       margin: `${tokens.spacing.xs} 0`,
                       color: tokens.colors.text.secondary,
+                      fontSize: tokens.typography.fontSize.small,
                     }}
                   >
                     {flag.description}
