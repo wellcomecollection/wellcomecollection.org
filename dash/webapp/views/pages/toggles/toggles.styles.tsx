@@ -27,7 +27,7 @@ export const TableOfContentsSublist = styled.ul`
     display: inline;
   }
 
-  > li::before {
+  > li + li::before {
     content: ' · ';
   }
 
