@@ -70,6 +70,7 @@ const TogglesPage: FunctionComponent = () => {
     featureFlags,
     phasedFlags,
     modes,
+    toggleStates,
     setToggleStates,
     setPhasedFlagStates,
     setModeStates,
