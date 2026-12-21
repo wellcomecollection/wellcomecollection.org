@@ -19,6 +19,7 @@ Consider our version of Node by consulting `.nvmrc`.
 - If necessary, run `yarn tsc` from the root to check TypeScript errors
 - Run `yarn knip` from the root and remove anything it reports as unused
 - Test your changes locally where possible
+- If you changed `dash/`, run `yarn test:dash`
 - Check that imports and dependencies are correct
 
 Write casually and keep explanations clear. Don't use emojis or bold text in responses.
@@ -56,6 +57,7 @@ yarn test:common          # jest in common/
 yarn test:content         # jest in content/webapp
 yarn test:identity        # jest in identity/webapp
 yarn test:all:unit        # all three of the above
+yarn test:dash            # jest in dash/webapp, after `yarn --cwd dash/webapp install`
 yarn test:playwright        # e2e against staging
 yarn test:playwright:mobile # e2e against staging, mobile viewport
 ```

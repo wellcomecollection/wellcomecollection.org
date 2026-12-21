@@ -51,6 +51,7 @@ const calculateTimeAgo = (isoString: string): string => {
 const Tooltip = styled.div<{ $visible: boolean }>`
   position: absolute;
   bottom: calc(100% + 8px);
+
   /* From the title's left edge, so long beta lines don't run off the page */
   left: 0;
   background-color: ${tokens.colors.text.primary};
