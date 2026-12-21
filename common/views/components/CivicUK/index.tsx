@@ -85,16 +85,16 @@ const CivicUK = ({ apiKey, defer }: { apiKey: string; defer?: boolean }) => {
     fontFamily: 'Inter, sans-serif',
     fontSize: '0.9375rem',
     fontSizeHeaders: '1.175rem',
-    fontColor: theme.color('neutral.70'),
-    backgroundColor: theme.color('neutral.10'),
+    fontColor: designSystemColor('neutral.70'),
+    backgroundColor: designSystemColor('neutral.10'),
     // In the brand, Accept and Essential only are equal primary buttons
-    acceptText: theme.color('neutral.10'),
-    acceptBackground: theme.color('indigo.50'),
-    rejectText: theme.color('neutral.10'),
+    acceptText: designSystemColor('neutral.10'),
+    acceptBackground: designSystemColor('indigo.50'),
+    rejectText: designSystemColor('neutral.10'),
     rejectBackground: designSystemColor('indigo.50'),
     toggleColor: designSystemColor('indigo.50'),
-    toggleBackground: theme.color('neutral.20'),
-    toggleText: theme.color('neutral.70'),
+    toggleBackground: designSystemColor('neutral.20'),
+    toggleText: designSystemColor('neutral.70'),
   };
 
   // What Civic's branding options can't set: button shapes and states, and
