@@ -1,7 +1,8 @@
-import styled, { useTheme } from 'styled-components';
+import styled from 'styled-components';
 
 import { typography } from '@weco/common/utils/classnames';
 import Divider from '@weco/common/views/components/Divider';
+import { designSystemColors } from '@weco/common/views/themes/config';
 import {
   hexToRgb,
   HSL,
@@ -82,8 +83,7 @@ const buildPaletteColors = (
   }, {});
 
 export const Palette = () => {
-  const theme = useTheme();
-  const paletteColors = buildPaletteColors(theme.colors);
+  const paletteColors = buildPaletteColors(designSystemColors);
 
   return (
     <>

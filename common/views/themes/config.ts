@@ -86,7 +86,7 @@ const coreColorSource = coreColorKeys.reduce<Record<string, unknown>>(
 
 // …so the flattened result only contains the keys the `DesignSystemColor` type
 // expects (we deliberately filter out the 'legacy' stuff)
-const designSystemColors = flattenColors(coreColorSource) as Record<
+export const designSystemColors = flattenColors(coreColorSource) as Record<
   DesignSystemColor,
   string
 >;
@@ -488,7 +488,6 @@ export const themeValues = {
     prismicPreviewBar: 2147483000,
   },
   fontVerticalOffset: '0.15em',
-  colors: designSystemColors,
   color: getColor,
   minCardHeight: 385,
   media,

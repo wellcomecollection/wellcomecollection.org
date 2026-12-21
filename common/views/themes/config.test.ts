@@ -1,4 +1,5 @@
 import {
+  designSystemColors,
   mediaBackgroundColor,
   pageBackgroundColor,
   themeValues as theme,
@@ -15,7 +16,7 @@ describe('color', () => {
   });
 
   it('keeps the raw colours map in step with color()', () => {
-    expect(theme.colors['neutral.70']).toBe(theme.color('neutral.70'));
+    expect(designSystemColors['neutral.70']).toBe(theme.color('neutral.70'));
   });
 
   it("rejects a name the design system doesn't have", () => {

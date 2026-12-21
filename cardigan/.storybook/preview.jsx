@@ -6,7 +6,7 @@ import ConditionalWrapper from '@weco/common/views/components/ConditionalWrapper
 import GlobalSvgDefinitions from '@weco/common/views/components/GlobalSvgDefinitions';
 import { Container } from '@weco/common/views/components/styled/Container';
 import { Grid, GridCell } from '@weco/common/views/components/styled/Grid';
-import theme from '@weco/common/views/themes/default';
+import { designSystemColors } from '@weco/common/views/themes/config';
 
 import { allModes } from './modes';
 import wellcomeTheme from './wellcome-theme';
@@ -44,10 +44,12 @@ export const decorators = [
   },
 ];
 
-export const themeColors = Object.entries(theme.colors).map(([key, value]) => ({
-  name: key,
-  value,
-}));
+export const themeColors = Object.entries(designSystemColors).map(
+  ([key, value]) => ({
+    name: key,
+    value,
+  })
+);
 
 export const parameters = {
   options: {
