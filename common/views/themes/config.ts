@@ -91,62 +91,6 @@ const designSystemColors = flattenColors(coreColorSource) as Record<
   string
 >;
 
-// Colour names from before the design system, kept as aliases for their
-// nearest design system colour so existing call sites still work. Prefer
-// design system names in new code. The series `color` field in Prismic stores
-// some of these names, so they can't all go.
-//
-// An alias wins where both use the same name: `black` is `neutral.70`, the
-// text colour, not the design system's black.
-//
-// Some rows have a note because the design system has no purple, turquoise or
-// salmon, so the nearest match is a poor visual fit. Adjust deliberately if
-// design wants something else.
-const colorAliases = {
-  white: 'white',
-  black: 'neutral.70',
-  yellow: 'yellow.30',
-  lightYellow: 'yellow.20',
-
-  'accent.purple': 'neutral.50', // no purple in core scales; nearest is a grey
-  'accent.lightPurple': 'ui.grey.40', // no purple in core scales; nearest is a grey
-  'accent.turquoise': 'blue.50', // no turquoise in core scales; nearest is a blue
-  'accent.lightTurquoise': 'blue.20', // no turquoise in core scales; nearest is a blue
-  'accent.blue': 'indigo.60',
-  'accent.lightBlue': 'blue.30',
-  'accent.green': 'teal.40',
-  'accent.lightGreen': 'green.40',
-  'accent.salmon': 'orange.40',
-  'accent.lightSalmon': 'orange.30',
-
-  'neutral.200': 'neutral.05',
-  'neutral.300': 'neutral.20',
-  'neutral.400': 'neutral.20',
-  'neutral.500': 'neutral.40',
-  'neutral.600': 'neutral.50',
-  'neutral.700': 'neutral.70',
-
-  'warmNeutral.200': 'yellow.10',
-  'warmNeutral.300': 'neutral.10',
-  'warmNeutral.400': 'neutral.20',
-
-  'validation.red': 'ui.red.40',
-  'validation.green': 'teal.50', // nearest is a teal, not a green
-
-  'focus.yellow': 'yellow.30',
-} as const satisfies Record<string, DesignSystemColor>;
-
-type ColorAlias = keyof typeof colorAliases;
-
-// The aliases resolved to hex values, for anything that reads
-// `theme.colors[...]` directly rather than via `color()`.
-const colors = Object.fromEntries(
-  (Object.keys(colorAliases) as ColorAlias[]).map(name => [
-    name,
-    designSystemColors[colorAliases[name]],
-  ])
-) as Record<ColorAlias, string>;
-
 const passthroughColors = {
   transparent: 'transparent',
   inherit: 'inherit',
@@ -155,25 +99,16 @@ const passthroughColors = {
 
 type PassthroughColor = keyof typeof passthroughColors;
 
-type PaletteColor = ColorAlias | PassthroughColor;
-
-/** Anything `theme.color(...)` accepts: an alias, a value CSS resolves itself,
- * or a design system colour.
+/** Anything `theme.color(...)` accepts: a design system colour, or a value CSS
+ * resolves itself.
  */
-export type ThemeColor = PaletteColor | DesignSystemColor;
-
-const isColorAlias = (name: ThemeColor): name is ColorAlias =>
-  name in colorAliases;
+export type ThemeColor = DesignSystemColor | PassthroughColor;
 
 const isPassthroughColor = (name: ThemeColor): name is PassthroughColor =>
   name in passthroughColors;
 
 const getColor = (name: ThemeColor): string =>
-  isColorAlias(name)
-    ? colors[name]
-    : isPassthroughColor(name)
-      ? passthroughColors[name]
-      : designSystemColors[name];
+  isPassthroughColor(name) ? passthroughColors[name] : designSystemColors[name];
 
 /** The page background. Anything that needs to blend into the page (e.g. a
  * decorative edge) should use this rather than `white`.
@@ -553,7 +488,7 @@ export const themeValues = {
     prismicPreviewBar: 2147483000,
   },
   fontVerticalOffset: '0.15em',
-  colors,
+  colors: designSystemColors,
   color: getColor,
   minCardHeight: 385,
   media,
