@@ -1,13 +1,16 @@
 import { Meta, StoryObj } from '@storybook/react';
 
+import { themeValues } from '@weco/common/views/themes/config';
 import Pagination from '@weco/content/views/components/Pagination';
 
 const Template = args => (
   <div
     style={{
       padding: '10px',
-      backgroundColor: args.isOnDark ? 'black' : 'transparent',
-      color: args.isOnDark ? 'white' : 'black',
+      backgroundColor: args.isOnDark
+        ? themeValues.color('neutral.70')
+        : 'transparent',
+      color: themeValues.color(args.isOnDark ? 'white' : 'neutral.70'),
     }}
   >
     <Pagination {...args} ariaLabel="Cardigan pagination" />
