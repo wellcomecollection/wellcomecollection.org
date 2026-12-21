@@ -122,6 +122,7 @@ const Toggle: FunctionComponent<ToggleProps> = ({
               style={{
                 margin: `${tokens.spacing.xs} 0`,
                 color: tokens.colors.text.secondary,
+                fontSize: tokens.typography.fontSize.small,
               }}
             >
               {toggle.description}
