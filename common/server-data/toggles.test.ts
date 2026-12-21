@@ -1004,7 +1004,7 @@ describe('togglePresetCookies', () => {
         'www-dev.wellcomecollection.org'
       )
     ).toEqual([
-      'toggle_imageSidebarPhases=phase2; Path=/; Max-Age=31536000; Domain=.wellcomecollection.org; Secure',
+      'toggle_imageSidebarPhases=phase2; Path=/; Max-Age=3600; Domain=.wellcomecollection.org; Secure',
     ]);
   });
 
@@ -1012,14 +1012,14 @@ describe('togglePresetCookies', () => {
     expect(
       togglePresetCookies({ apiToolbar: 'true' }, 'wellcomecollection.org')
     ).toEqual([
-      'toggle_apiToolbar=true; Path=/; Max-Age=31536000; Domain=.wellcomecollection.org; Secure',
+      'toggle_apiToolbar=true; Path=/; Max-Age=3600; Domain=.wellcomecollection.org; Secure',
     ]);
   });
 
   it('does not treat a lookalike domain as a wellcomecollection.org host', () => {
     expect(
       togglePresetCookies({ apiToolbar: 'true' }, 'notwellcomecollection.org')
-    ).toEqual(['toggle_apiToolbar=true; Path=/; Max-Age=31536000']);
+    ).toEqual(['toggle_apiToolbar=true; Path=/; Max-Age=3600']);
   });
 
   it('deletes a reset toggle, clearing both the shared and any host-only cookie', () => {
@@ -1050,8 +1050,8 @@ describe('togglePresetCookies', () => {
         'localhost:3000'
       )
     ).toEqual([
-      'toggle_apiToolbar=true; Path=/; Max-Age=31536000',
-      'toggle_kioskMode=devMode; Path=/; Max-Age=31536000',
+      'toggle_apiToolbar=true; Path=/; Max-Age=3600',
+      'toggle_kioskMode=devMode; Path=/; Max-Age=3600',
     ]);
   });
 });

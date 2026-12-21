@@ -84,7 +84,7 @@ const consentDenied = {
 describe('getServerData', () => {
   describe('?toggle= and ?toggleOverride=', () => {
     const phase1Cookie =
-      'toggle_imageSidebarPhases=phase1; Path=/; Max-Age=31536000; Domain=.wellcomecollection.org; Secure';
+      'toggle_imageSidebarPhases=phase1; Path=/; Max-Age=3600; Domain=.wellcomecollection.org; Secure';
 
     it('saves a ?toggle= value as a cookie and renders with it', async () => {
       const context = createContext({ toggle: 'imageSidebarPhases:phase1' });
@@ -135,7 +135,7 @@ describe('getServerData', () => {
       expect(serverData.toggles.featureFlags.apiToolbar).toBe(false);
       expect(context.res.getHeader('Set-Cookie')).toEqual([
         phase1Cookie,
-        'toggle_apiToolbar=true; Path=/; Max-Age=31536000; Domain=.wellcomecollection.org; Secure',
+        'toggle_apiToolbar=true; Path=/; Max-Age=3600; Domain=.wellcomecollection.org; Secure',
       ]);
     });
 
