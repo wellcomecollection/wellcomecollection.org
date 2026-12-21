@@ -108,7 +108,8 @@
       "eslint --fix --max-warnings=0 --report-unused-disable-directives",
       "stylelint --max-warnings=0"
     ],
-    "toggles/webapp/**/*.{ts,tsx}": "bash -c 'yarn --cwd toggles/webapp test'"
+    "toggles/webapp/**/*.{ts,tsx}": "bash -c 'yarn --cwd toggles/webapp test'",
+    "dash/webapp/**/*.{ts,tsx}": "bash -c 'yarn --cwd dash/webapp test'"
   },
   "dependencies": {
     "yarn": "^1.22.21"
