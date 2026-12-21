@@ -8,6 +8,20 @@ Use British English spelling throughout everything that is not code (e.g. CSS va
 
 Where the surrounding context doesn't already make it clear, say which `Next`, `Back` or `page` is meant, in prose, comments and test names. Image search has a Next/Previous button in the sidebar, Next/Previous page links in the pagination, and Next.js, all at once; `Back` is either the browser's or a control in the UI; a `page` is either a page of results or the browser page. Write "the sidebar's Next button", "the browser's Back", "a page of results".
 
+### Inclusive writing
+
+This applies to everything an agent writes: code, comments, docs, tests, commit messages, PR descriptions, replies and prompts.
+
+- Don't guess a person's name from their handle or email. Use the handle as given, or the name they use.
+- Don't guess anyone's gender. Use "they", or their name or handle.
+- English isn't everyone's first language. When you reuse someone's wording (in a commit, PR, comment, doc or prompt), trust it, but don't copy an obvious slip, like a misspelling or a mixed-up word. Point it out and suggest a fix rather than assuming yours is what they meant.
+- Don't label anyone as a native or non-native speaker unless the text really needs it.
+- Prefer plain words, and explain a specialist term the first time it comes up.
+- Use neutral terms in new code and prose (allowlist/denylist, primary/replica, "everyone" not "guys"). Keep a third-party value as it is where an API requires it, like CloudFront's `whitelist`. Rewrite the sentence rather than swapping one word for another.
+- Avoid ableist or violent figures of speech ("sanity check", "blind to"). Technical terms like "kill a process" are fine.
+- In docs, tests and fixtures, refer to hypothetical people as "they" or make them plural, and use a range of names.
+- Catalogue and archive material can contain outdated or harmful language. Don't rewrite or clean it up in data, fixtures or tests. When you pick a real work as an example (in a test plan, PR or doc), add a content warning if it contains such language or distressing material.
+
 ## Workspace Structure
 
 This is a monorepo with multiple Next.js apps managed by Yarn workspaces:
