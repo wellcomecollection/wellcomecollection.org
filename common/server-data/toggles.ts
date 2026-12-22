@@ -239,14 +239,21 @@ export const validToggleOverrides = (
     allowReset: false,
   });
 
-const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
+/**
+ * How long a `?toggle=` link's cookie lasts. Short, so a link handed out in
+ * user testing wears off on the participant's device without anyone having to
+ * reset it (#13834). A choice meant to last is set on the dashboard instead,
+ * which writes year-long cookies.
+ */
+const PRESET_COOKIE_MAX_AGE_SECONDS = 60 * 60;
 
 /**
- * `Set-Cookie` values for validated presets. These match what the toggles
- * dashboard writes (a year long, shared across *.wellcomecollection.org), so
- * a link from either place sets the same cookie and the dashboard can reset
- * it - a host-only cookie of the same name would sit alongside the dashboard's
- * one and leave it ambiguous which the server reads.
+ * `Set-Cookie` values for validated presets. These have the same name and
+ * domain as the cookies the toggles dashboard writes (shared across
+ * *.wellcomecollection.org), so a link from either place sets the same cookie
+ * and the dashboard can reset it - a host-only cookie of the same name would
+ * sit alongside the dashboard's one and leave it ambiguous which the server
+ * reads. A link's cookie replaces a dashboard one for the same toggle.
  */
 export function togglePresetCookies(
   presets: Record<string, string>,
@@ -261,7 +268,7 @@ export function togglePresetCookies(
     : [];
   const setAttributes = [
     'Path=/',
-    `Max-Age=${ONE_YEAR_IN_SECONDS}`,
+    `Max-Age=${PRESET_COOKIE_MAX_AGE_SECONDS}`,
     ...sharedAttributes,
   ].join('; ');
   const deleteAttributes = ['Path=/', 'Max-Age=0', ...sharedAttributes].join(
