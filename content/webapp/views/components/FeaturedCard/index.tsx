@@ -123,11 +123,8 @@ const FeaturedCardArticle: FunctionComponent<FeaturedCardArticleProps> = ({
   textColor,
   ...rest
 }) => {
-  const promoImage = article.image?.['16:9'] || article.image;
-  const image = promoImage && {
-    ...transformImage(promoImage),
-    alt: '',
-  };
+  const promoImage = transformImage(article.image?.['16:9'] || article.image);
+  const image = promoImage && { ...promoImage, alt: '' };
   const link = {
     url: linkResolver({ type: 'articles', uid: article.uid }),
     text: article.title,

@@ -131,46 +131,60 @@ function transformThirdPartyBooking(
     : undefined;
 }
 
+type FetchedRichTextFields<Field extends string> = Partial<
+  Record<Field, prismic.RichTextField>
+>;
+
+type EventTimeSource =
+  RawEventsDocumentData['times'][number] | ContentApiTimeField;
+
+function transformTimeSourceDate(
+  value: prismic.TimestampField | Date | undefined
+): Date | undefined {
+  return value instanceof Date ? value : transformTimestamp(value ?? null);
+}
+
 export function transformEventTimes(
   id: string,
-  times: RawEventsDocumentData['times'] | ContentApiTimeField[]
+  times: EventTimeSource[]
 ): EventTime[] {
   return times
-    .map(
-      ({ startDateTime, endDateTime, isFullyBooked, onlineIsFullyBooked }) => {
-        const range = {
-          startDateTime: transformTimestamp(startDateTime),
-          endDateTime: transformTimestamp(endDateTime),
-        };
+    .map(time => {
+      const { startDateTime, endDateTime, isFullyBooked } = time;
+      const range = {
+        startDateTime: transformTimeSourceDate(startDateTime),
+        endDateTime: transformTimeSourceDate(endDateTime),
+      };
 
-        if (
-          range.startDateTime &&
-          range.endDateTime &&
-          range.startDateTime > range.endDateTime
-        ) {
-          console.warn(
-            `Start time for event ${id} is after the end time; this is probably a bug in Prismic`
-          );
-        }
-
-        return isNotUndefined(range.startDateTime) &&
-          isNotUndefined(range.endDateTime)
-          ? {
-              range: range as DateTimeRange,
-              isFullyBooked:
-                // isFullyBooked in the Content API is an object containing inVenue and online
-                // Therefore this accounts either Content API ("yes"|null) or Prismic provenance.
-                // "null" being an object we need to guard against that too.
-                isFullyBooked !== null && typeof isFullyBooked === 'object'
-                  ? { ...isFullyBooked }
-                  : {
-                      inVenue: isFullyBooked,
-                      online: onlineIsFullyBooked,
-                    },
-            }
-          : undefined;
+      if (
+        range.startDateTime &&
+        range.endDateTime &&
+        range.startDateTime > range.endDateTime
+      ) {
+        console.warn(
+          `Start time for event ${id} is after the end time; this is probably a bug in Prismic`
+        );
       }
-    )
+
+      return isNotUndefined(range.startDateTime) &&
+        isNotUndefined(range.endDateTime)
+        ? {
+            range: range as DateTimeRange,
+            isFullyBooked:
+              // isFullyBooked in the Content API is an object containing inVenue and online
+              // Therefore this accounts either Content API ("yes"|null) or Prismic provenance.
+              // "null" being an object we need to guard against that too.
+              isFullyBooked !== null && typeof isFullyBooked === 'object'
+                ? { ...isFullyBooked }
+                : {
+                    inVenue: isFullyBooked === 'yes',
+                    online:
+                      'onlineIsFullyBooked' in time &&
+                      time.onlineIsFullyBooked === 'yes',
+                  },
+          }
+        : undefined;
+    })
     .filter(isNotUndefined);
 }
 
@@ -189,26 +203,29 @@ export function transformEvent(
       ? scheduleQuery.results.map(doc => transformEvent(doc))
       : [];
   const interpretations: Interpretation[] = data.interpretations
-    .map(interpretation =>
-      prismic.isFilled.link(interpretation.interpretationType)
-        ? {
-            interpretationType: {
-              id: interpretation.interpretationType.id,
-              title: asTitle(
-                interpretation.interpretationType.data?.title || []
-              ),
-              abbreviation: interpretation.interpretationType.data?.abbreviation
-                ? asText(interpretation.interpretationType.data?.abbreviation)
-                : undefined,
-              description: interpretation.interpretationType.data?.description,
-              primaryDescription:
-                interpretation.interpretationType.data?.primaryDescription,
-            },
-            isPrimary: Boolean(interpretation.isPrimary),
-            extraInformation: interpretation.extraInformation,
-          }
-        : undefined
-    )
+    .map(interpretation => {
+      if (!prismic.isFilled.link(interpretation.interpretationType)) {
+        return undefined;
+      }
+      const typeData = interpretation.interpretationType.data as
+        | FetchedRichTextFields<
+            'title' | 'abbreviation' | 'description' | 'primaryDescription'
+          >
+        | undefined;
+      return {
+        interpretationType: {
+          id: interpretation.interpretationType.id,
+          title: asTitle(typeData?.title || []),
+          abbreviation: typeData?.abbreviation
+            ? asText(typeData.abbreviation)
+            : undefined,
+          description: typeData?.description,
+          primaryDescription: typeData?.primaryDescription,
+        },
+        isPrimary: Boolean(interpretation.isPrimary),
+        extraInformation: interpretation.extraInformation,
+      };
+    })
     .filter(isNotUndefined);
 
   const eventbriteId = data.eventbriteEvent?.embed_url
@@ -216,17 +233,18 @@ export function transformEvent(
     : undefined;
 
   const audiences: Audience[] = data.audiences
-    .map(audience =>
-      prismic.isFilled.link(audience.audience)
-        ? {
-            id: audience.audience.id,
-            title: audience.audience.data?.title
-              ? asTitle(audience.audience.data?.title)
-              : '',
-            description: audience.audience.data?.description,
-          }
-        : undefined
-    )
+    .map(audience => {
+      if (!prismic.isFilled.link(audience.audience)) {
+        return undefined;
+      }
+      const audienceData = audience.audience.data as
+        FetchedRichTextFields<'title' | 'description'> | undefined;
+      return {
+        id: audience.audience.id,
+        title: audienceData?.title ? asTitle(audienceData.title) : '',
+        description: audienceData?.description,
+      };
+    })
     .filter(isNotUndefined);
 
   const bookingEnquiryTeam = transformBookingEnquiryTeam(
@@ -427,7 +445,10 @@ export function transformEventBasicTimes(
   //
   const scheduleTimes = document.data.schedule.flatMap(s =>
     isFilledLinkToDocumentWithData(s.event)
-      ? transformEventTimes(s.event.id, s.event.data.times || [])
+      ? transformEventTimes(
+          s.event.id,
+          (s.event.data.times || []) as RawEventsDocumentData['times']
+        )
       : []
   );
 
