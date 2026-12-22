@@ -287,6 +287,7 @@ The links below use the home page, but the `?toggle=` part works on any page, e.
 - Anything invalid (an unknown id or phase, or a typo) is silently ignored, so if a link doesn't seem to work, check the spelling against the dashboard
 - Because `reset` has this special meaning, it can't be used as a phase or mode option id - `yarn tsc` fails if one is added
 - To preview a toggle state for a single page load without saving a cookie, use `?toggleOverride={id}:{value}` instead (e.g. `?toggleOverride=imageSidebarPhases:phase2`)
+- The dashboard's link icon next to each flag copies these links ready-made. [Sharing a preview of a new feature in user testing](../docs/user-testing-toggle-links.md) explains them for researchers
 
 ### Checking or resetting your own toggles: dashboard links
 

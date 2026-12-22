@@ -17,7 +17,8 @@ import {
 } from '@weco/toggles';
 
 import BetaTag from './ListOfToggles/ListOfToggles.BetaTag';
-import CopyLinkIcon from './ListOfToggles/ListOfToggles.CopyLinkIcon';
+import ShareLinks from './ListOfToggles/ListOfToggles.ShareLinks';
+import { phasedFlagSiteLinks } from './ListOfToggles/ListOfToggles.ShareLinks.helpers';
 import StatusBadge from './ListOfToggles/ListOfToggles.StatusBadge';
 import ToggleDates from './ListOfToggles/ListOfToggles.ToggleDates';
 import BetaStatusLine, { BetaContext } from './toggles.BetaStatusLine';
@@ -283,10 +284,15 @@ const PhasedFlags: FunctionComponent<PhasedFlagsProps> = ({
                       </ToggleDates>
                       <ToggleId>{flag.id}</ToggleId>
                     </TitleAndId>
-                    <CopyLinkIcon
+                    <ShareLinks
                       toggleId={flag.id}
                       title={flag.title}
-                      anchor={`toggle-${flag.id}`}
+                      dashboardLink="anchor"
+                      dashboardExplanation="Takes you to this flag, without turning it on."
+                      siteLinks={phasedFlagSiteLinks(
+                        flag,
+                        Boolean(betaTest?.running)
+                      )}
                     />
                     <ToggleStarButton toggleId={flag.id} title={flag.title} />
                   </ToggleHeadingRow>

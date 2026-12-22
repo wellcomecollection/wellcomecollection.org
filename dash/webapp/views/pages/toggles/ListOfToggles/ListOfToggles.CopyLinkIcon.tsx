@@ -7,39 +7,42 @@ import {
   useFlashMessage,
 } from '../toggles.FlashBadgeIconButton';
 
-const buildQuery = (props: CopyLinkIconProps): string => {
-  if (props.modeValue === '') {
-    return `disableMode=${encodeURIComponent(props.toggleId)}`;
-  }
-  if (props.modeValue !== undefined) {
-    return `enableMode=${encodeURIComponent(
-      props.toggleId
-    )}&modeValue=${encodeURIComponent(props.modeValue)}`;
-  }
-  return `enableToggle=${encodeURIComponent(props.toggleId)}`;
-};
+const buildQuery = (toggleId: string, modeValue: string): string =>
+  modeValue === ''
+    ? `disableMode=${encodeURIComponent(toggleId)}`
+    : `enableMode=${encodeURIComponent(
+        toggleId
+      )}&modeValue=${encodeURIComponent(modeValue)}`;
 
 const copyLink = async (props: CopyLinkIconProps): Promise<void> => {
   const base = `${window.location.origin}${window.location.pathname}`;
-  const url = props.anchor
-    ? `${base}#${props.anchor}`
-    : `${base}?${buildQuery(props)}`;
+  const url =
+    props.anchor !== undefined
+      ? `${base}#${props.anchor}`
+      : `${base}?${buildQuery(props.toggleId, props.modeValue)}`;
   await navigator.clipboard.writeText(url);
 };
 
-export type CopyLinkIconProps = {
+// Flags have ShareLinks instead, which also holds their site links
+type CopyLinkIconProps = {
   toggleId: string;
   title: string;
-  /** The option the link sets, or an empty string for a link that resets the mode. */
-  modeValue?: string;
-  /** Id of the page element to link to, without enabling anything. */
-  anchor?: string;
-};
+} & (
+  | {
+      /** Id of the page element to link to, without enabling anything. */
+      anchor: string;
+      modeValue?: never;
+    }
+  | {
+      /** The option the link sets, or an empty string for a link that resets the mode. */
+      modeValue: string;
+      anchor?: never;
+    }
+);
 
 const CopyLinkIcon: FunctionComponent<CopyLinkIconProps> = props => {
   const { title, modeValue, anchor } = props;
   const anchorOnly = anchor !== undefined;
-  const isMode = modeValue !== undefined;
   const isModeReset = modeValue === '';
   const [copied, flashCopied] = useFlashMessage<true>();
 
@@ -57,18 +60,14 @@ const CopyLinkIcon: FunctionComponent<CopyLinkIconProps> = props => {
             ? `Copy link to ${title}`
             : isModeReset
               ? `Copy link to reset mode ${title}`
-              : isMode
-                ? `Copy link to set mode ${title}`
-                : `Copy link to enable toggle ${title}`
+              : `Copy link to set mode ${title}`
         }
         title={
           anchorOnly
             ? 'Click to copy a link to this toggle'
             : isModeReset
               ? 'Click to copy a link that resets this mode'
-              : isMode
-                ? 'Click to copy a link that sets this mode'
-                : 'Click to copy a link that enables this toggle'
+              : 'Click to copy a link that sets this mode'
         }
         onClick={onCopy}
       >

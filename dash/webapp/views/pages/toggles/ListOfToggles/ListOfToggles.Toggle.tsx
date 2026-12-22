@@ -34,7 +34,8 @@ import {
   ToggleTitle,
 } from '../toggles.styles';
 import BetaTag from './ListOfToggles.BetaTag';
-import CopyLinkIcon from './ListOfToggles.CopyLinkIcon';
+import ShareLinks from './ListOfToggles.ShareLinks';
+import { featureFlagSiteLinks } from './ListOfToggles.ShareLinks.helpers';
 import StatusBadge from './ListOfToggles.StatusBadge';
 import ToggleDates from './ListOfToggles.ToggleDates';
 import ToggleSwitch from './ListOfToggles.ToggleSwitch';
@@ -114,7 +115,14 @@ const Toggle: FunctionComponent<ToggleProps> = ({
                 </ToggleDates>
                 <ToggleId>{toggle.id}</ToggleId>
               </TitleAndId>
-              <CopyLinkIcon toggleId={toggle.id} title={toggle.title} />
+              <ShareLinks
+                toggleId={toggle.id}
+                title={toggle.title}
+                dashboardLink="enable"
+                dashboardExplanation="Turns it on for whoever opens the link. Lasts a year, or until they reset it."
+                siteLinks={featureFlagSiteLinks(toggle, Boolean(betaRunning))}
+                noSiteLinksExplanation="It's public for everyone, so a link can't change it."
+              />
               <ToggleStarButton toggleId={toggle.id} title={toggle.title} />
             </ToggleHeadingRow>
 
