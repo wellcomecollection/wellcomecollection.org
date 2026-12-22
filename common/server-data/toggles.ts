@@ -190,8 +190,18 @@ function validToggleValues(
  * link that looks like any other site link shouldn't switch that on in
  * someone's own browser. Kiosk devices are set up and reset from the toggles
  * dashboard instead.
+ *
+ * The pause flags stop the person who has them on from signing in, signing up
+ * or requesting items. Nobody needs to hand those to someone else, and a link
+ * from a stranger shouldn't be able to switch them on, so they're only set
+ * from the dashboard too.
  */
-const TOGGLE_PRESET_BLOCKED_IDS = ['kioskMode'];
+const TOGGLE_PRESET_BLOCKED_IDS = [
+  'kioskMode',
+  'disableLogin',
+  'disableSignup',
+  'disableRequesting',
+];
 
 /**
  * Keeps only the presets that name a toggle available on this host, with a
