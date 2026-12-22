@@ -8,6 +8,7 @@ import {
   getEventbriteId,
   getLastEndTime,
   transformEventBasicTimes,
+  transformEventTimes,
 } from './events';
 
 const eventTimes: EventTime[] = [
@@ -333,6 +334,30 @@ describe('transformEventBasicTimes', () => {
           online: false,
         },
       },
+    ]);
+  });
+});
+
+describe('transformEventTimes', () => {
+  it("reads each of Prismic's fully booked flags on its own", () => {
+    const times = transformEventTimes('event-id', [
+      {
+        startDateTime: '2022-11-03T16:00:00+0000',
+        endDateTime: '2022-11-03T20:00:00+0000',
+        isFullyBooked: 'yes',
+        onlineIsFullyBooked: null,
+      },
+      {
+        startDateTime: '2022-11-15T10:00:00+0000',
+        endDateTime: '2022-11-15T14:00:00+0000',
+        isFullyBooked: null,
+        onlineIsFullyBooked: 'yes',
+      },
+    ]);
+
+    expect(times.map(time => time.isFullyBooked)).toEqual([
+      { inVenue: true, online: false },
+      { inVenue: false, online: true },
     ]);
   });
 });
