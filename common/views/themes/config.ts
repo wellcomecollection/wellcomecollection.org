@@ -224,12 +224,6 @@ const dangerButtonColors: ButtonColors = {
 // Button color naming convention: [border][Background][Text]
 // The names use the old palette's: charcoal is neutral.700, pumice is
 // warmNeutral.400 or neutral.400
-const charcoalWhiteCharcoal: ButtonColors = {
-  border: 'neutral.70',
-  background: 'white',
-  text: 'neutral.70',
-};
-
 const greenTransparentGreen: ButtonColors = {
   border: 'teal.40',
   background: 'transparent',
@@ -580,7 +574,6 @@ export const themeValues = {
   buttonColors: {
     default: defaultButtonColors,
     danger: dangerButtonColors,
-    charcoalWhiteCharcoal,
     greenTransparentGreen,
     whiteTransparentWhite,
     pumiceTransparentCharcoal,
