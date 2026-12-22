@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { SyntheticEvent } from 'react';
 import styled, { css } from 'styled-components';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
@@ -11,7 +12,7 @@ import Button, {
 import Readme from '@weco/common/views/components/Buttons/README.mdx';
 import theme from '@weco/common/views/themes/default';
 
-function getColor(color) {
+function getColor(color?: StoryProps['storyColors']) {
   switch (color) {
     case 'Yellow':
       return theme.buttonColors.yellowYellowBlack;
@@ -53,8 +54,12 @@ type StoryProps = {
 };
 
 type Story = StoryObj<ButtonProps & StoryProps>;
+type SolidArgs = Exclude<ButtonProps, { variant: 'DropdownButton' }> &
+  StoryProps;
+type DropdownArgs = Extract<ButtonProps, { variant: 'DropdownButton' }> &
+  StoryProps;
 
-export const Basic: Story = {
+export const Basic: StoryObj<SolidArgs> = {
   name: 'Solid',
   args: {
     variant: 'ButtonSolid',
@@ -111,8 +116,27 @@ export const Basic: Story = {
     isOnDark: { control: 'boolean', name: 'Is on dark background' },
     isDanger: { control: 'boolean', name: 'Is danger' },
   },
-  render: args => {
-    const { showIcon, storyColors, variant, ...restOfArgs } = args;
+  render: (args: SolidArgs) => {
+    const { showIcon, storyColors, ...restOfArgs } = args;
+    const sharedProps = {
+      ...restOfArgs,
+      text: 'Click me',
+      ariaLabel: 'Cardigan button example',
+      icon: showIcon ? eye : undefined,
+      colors: getColor(storyColors),
+    };
+    const buttonProps: ButtonProps =
+      args.variant === 'ButtonSolidLink'
+        ? { ...sharedProps, variant: 'ButtonSolidLink', link: '#' }
+        : {
+            ...sharedProps,
+            variant: 'ButtonSolid',
+            clickHandler: (e: SyntheticEvent<HTMLButtonElement>) => {
+              e.preventDefault();
+              window.alert("oh hello, i'm a button");
+            },
+          };
+
     return (
       <ReadmeDecorator
         WrappedComponent={Wrapper}
@@ -121,22 +145,7 @@ export const Basic: Story = {
         }}
         Readme={Readme}
       >
-        <Button
-          text="Click me"
-          ariaLabel="Cardigan button example"
-          icon={showIcon ? eye : undefined}
-          colors={getColor(storyColors)}
-          link={args.variant === 'ButtonSolidLink' ? '#' : undefined}
-          clickHandler={e => {
-            e.preventDefault();
-            window.alert(
-              `oh hello, i'm a ${
-                args.variant === 'ButtonSolidLink' ? 'link' : 'button'
-              }`
-            );
-          }}
-          {...restOfArgs}
-        />
+        <Button {...buttonProps} />
       </ReadmeDecorator>
     );
   },
@@ -196,7 +205,7 @@ export const Hierarchy: Story = {
   ),
 };
 
-export const DropdownButton: Story = {
+export const DropdownButton: StoryObj<DropdownArgs> = {
   name: 'Dropdown',
   args: {
     isOnDark: false,
@@ -214,17 +223,17 @@ export const DropdownButton: Story = {
       name: 'Hierarchy',
     },
   },
-  render: args => (
+  render: (args: DropdownArgs) => (
     <Wrapper
       className={typography('body', 'sm', 'regular')}
-      $isOnDark={args.isOnDark}
+      $isOnDark={!!args.isOnDark}
     >
       <Button
-        variant="DropdownButton"
+        {...args}
         id="123"
         label="Dropdown"
         ariaLabel="Cardigan button example"
-        {...args}
+        variant="DropdownButton"
       >
         <span>Sign in to your library account</span>
       </Button>
