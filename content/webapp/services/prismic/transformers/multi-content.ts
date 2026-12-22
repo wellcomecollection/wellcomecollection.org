@@ -37,18 +37,21 @@ export function parseQuery(query: string): StructuredSearchQuery {
       'article-series',
     ],
   });
-  const arrayedStructuredQuery = Object.keys(structuredQuery).reduce(
-    (acc, key) => {
-      const value = structuredQuery[key];
-      if (typeof value === 'string') {
-        acc[key] = [value];
-      } else {
-        acc[key] = value;
-      }
-      return acc;
-    },
-    {}
-  ) as Record<string, string[] | undefined>;
+  const parsedFields = structuredQuery as unknown as Record<
+    string,
+    string | string[] | undefined
+  >;
+  const arrayedStructuredQuery = Object.keys(parsedFields).reduce<
+    Record<string, string[] | undefined>
+  >((acc, key) => {
+    const value = parsedFields[key];
+    if (typeof value === 'string') {
+      acc[key] = [value];
+    } else {
+      acc[key] = value;
+    }
+    return acc;
+  }, {});
 
   return {
     types: arrayedStructuredQuery.types || [],

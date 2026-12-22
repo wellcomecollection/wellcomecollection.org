@@ -51,12 +51,14 @@ export function transformExhibition(
     ? data.articles.map(i => prismic.isFilled.link(i.item) && i.item.id)
     : [];
   const relatedIds = [...exhibitIds, ...eventIds, ...articleIds].filter(
-    Boolean
+    (id): id is string => Boolean(id)
   );
 
   const accessResourcesPdfs: AccessPDF[] = data.accessResourcesPdfs
     ?.map(i => {
-      const size = Math.round(parseInt(i.documentLink.size) / 1000) || 0;
+      const size = prismic.isFilled.linkToMedia(i.documentLink)
+        ? Math.round(parseInt(i.documentLink.size) / 1000) || 0
+        : 0;
 
       // Filter out empty access document blocks
       if (size > 0) {

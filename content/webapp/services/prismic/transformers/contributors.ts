@@ -101,8 +101,10 @@ export function transformContributors(
       const role = roleDocument
         ? {
             id: roleDocument.id,
-            title: asText(roleDocument.data.title),
-            describedBy: asText(roleDocument.data.describedBy),
+            title: asText(roleDocument.data.title as prismic.RichTextField),
+            describedBy: asText(
+              roleDocument.data.describedBy as prismic.RichTextField
+            ),
           }
         : undefined;
 

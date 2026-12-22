@@ -2,7 +2,6 @@ import * as prismic from '@prismicio/client';
 
 import { ImageType } from '@weco/common/model/image';
 import {
-  EditorialImageSlice as RawEditorialImageSlice,
   SeriesDocument as RawSeriesDocument,
   StandfirstSlice as RawStandfirstSlice,
   WebcomicSeriesDocument as RawWebcomicSeriesDocument,
@@ -37,7 +36,9 @@ export function transformWebcomicSeries(
   const primaryPromo =
     isGenericDocWithPromo(doc) && data.promo.length > 0
       ? data.promo
-          .filter((slice: RawEditorialImageSlice) => slice.primary.image)
+          .filter(
+            (slice: { primary: { image: unknown } }) => slice.primary.image
+          )
           .find(_ => _)
       : undefined;
 
