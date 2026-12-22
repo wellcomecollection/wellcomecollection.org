@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { articleBasic } from '@weco/cardigan/stories/data/content';
 import {
@@ -49,11 +50,11 @@ const meta: Meta<typeof CompactCard> = {
 
 export default meta;
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof CompactCard>) => {
   const finalArgs =
     args && args.variant === 'article'
       ? {
-          variant: 'article',
+          variant: 'article' as const,
           article: {
             ...articleBasic,
             image: imageWithCrops,
@@ -63,17 +64,17 @@ const Template = args => {
                 uid: 'the-hidden-side-of-violence',
                 title: 'The Hidden Side of Violence',
                 labels: [{ text: 'Serial' }],
-                type: 'series',
+                type: 'series' as const,
                 schedule: [
                   {
-                    type: 'article-schedule-items',
+                    type: 'article-schedule-items' as const,
                     id: articleBasic.id,
                     title: articleBasic.title,
                     publishDate: new Date('2022-09-29T09:00:00.000Z'),
                     partNumber: 2,
                   },
                 ],
-                color: 'accent.salmon',
+                color: 'accent.salmon' as const,
               },
             ],
           },

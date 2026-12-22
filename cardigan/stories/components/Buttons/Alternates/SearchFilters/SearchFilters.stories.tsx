@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { linkResolver } from '@weco/common/utils/search';
 import SearchFilters from '@weco/content/views/components/SearchFilters';
@@ -68,7 +69,7 @@ export default meta;
 
 type Story = StoryObj<typeof SearchFilters>;
 
-const SearchFiltersTemplate = args => {
+const SearchFiltersTemplate = (args: ComponentProps<typeof SearchFilters>) => {
   return (
     <SearchFilters
       {...args}

@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
 import { readingRoomImageUrl } from '@weco/cardigan/stories/data/images';
@@ -75,7 +75,7 @@ const VenueHoursComponent = ({
   return <VenueHours venue={completeVenue} />;
 };
 
-const Template = args => (
+const Template = (args: ComponentProps<typeof VenueHours>) => (
   <ReadmeDecorator
     WrappedComponent={VenueHoursComponent}
     args={args}

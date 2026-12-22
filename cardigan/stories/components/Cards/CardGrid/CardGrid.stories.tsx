@@ -67,7 +67,7 @@ export default meta;
 
 type Story = StoryObj<StoryProps>;
 
-const Template = args => {
+const Template = (args: StoryProps) => {
   return (
     <CardGrid
       {...args}
@@ -77,11 +77,13 @@ const Template = args => {
           <div>Optional component, could be any HTML</div>
         ) : undefined
       }
-      items={Array.from({ length: args.numberOfCards }).map((_, i) =>
-        args.contentType === 'event'
-          ? { ...event, id: `${event.id}-${i}` }
-          : { ...contentAPIArticle, id: `${contentAPIArticle.id}-${i}` }
-      )}
+      items={
+        Array.from({ length: args.numberOfCards }).map((_, i) =>
+          args.contentType === 'event'
+            ? { ...event, id: `${event.id}-${i}` }
+            : { ...contentAPIArticle, id: `${contentAPIArticle.id}-${i}` }
+        ) as StoryProps['items']
+      }
     />
   );
 };

@@ -1,10 +1,10 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useRef, useState } from 'react';
+import { ComponentProps, useEffect, useRef, useState } from 'react';
 
 import Button from '@weco/common/views/components/Buttons';
 import Modal from '@weco/common/views/components/Modal';
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof Modal>) => {
   const [isActive, setIsActive] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement>(null);
 

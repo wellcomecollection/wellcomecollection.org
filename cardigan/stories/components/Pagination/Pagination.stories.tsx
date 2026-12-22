@@ -1,8 +1,9 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import Pagination from '@weco/content/views/components/Pagination';
 
-const Template = args => (
+const Template = (args: ComponentProps<typeof Pagination>) => (
   <div
     style={{
       padding: '10px',

@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
 import CopyButtons from '@weco/content/views/components/CopyButtons';
@@ -33,9 +33,9 @@ export default meta;
 
 type Story = StoryObj<typeof CopyButtons>;
 
-const CopyButtonsStory = args => {
+const CopyButtonsStory = (args: ComponentProps<typeof CopyButtons>) => {
   const { variant } = args;
-  const [finalArgs, setFinalArgs] = useState(args);
+  const [finalArgs, setFinalArgs] = useState<Record<string, unknown>>(args);
 
   useEffect(() => {
     setFinalArgs({
