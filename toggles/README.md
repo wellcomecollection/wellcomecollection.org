@@ -54,7 +54,7 @@ To add a new phased flag:
 - Add a new entry to the `phasedFlags` array, with an ordered `phases` list (ids `phase1`, `phase2`, ... and labels `Phase 1`, `Phase 2`, ...).
 - Log in to AWS and run `yarn deploy`. This will make it available on the [toggles dashboard](https://dash.wellcomecollection.org/toggles/).
 - Iterate! Preview a phase by overriding it via the dashboard cookie, same as a feature flag.
-- Once you're happy making a phase public, run `yarn setDefaultValueFor --{toggle_id}={phase_id}`, e.g. `yarn setDefaultValueFor --imageSidebarPhases=phase2`.
+- Once you're happy making a phase public, run `yarn setDefaultValueFor --{toggle_id}={phase_id}`, e.g. `yarn setDefaultValueFor --myFeaturePhases=phase2`.
 - If anything goes wrong, run `yarn setDefaultValueFor --{toggle_id}=null` to make nothing public again.
 - Once a phase has been public for a while and nothing's gone wrong, delete the code that checks for it — that part of the feature is now permanent — and remove that phase from the list.
 - Once every phase has shipped this way, remove the phased flag from the code entirely.
@@ -95,7 +95,7 @@ To add a test, add an entry to `toggles/webapp/tests.ts` and run `yarn deploy`. 
 
 `enrolment` and `split` can't be edited in `tests.ts` while the test runs.
 
-Your own choice for a flag, set on the dashboard or with a `?toggle=` link (for example `toggle_imageSidebarPhases=phase3`), wins over any test on that flag, and you aren't assigned or counted in its results while you have it. To see a running test's versions as the test shows them, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. That isn't counted either. [Which value applies](#which-value-applies) sets out how these and your other choices combine.
+Your own choice for a flag, set on the dashboard or with a `?toggle=` link (for example `toggle_myFeaturePhases=phase2`), wins over any test on that flag, and you aren't assigned or counted in its results while you have it. To see a running test's versions as the test shows them, use `https://wellcomecollection.org/?toggle=ID` for the variant, `?toggle=ID:false` for the control, and `?toggle=ID:reset` to clear it. That isn't counted either. [Which value applies](#which-value-applies) sets out how these and your other choices combine.
 
 Two checks stop a test becoming pointless. `startTest` refuses if the variant's value is already public, and `setDefaultValueFor` refuses to make a phase public that's beyond a running test's variant. If you need to do the second, finish the test first. `startTest` also refuses if another test on the same flag is running on the same environment, as only one beta test can run on a flag at a time there.
 
@@ -210,8 +210,8 @@ Client-side, use the following hooks:
 Combine `usePhasedFlags()` with `phaseIsAtLeast()` (from `@weco/toggles`) rather than comparing the phase id directly, since a later phase should always satisfy an earlier check:
 
 ```typescript
-const { imageSidebarPhases } = usePhasedFlags();
-if (phaseIsAtLeast(imageSidebarPhases, 'phase2')) {
+const { myFeaturePhases } = usePhasedFlags();
+if (phaseIsAtLeast(myFeaturePhases, 'phase2')) {
   // Phase 2 (and everything from Phase 1) is showing
 }
 ```
@@ -286,7 +286,7 @@ The links below use the home page, but the `?toggle=` part works on any page, e.
 - `:reset` deletes the cookie rather than saving the current public value, so you'll also follow any later change to it
 - Anything invalid (an unknown id or phase, or a typo) is silently ignored, so if a link doesn't seem to work, check the spelling against the dashboard
 - Because `reset` has this special meaning, it can't be used as a phase or mode option id - `yarn tsc` fails if one is added
-- To preview a toggle state for a single page load without saving a cookie, use `?toggleOverride={id}:{value}` instead (e.g. `?toggleOverride=imageSidebarPhases:phase2`)
+- To preview a toggle state for a single page load without saving a cookie, use `?toggleOverride={id}:{value}` instead (e.g. `?toggleOverride=myFeaturePhases:phase2`)
 - The dashboard's link icon next to each flag copies these links ready-made. [Sharing a preview of a new feature in user testing](../docs/user-testing-toggle-links.md) explains them for researchers
 
 ### Checking or resetting your own toggles: dashboard links
