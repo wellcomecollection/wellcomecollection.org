@@ -70,7 +70,9 @@ type ThumbnailedImageField<Thumbnails extends Record<string, ImageDimensions>> =
   | (prismic.FilledImageFieldImage & {
       [Property in keyof Thumbnails]: prismic.FilledImageFieldImage;
     })
-  | prismic.EmptyImageFieldImage;
+  | (prismic.EmptyImageFieldImage & {
+      [Property in keyof Thumbnails]: prismic.EmptyImageFieldImage;
+    });
 
 export type Image = ThumbnailedImageField<{
   '32:15': {

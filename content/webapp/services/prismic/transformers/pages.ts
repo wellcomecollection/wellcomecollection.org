@@ -22,9 +22,15 @@ export function transformOnThisPage(
   body: RawPagesDocumentData['body']
 ): Link[] {
   return flattenDeep(
-    body.map(slice => slice.primary.title || slice.primary.text || [])
+    body.map(slice => {
+      const primary = slice.primary as {
+        title?: prismic.RichTextField;
+        text?: prismic.RichTextField;
+      };
+      return primary.title || primary.text || [];
+    })
   )
-    .filter(text => text.type === 'heading2')
+    .filter((node): node is prismic.RTHeading2Node => node.type === 'heading2')
     .map(item => {
       return {
         text: item.text,

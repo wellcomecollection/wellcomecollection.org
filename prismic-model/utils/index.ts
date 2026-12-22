@@ -1,8 +1,8 @@
-export const removeUndefinedProps = obj => {
+export const removeUndefinedProps = (obj: unknown) => {
   return JSON.parse(JSON.stringify(obj));
 };
 
-export const printDelta = (id, delta): void => {
+export const printDelta = (id: string, delta: unknown): void => {
   console.info('------------------------');
 
   console.log(`Diff on ${id}:`);

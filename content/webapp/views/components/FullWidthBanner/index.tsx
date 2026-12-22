@@ -158,7 +158,7 @@ export type Props = SharedProps &
       }
     | {
         variant: 'twoLinks';
-        links: Link[];
+        links?: Link[];
       }
   );
 
@@ -204,7 +204,7 @@ const FullWidthBanner = (props: Props) => {
                 </>
               )}
 
-              {isTwoLinksVariant && props.links?.length > 0 && (
+              {isTwoLinksVariant && props.links && props.links.length > 0 && (
                 <PlainList>
                   <LinksWithArrow links={props.links} />
                 </PlainList>

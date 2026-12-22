@@ -134,7 +134,8 @@ function writeUsedAssetIds({
     } else if (Array.isArray(obj)) {
       for (const item of obj) collectStrings(item, set);
     } else if (typeof obj === 'object' && obj !== null) {
-      for (const key in obj) collectStrings(obj[key], set);
+      for (const key in obj)
+        collectStrings((obj as Record<string, unknown>)[key], set);
     }
   }
 

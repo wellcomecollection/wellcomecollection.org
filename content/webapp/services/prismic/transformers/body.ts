@@ -38,6 +38,7 @@ import {
 import { transformCollectionVenue } from '@weco/common/services/prismic/transformers/collection-venues';
 import { transformImage } from '@weco/common/services/prismic/transformers/images';
 import {
+  DataInterface,
   isFilledLinkToDocumentWithData,
   isFilledLinkToMediaField,
 } from '@weco/common/services/prismic/types';
@@ -126,16 +127,18 @@ export function transformMapSlice(slice: RawMapSlice): Slice<'map', MapProps> {
   };
 }
 
-function transformTeamToContact(team): ContactProps {
+function transformTeamToContact(
+  team: prismic.FilledContentRelationshipField & { data: DataInterface }
+): ContactProps {
   const {
     data: { title, subtitle, email, phone },
   } = team;
 
   return {
-    title: asTitle(title),
-    subtitle: asText(subtitle),
-    email,
-    phone,
+    title: asTitle(title as prismic.RichTextField),
+    subtitle: asText(subtitle as prismic.RichTextField),
+    email: email as string,
+    phone: phone as string,
   };
 }
 
@@ -182,7 +185,7 @@ export function transformFullWidthBanner(
   }): slice is { variation: 'default' } {
     return slice.variation === 'default';
   }
-  const getLinks = linkFields => {
+  const getLinks = (linkFields: prismic.LinkField[]) => {
     if (!linkFields) return undefined;
 
     return linkFields

@@ -2,7 +2,6 @@ import * as prismic from '@prismicio/client';
 
 import { ImageType } from '@weco/common/model/image';
 import {
-  EditorialImageSlice as RawEditorialImageSlice,
   StandfirstSlice as RawStandfirstSlice,
   WebcomicSeriesDocument as RawWebcomicSeriesDocument,
 } from '@weco/common/prismicio-types';
@@ -108,7 +107,7 @@ export function transformGenericFieldsFromRelationship<
 
   const promoSlices =
     Array.isArray(data.promo) && data.promo.length > 0
-      ? (data.promo as unknown[]).filter(isEditorialImage)
+      ? (data.promo as PrismicBodySlice[]).filter(isEditorialImage)
       : [];
 
   const promo =
@@ -218,7 +217,9 @@ export function transformGenericFields<
   const primaryPromo =
     isGenericDocWithPromo(doc) && doc.data.promo.length > 0
       ? doc.data.promo
-          .filter((slice: RawEditorialImageSlice) => slice.primary.image)
+          .filter(
+            (slice: { primary: { image: unknown } }) => slice.primary.image
+          )
           .find(_ => _)
       : undefined;
 

@@ -48,7 +48,7 @@ export type ExhibitionGuideComponent = {
 
 export type RelatedExhibition = {
   id: string;
-  uid: string;
+  uid?: string;
   title: string;
   description?: string;
 };

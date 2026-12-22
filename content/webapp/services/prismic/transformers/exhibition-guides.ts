@@ -1,9 +1,12 @@
+import * as prismic from '@prismicio/client';
+
 import {
   ExhibitionGuidesDocument as RawExhibitionGuidesDocument,
   ExhibitionGuidesDocumentDataComponentsItem as RawExhibitionGuidesDocumentDataComponentsItem,
 } from '@weco/common/prismicio-types';
 import { transformImage } from '@weco/common/services/prismic/transformers/images';
 import {
+  DataInterface,
   isFilledLinkToDocumentWithData,
   isFilledLinkToMediaField,
 } from '@weco/common/services/prismic/types';
@@ -49,14 +52,17 @@ export function transformExhibitionGuideToExhibitionGuideBasic(
   }))(exhibitionGuide);
 }
 
-export function transformRelatedExhibition(exhibition): RelatedExhibition {
-  const promo =
-    exhibition.data.promo && transformImagePromo(exhibition.data.promo);
+export function transformRelatedExhibition(
+  exhibition: prismic.FilledContentRelationshipField & { data: DataInterface }
+): RelatedExhibition {
+  const promo = exhibition.data.promo
+    ? transformImagePromo(exhibition.data.promo as PromoSliceZone)
+    : undefined;
 
   return {
     id: exhibition.id,
     uid: exhibition.uid,
-    title: asTitle(exhibition.data.title),
+    title: asTitle(exhibition.data.title as prismic.RichTextField),
     description: promo?.caption,
   };
 }

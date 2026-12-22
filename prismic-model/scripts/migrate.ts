@@ -1,4 +1,4 @@
-import { createClient } from '@prismicio/client';
+import { createClient, PrismicDocument } from '@prismicio/client';
 import 'dotenv/config';
 import fs from 'node:fs';
 import yargs from 'yargs';
@@ -44,7 +44,7 @@ async function init() {
     }
   });
 
-  async function migrateDoc(doc, token) {
+  async function migrateDoc(doc: PrismicDocument, token: string) {
     if (!repository) {
       logError('no repository key found');
       process.exit(1);
@@ -54,7 +54,7 @@ async function init() {
       process.exit(1);
     }
 
-    const body = doc.data.body.map(slice => {
+    const body = doc.data.body.map((slice: unknown) => {
       // mutate slice
       return slice;
     });
@@ -113,7 +113,7 @@ async function init() {
   });
 
   const token = await authResponse.text();
-  const timer = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const timer = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   for (const doc of allDocs) {
     await timer(2000); // don't make too many requests
