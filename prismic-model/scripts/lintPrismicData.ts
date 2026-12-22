@@ -31,6 +31,19 @@ type ErrorProps = {
   errors: string[];
 };
 
+type InterpretationLink = { interpretationType: { type: string } };
+
+type GuideStopSlice = {
+  slice_type: string;
+  primary: {
+    title: { text: string }[];
+    audio_duration?: string;
+    video_duration?: string;
+  };
+};
+
+type SameAs = { link: string | null; title: unknown[] };
+
 // CI sets PRISMIC_LINTING_SLACK_WEBHOOK_URL so the webhook stays off the command line.
 const { slackWebhookUrl } = yargs(process.argv.slice(2))
   .usage('Usage: $0 [--slackWebhookUrl string]')
@@ -186,7 +199,7 @@ function detectPreviewLinks(doc: any): string[] {
 function detectBrokenInterpretationTypeLinks(doc: any): string[] {
   if (doc.type === 'events') {
     const brokenLinks = doc.data.interpretations.filter(
-      it => it.interpretationType.type === 'broken_type'
+      (it: InterpretationLink) => it.interpretationType.type === 'broken_type'
     );
 
     if (brokenLinks.length > 0) {
@@ -259,27 +272,29 @@ function detectNonPromoImageStories(doc: any): string[] {
 // We'd like the style to always be xx:xx, so we're adding a test to ensure this is respected.
 function detectIncorrectAudioVideoDuration(doc: any): string[] {
   const guideStopSlices =
-    doc?.data?.slices?.filter(s => s.slice_type === 'guide_stop') || [];
+    doc?.data?.slices?.filter(
+      (s: GuideStopSlice) => s.slice_type === 'guide_stop'
+    ) || [];
   const regex = /^(\d{2,}:)?[0-5][0-9]:[0-5][0-9]$/; // e.g. 03:30 (optionally 01:03:30)
 
   const audioErrors = guideStopSlices
     .filter(
-      s =>
+      (s: GuideStopSlice) =>
         Boolean(s.primary.audio_duration) &&
-        !s.primary.audio_duration.match(regex)
+        !s.primary.audio_duration?.match(regex)
     )
     .map(
-      e =>
+      (e: GuideStopSlice) =>
         `The audio_duration for "${e.primary.title[0].text}" should be in the format xx:xx but it is ${e.primary.audio_duration}`
     );
   const videoErrors = guideStopSlices
     .filter(
-      s =>
+      (s: GuideStopSlice) =>
         Boolean(s.primary.video_duration) &&
-        !s.primary.video_duration.match(regex)
+        !s.primary.video_duration?.match(regex)
     )
     .map(
-      e =>
+      (e: GuideStopSlice) =>
         `The video_duration for "${e.primary.title[0].text}" should be in the format xx:xx but it is ${e.primary.video_duration}`
     );
 
@@ -298,14 +313,14 @@ function detectIncompleteContributorSameAs(doc: any): string[] {
       .filter(
         // Remove any instances where there's an entry but no data,
         // i.e. { link: null, title: [] }
-        sameAs => !(sameAs.link === null && sameAs.title.length === 0)
+        (sameAs: SameAs) => !(sameAs.link === null && sameAs.title.length === 0)
       )
       .filter(
         // Remove any instances where both the link and title are populated
         // e.g. [ { link: 'http://www.blueprinttheatre.co.uk/', title: [ [Object] ] } ]
-        sameAs => !(sameAs.link !== null && sameAs.title.length > 0)
+        (sameAs: SameAs) => !(sameAs.link !== null && sameAs.title.length > 0)
       )
-      .map(sameAs =>
+      .map((sameAs: SameAs) =>
         sameAs.link === null
           ? `The sameAs field has a title (${JSON.stringify(
               sameAs.title

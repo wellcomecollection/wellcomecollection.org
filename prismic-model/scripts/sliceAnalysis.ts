@@ -51,6 +51,8 @@ type MatchesProps = {
   sliceCount?: number;
 }[];
 
+type SliceSummary = { slice_type: string; slice_label?: string | null };
+
 async function main() {
   const sliceNames = Object.keys(components);
 
@@ -80,14 +82,14 @@ async function main() {
       }
 
       const isWithType: boolean = type
-        ? slices.some(slice => slice.slice_type === type)
+        ? slices.some((slice: SliceSummary) => slice.slice_type === type)
         : true;
 
       if (isWithType) {
         // Find how often the slice is used within the content type
         let nodeSliceCount = 0;
         slices
-          .map(slice => {
+          .map((slice: SliceSummary) => {
             if (slice.slice_type === type) {
               slicesMatches++;
               nodeSliceCount++;
@@ -95,7 +97,7 @@ async function main() {
             }
             return undefined;
           })
-          .filter(f => f);
+          .filter((f: string | null | undefined) => f);
 
         contentTypes.push(result.type);
 
