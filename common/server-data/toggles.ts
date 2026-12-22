@@ -2,7 +2,9 @@ import { getCookies } from 'cookies-next';
 import { IncomingMessage } from 'http';
 
 import {
+  FeatureFlagId,
   FeatureFlags,
+  ModeId,
   Modes,
   personalFeatureFlagValue,
   personalPhaseValue,
@@ -196,12 +198,12 @@ function validToggleValues(
  * from a stranger shouldn't be able to switch them on, so they're only set
  * from the dashboard too.
  */
-const TOGGLE_PRESET_BLOCKED_IDS = [
+const TOGGLE_PRESET_BLOCKED_IDS: string[] = [
   'kioskMode',
   'disableLogin',
   'disableSignup',
   'disableRequesting',
-];
+] satisfies (FeatureFlagId | ModeId)[];
 
 /**
  * Keeps only the presets that name a toggle available on this host, with a
