@@ -1,4 +1,4 @@
-import { Manifest, Range } from '@iiif/presentation-3';
+import { Canvas, Manifest, Range } from '@iiif/presentation-3';
 
 import { isString } from '@weco/common/utils/type-guards';
 import { TransformedCanvas } from '@weco/content/types/manifest';
@@ -58,7 +58,8 @@ function convertStructuresToTree(
   parentId: string,
   openByDefault = false
 ): UiTree {
-  const items = structures && structures.length > 0 ? structures : canvases;
+  const items: (Range | Canvas | TransformedCanvas)[] | undefined =
+    structures && structures.length > 0 ? structures : canvases;
   return (
     (items
       ?.map(item => {
