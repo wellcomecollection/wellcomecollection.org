@@ -283,6 +283,7 @@ The links below use the home page, but the `?toggle=` part works on any page, e.
 - Combine them with commas, e.g. `https://wellcomecollection.org/?toggle={toggle_id},{toggle_id}:{phase_id},{mode_id}:{option_id}`
 - `:off` only works on experimental feature flags, and on phased flags once a phase is public. On any other toggle it's ignored, like any other invalid value
 - Kiosk mode grants analytics and marketing consent, so it can only be set or reset from the dashboard
+- `disableLogin`, `disableSignup` and `disableRequesting` stop you signing in, signing up or requesting, so they can only be set or reset from the dashboard too
 - `:reset` deletes the cookie rather than saving the current public value, so you'll also follow any later change to it
 - Anything invalid (an unknown id or phase, or a typo) is silently ignored, so if a link doesn't seem to work, check the spelling against the dashboard
 - Because `reset` has this special meaning, it can't be used as a phase or mode option id - `yarn tsc` fails if one is added
