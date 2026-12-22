@@ -29,7 +29,7 @@ export const Icons = () => (
   <div className="keep-font">
     {Object.keys(icons).map(key => (
       <IconWrapper key={key}>
-        <Icon icon={icons[key]} />
+        <Icon icon={icons[key as keyof typeof icons]} />
         <IconId>{key}</IconId>
       </IconWrapper>
     ))}
@@ -121,7 +121,7 @@ export const BrandIconComparison = () => (
       </thead>
       <tbody>
         {Object.keys(icons).map(key => {
-          const icon = icons[key];
+          const icon = icons[key as keyof typeof icons];
           const hasBrandIcon = brandIcons.has(icon);
 
           return (

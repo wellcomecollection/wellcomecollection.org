@@ -1,4 +1,9 @@
-import { ComponentType, FunctionComponent, PropsWithChildren } from 'react';
+import {
+  ComponentType,
+  ElementType,
+  FunctionComponent,
+  PropsWithChildren,
+} from 'react';
 import { ThemeProvider } from 'styled-components';
 
 import { AppContextProvider } from '@weco/common/contexts/AppContext';
@@ -56,7 +61,7 @@ export const ReadMeInfo = ({ Readme }: { Readme: ComponentType }) => {
 };
 
 type ReadmeDecoratorProps = PropsWithChildren<{
-  WrappedComponent: ComponentType | ComponentType<PropsWithChildren>;
+  WrappedComponent: ElementType;
   args?: Record<string, unknown>;
   Readme: ComponentType;
   order?: 'componentFirst' | 'readmeFirst';

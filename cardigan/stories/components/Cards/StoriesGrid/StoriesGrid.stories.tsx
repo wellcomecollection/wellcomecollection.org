@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { contentAPIArticle } from '@weco/cardigan/stories/data/contentAPI.content';
 import StoriesGrid from '@weco/content/views/components/StoriesGrid';
@@ -28,7 +29,7 @@ export default meta;
 
 type Story = StoryObj<typeof StoriesGrid>;
 
-const StoriesGridStory = args => {
+const StoriesGridStory = (args: ComponentProps<typeof StoriesGrid>) => {
   return <StoriesGrid {...args} />;
 };
 

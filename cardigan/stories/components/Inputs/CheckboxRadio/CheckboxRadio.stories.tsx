@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 
 import CheckboxRadio from '@weco/common/views/components/CheckboxRadio';
 
@@ -39,7 +39,7 @@ export default meta;
 
 type Story = StoryObj<typeof CheckboxRadio>;
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof CheckboxRadio>) => {
   const [isSelected, setIsSelected] = useState(args.checked);
 
   useEffect(() => {

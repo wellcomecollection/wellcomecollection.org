@@ -21,10 +21,10 @@ const headerInFirstColumn = [
   ['Saturday', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00'],
 ];
 
-const Template = args => {
+const Template = (args: Props & StoryProps) => {
   const { headerPosition, hasRowHeaders, addMoreContent, ...props } = args;
 
-  const getRows = content =>
+  const getRows = (content: string[][]) =>
     addMoreContent
       ? [
           ...content,
@@ -46,13 +46,13 @@ const Template = args => {
         see navigable arrows
       </p>
       <Table
+        {...props}
         rows={
           headerPosition === 'row'
             ? getRows(headerInFirstColumn)
             : getRows(headerInFirstRow)
         }
         hasRowHeaders={headerPosition === 'row'}
-        {...props}
       />
     </>
   );
@@ -98,7 +98,7 @@ const meta: Meta<Props & StoryProps> = {
 
 export default meta;
 
-type Story = StoryObj<Props>;
+type Story = StoryObj<Props & StoryProps>;
 
 export const Basic: Story = {
   name: 'Table',

@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 
 import { GifVideoSlice as RawGifVideoSlice } from '@weco/common/prismicio-types';
 import { transformGifVideoSlice } from '@weco/content/services/prismic/transformers/body';
@@ -62,7 +62,7 @@ export default meta;
 
 type Story = StoryObj<typeof GifVideo>;
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof GifVideo>) => {
   const [finalArgs, setFinalArgs] = useState(args);
 
   useEffect(() => {

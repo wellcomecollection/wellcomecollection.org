@@ -75,13 +75,12 @@ type Story = StoryObj<StoryProps>;
 
 export const Basic: Story = {
   name: 'FullWidthBanner',
-  render: args => {
-    const { variant } = args;
-    const finalArgs =
-      variant === 'twoLinks'
+  render: (args: StoryProps) => {
+    const finalArgs: ComponentProps<typeof FullWidthBanner> =
+      args.variant === 'twoLinks'
         ? {
             ...args,
-            links: Array.from({ length: args.linkNumber }, (_, index) => ({
+            links: Array.from({ length: args.linkNumber ?? 0 }, (_, index) => ({
               text:
                 index === 0
                   ? 'Visit the Reading Room'
@@ -97,8 +96,8 @@ export const Basic: Story = {
             },
             supportText: [
               {
-                type: 'paragraph',
-                text: args.supportTextCopy,
+                type: 'paragraph' as const,
+                text: args.supportTextCopy ?? '',
                 spans: [],
               },
             ],

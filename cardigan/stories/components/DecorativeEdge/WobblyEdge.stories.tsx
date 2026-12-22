@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { ReadMeInfo } from '@weco/cardigan/config/decorators';
 import { image as contentImage } from '@weco/cardigan/stories/data/images';
@@ -47,7 +48,9 @@ const meta: Meta<typeof DecorativeEdge> = {
   },
 };
 
-const Template = args => {
+const Template = (
+  args: ComponentProps<typeof DecorativeEdge> & { isRotated?: boolean }
+) => {
   const { isRotated } = args;
 
   return (

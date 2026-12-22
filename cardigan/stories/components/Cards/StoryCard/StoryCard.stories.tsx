@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 
 import { articleBasic } from '@weco/cardigan/stories/data/content';
 import { contentAPIArticle } from '@weco/cardigan/stories/data/contentAPI.content';
@@ -44,20 +44,18 @@ export default meta;
 
 type Story = StoryObj<typeof StoryCard>;
 
-const StoryCardStory = args => {
-  const { variant } = args;
-  const [finalArgs, setFinalArgs] = useState({
-    variant,
-    ...args,
-    ...{ article: variant === 'prismic' ? articleBasic : contentAPIArticle },
-  });
+const withArticle = (
+  args: ComponentProps<typeof StoryCard>
+): ComponentProps<typeof StoryCard> =>
+  args.variant === 'prismic'
+    ? { ...args, article: articleBasic }
+    : { ...args, article: contentAPIArticle };
+
+const StoryCardStory = (args: ComponentProps<typeof StoryCard>) => {
+  const [finalArgs, setFinalArgs] = useState(withArticle(args));
 
   useEffect(() => {
-    setFinalArgs({
-      variant,
-      ...args,
-      ...{ article: variant === 'prismic' ? articleBasic : contentAPIArticle },
-    });
+    setFinalArgs(withArticle(args));
   }, [args]);
 
   return <StoryCard {...finalArgs} />;

@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
 import ImagePlaceholder from '@weco/content/views/components/ImagePlaceholder';
@@ -28,7 +29,7 @@ export default meta;
 
 type Story = StoryObj<typeof ImagePlaceholder>;
 
-const WrappedPlaceholder = args => {
+const WrappedPlaceholder = (args: ComponentProps<typeof ImagePlaceholder>) => {
   return (
     <div style={{ maxWidth: '400px' }}>
       <ImagePlaceholder {...args} />

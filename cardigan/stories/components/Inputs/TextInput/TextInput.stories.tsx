@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import { ComponentProps, useState } from 'react';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
 import useValidation from '@weco/common/hooks/useValidation';
@@ -56,7 +56,7 @@ const meta: Meta<typeof TextInput> = {
   },
 };
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof TextInput>) => {
   const [value, setValue] = useState('');
 
   return (

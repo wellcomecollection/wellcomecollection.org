@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import { ComponentProps, useState } from 'react';
 
 import PaletteColorPicker from '@weco/content/views/components/PaletteColorPicker';
 
@@ -21,7 +21,7 @@ export default meta;
 
 type Story = StoryObj<typeof PaletteColorPicker>;
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof PaletteColorPicker>) => {
   const [color, setColor] = useState(args.color);
 
   return (

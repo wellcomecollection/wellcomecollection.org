@@ -1,24 +1,17 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
-import { gridSize12 } from '@weco/common/views/components/Layout';
 import SectionHeader from '@weco/content/views/components/SectionHeader';
 import Readme from '@weco/content/views/components/SectionHeader/README.mdx';
 
-const Template = args => {
-  const { gridSize, ...rest } = args;
-
-  return (
-    <ReadmeDecorator
-      WrappedComponent={SectionHeader}
-      args={{
-        ...rest,
-        gridSize: gridSize === '12' ? gridSize12() : undefined,
-      }}
-      Readme={Readme}
-    />
-  );
-};
+const Template = (args: ComponentProps<typeof SectionHeader>) => (
+  <ReadmeDecorator
+    WrappedComponent={SectionHeader}
+    args={args}
+    Readme={Readme}
+  />
+);
 
 const meta: Meta<typeof SectionHeader> = {
   title: 'Components/SectionHeader',

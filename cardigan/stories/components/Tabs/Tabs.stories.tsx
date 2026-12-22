@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import { ComponentProps, useState } from 'react';
 import styled from 'styled-components';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
@@ -17,30 +17,31 @@ const Wrapper = styled(Space).attrs({
     `background-color: ${props.theme.color(props.$backgroundColor)}`};
 `;
 
-const TabsContainer = ({ items, isWhite, tabBehaviour, ...rest }) => {
-  const [selectedTab, setSelectedTab] = useState(items[0].id);
+type TabsProps = ComponentProps<typeof Tabs>;
+type TabsContainerProps =
+  | Pick<
+      Extract<TabsProps, { tabBehaviour: 'navigate' }>,
+      'tabBehaviour' | 'items' | 'isWhite' | 'hideBorder'
+    >
+  | Pick<
+      Extract<TabsProps, { tabBehaviour: 'switch' }>,
+      'tabBehaviour' | 'items' | 'isWhite' | 'hideBorder'
+    >;
+
+const TabsContainer = (props: TabsContainerProps) => {
+  const [selectedTab, setSelectedTab] = useState(props.items[0].id);
 
   return (
     <Container>
-      <Wrapper $backgroundColor={isWhite ? 'neutral.70' : 'white'}>
-        {tabBehaviour === 'navigate' ? (
-          <Tabs
-            tabBehaviour={tabBehaviour}
-            label="bla"
-            items={items}
-            isWhite={isWhite}
-            currentSection={selectedTab}
-            {...rest}
-          />
+      <Wrapper $backgroundColor={props.isWhite ? 'neutral.70' : 'white'}>
+        {props.tabBehaviour === 'navigate' ? (
+          <Tabs {...props} label="bla" currentSection={selectedTab} />
         ) : (
           <Tabs
-            tabBehaviour={tabBehaviour}
+            {...props}
             label="bla"
-            items={items}
-            isWhite={isWhite}
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
-            {...rest}
           />
         )}
       </Wrapper>

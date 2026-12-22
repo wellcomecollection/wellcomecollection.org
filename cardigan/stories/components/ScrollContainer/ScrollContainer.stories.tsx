@@ -70,7 +70,7 @@ export default meta;
 
 type Story = StoryObj<StoryProps>;
 
-const Template = args => {
+const Template = (args: StoryProps) => {
   const { hasDarkBackground, hasCopy } = args;
 
   return (

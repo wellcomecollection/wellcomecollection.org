@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import Accordion from '@weco/content/views/components/Accordion';
 
@@ -59,7 +60,9 @@ export default meta;
 
 type Story = StoryObj<typeof Accordion>;
 
-const Template = args => <Accordion {...args} />;
+const Template = (args: ComponentProps<typeof Accordion>) => (
+  <Accordion {...args} />
+);
 
 export const Basic: Story = {
   name: 'Accordion',

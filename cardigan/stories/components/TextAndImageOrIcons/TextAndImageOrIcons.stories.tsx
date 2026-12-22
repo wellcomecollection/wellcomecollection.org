@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
+import { ComponentProps } from 'react';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
 import {
@@ -9,7 +10,9 @@ import { smallText } from '@weco/cardigan/stories/data/text';
 import TextAndImageOrIcons from '@weco/content/views/components/TextAndImageOrIcons';
 import Readme from '@weco/content/views/components/TextAndImageOrIcons/README.mdx';
 
-const Template = args => <TextAndImageOrIcons {...args} />;
+const Template = (args: ComponentProps<typeof TextAndImageOrIcons>) => (
+  <TextAndImageOrIcons {...args} />
+);
 
 const meta: Meta<typeof TextAndImageOrIcons> = {
   title: 'Components/TextAndImageOrIcons',

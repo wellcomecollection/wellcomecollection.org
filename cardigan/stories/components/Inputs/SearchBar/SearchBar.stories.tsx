@@ -1,9 +1,16 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import { ComponentProps, useState } from 'react';
 
 import SearchBar from '@weco/common/views/components/SearchBar';
 
-const SearchBarStory = ({ variant, placeholder, location }) => {
+const SearchBarStory = ({
+  variant,
+  placeholder,
+  location,
+}: Pick<
+  ComponentProps<typeof SearchBar>,
+  'variant' | 'placeholder' | 'location'
+>) => {
   const [inputValue, setInputValue] = useState('');
 
   return (

@@ -1,9 +1,9 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { themeColors } from '@weco/cardigan/.storybook/preview';
 import { FunctionComponent } from 'react';
 import styled from 'styled-components';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
+import { themeColors } from '@weco/cardigan/config/theme-colors';
 import { links } from '@weco/cardigan/stories/components/InPageNavigation/links';
 import DecorativeEdge from '@weco/common/views/components/DecorativeEdge';
 import Footer from '@weco/common/views/components/Footer';

@@ -37,7 +37,7 @@ export default meta;
 
 type Story = StoryObj<StoryProps>;
 
-const Template = args => {
+const Template = (args: StoryProps) => {
   const [isModalActive, setIsModalActive] = useState(false);
   const { videoProvider, ...rest } = args;
   const finalArgs = {

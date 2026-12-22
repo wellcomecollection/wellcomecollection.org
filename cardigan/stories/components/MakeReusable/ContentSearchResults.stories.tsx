@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useState } from 'react';
+import { ComponentProps, useEffect, useState } from 'react';
 
 import {
   contentAPIAddressableArticle,
@@ -37,7 +37,7 @@ export default meta;
 
 type Story = StoryObj<typeof ContentSearchResult>;
 
-const Template = args => {
+const Template = (args: ComponentProps<typeof ContentSearchResult>) => {
   const { type } = args;
   const [finalArgs, setFinalArgs] = useState(args);
 
@@ -46,16 +46,19 @@ const Template = args => {
       case 'Article':
         setFinalArgs({
           ...contentAPIAddressableArticle,
+          positionInList: args.positionInList,
         });
         break;
       case 'Event':
         setFinalArgs({
           ...contentAPIAddressableEvent,
+          positionInList: args.positionInList,
         });
         break;
       case 'Exhibition':
         setFinalArgs({
           ...contentAPIAddressableExhibition,
+          positionInList: args.positionInList,
         });
         break;
       default:
