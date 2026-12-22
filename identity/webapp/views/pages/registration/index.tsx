@@ -1,7 +1,7 @@
 import { ErrorMessage } from '@hookform/error-message';
 import { NextPage } from 'next';
 import { FormEvent, FunctionComponent } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import styled from 'styled-components';
 
 import { typography } from '@weco/common/utils/classnames';
@@ -77,8 +77,8 @@ const RegistrationPage: NextPage<Props> = ({
   // Use the user from the context provider as first preference, as it will
   // change without a page reload being required
 
-  const updateActionData = (_, event: FormEvent<HTMLFormElement>) => {
-    (event.target as HTMLFormElement).submit(); // Use the action/method if client side validation passes
+  const updateActionData: SubmitHandler<RegistrationInputs> = (_, event) => {
+    (event?.target as HTMLFormElement).submit(); // Use the action/method if client side validation passes
   };
 
   return (

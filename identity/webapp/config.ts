@@ -1,6 +1,8 @@
-require('dotenv').config();
+import dotenv from 'dotenv';
 
-const port = Number(process.env.PORT) || 3000;
+dotenv.config();
+
+export const port = Number(process.env.PORT) || 3000;
 
 // Defaults (ie "build") need to be set here so that there's something available
 // at build time - it never gets used
@@ -11,7 +13,7 @@ const port = Number(process.env.PORT) || 3000;
 // The Auth0 SDK and session configuration lives separately in utils/auth0.ts,
 // which reads the environment directly because it's also loaded by
 // proxy.ts.
-const getConfig = () => {
+export const getConfig = () => {
   return {
     // Auth0 configuration.
     auth0: {
@@ -42,5 +44,3 @@ const getConfig = () => {
         : undefined,
   };
 };
-
-module.exports = { port, getConfig };

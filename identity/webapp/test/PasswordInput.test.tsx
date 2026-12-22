@@ -9,7 +9,9 @@ import {
   PasswordInputProps,
 } from '@weco/identity/views/components/PasswordInput';
 
-const renderComponent = (props: Partial<PasswordInputProps> = {}) => {
+const renderComponent = (
+  props: Partial<PasswordInputProps<{ password: string }>> = {}
+) => {
   const Form = () => {
     const { control } = useForm<{ password: string }>({
       defaultValues: { password: '' },

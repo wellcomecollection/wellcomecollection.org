@@ -1,5 +1,9 @@
-import { FunctionComponent, useEffect, useState } from 'react';
-import { useController, UseControllerProps } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import {
+  FieldValues,
+  useController,
+  UseControllerProps,
+} from 'react-hook-form';
 import styled from 'styled-components';
 
 import { a11YVisual, eye } from '@weco/common/icons';
@@ -23,14 +27,16 @@ const TextInputPassword = styled(TextInputInput)`
   }
 `;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type PasswordInputProps = UseControllerProps<any> & {
-  label: string;
-  id?: string;
-  updateInput?: (value: string) => void;
-};
+export type PasswordInputProps<T extends FieldValues = FieldValues> =
+  UseControllerProps<T> & {
+    label: string;
+    id?: string;
+    updateInput?: (value: string) => void;
+  };
 
-export const PasswordInput: FunctionComponent<PasswordInputProps> = props => {
+export const PasswordInput = <T extends FieldValues>(
+  props: PasswordInputProps<T>
+) => {
   const { updateInput } = props;
   const [isVisible, setIsVisible] = useState(false);
   const { field, fieldState } = useController(props);

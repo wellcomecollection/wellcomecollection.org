@@ -127,7 +127,7 @@ export const unavailableContentMessage =
 //      item ready for pickup (i)                               -- Available to view
 //      bib, item or volume in transit to pickup location. (t)  -- In transit
 //
-export const sierraStatusCodeToLabel = {
+export const sierraStatusCodeToLabel: Record<string, string> = {
   // statusCode (status.id): new label,
   '0': 'Request processing',
   b: 'Available to view',
