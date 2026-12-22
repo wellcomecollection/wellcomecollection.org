@@ -251,17 +251,6 @@ const toggleConfig = {
       type: 'experimental',
       phases: [
         {
-          id: 'phase1',
-          label: 'Phase 1',
-          description:
-            'Clicking an image opens its details in a sidebar instead of a modal, with the selected image highlighted in the grid.',
-        },
-        {
-          id: 'phase2',
-          label: 'Phase 2',
-          description: 'Re-sizable viewing pane.',
-        },
-        {
           id: 'phase3',
           label: 'Phase 3',
           description:
