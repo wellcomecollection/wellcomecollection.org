@@ -3,7 +3,8 @@
   "compilerOptions": {
     "composite": true,
     "module": "commonjs",
-    "moduleResolution": "node" // Forced by NextJs on build
+    "moduleResolution": "node", // Forced by NextJs on build
+    "strict": true
   },
   "ts-node": {
     "preferTsExts": true
