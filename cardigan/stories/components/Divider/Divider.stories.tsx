@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { themeColors } from '@weco/cardigan/.storybook/preview';
 
 import { ReadmeDecorator } from '@weco/cardigan/config/decorators';
+import { themeColors } from '@weco/cardigan/config/theme-colors';
 import Divider from '@weco/common/views/components/Divider';
 import Readme from '@weco/common/views/components/Divider/README.mdx';
 

@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { themeColors } from '@weco/cardigan/.storybook/preview';
 
+import { themeColors } from '@weco/cardigan/config/theme-colors';
 import { image as contentImage } from '@weco/cardigan/stories/data/images';
 import DecorativeEdge from '@weco/common/views/components/DecorativeEdge';
 import PrismicImage from '@weco/common/views/components/PrismicImage';

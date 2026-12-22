@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { themeColors } from '@weco/cardigan/.storybook/preview';
 import { ComponentProps, useEffect, useState } from 'react';
 
+import { themeColors } from '@weco/cardigan/config/theme-colors';
 import * as Icons from '@weco/common/icons';
 import { typography } from '@weco/common/utils/classnames';
 import Icon from '@weco/common/views/components/Icon';

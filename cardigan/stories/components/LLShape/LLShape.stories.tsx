@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/react';
-import { themeColors } from '@weco/cardigan/.storybook/preview';
 import { ComponentProps, FunctionComponent } from 'react';
 
+import { themeColors } from '@weco/cardigan/config/theme-colors';
 import LLShape from '@weco/common/views/components/LLShape';
 
 type StoryProps = ComponentProps<typeof LLShape>;
