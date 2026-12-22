@@ -1,4 +1,4 @@
-import { Dispatch, FunctionComponent, RefObject, SetStateAction } from 'react';
+import { FunctionComponent, RefObject } from 'react';
 import styled from 'styled-components';
 
 import { clear } from '@weco/common/icons';
@@ -14,8 +14,8 @@ const Button = styled.button`
 `;
 
 type Props = {
-  inputRef: RefObject<HTMLInputElement | null>;
-  setValue: Dispatch<SetStateAction<string>>;
+  inputRef: RefObject<HTMLInputElement | null> | null;
+  setValue: (value: string) => void;
   clickHandler?: () => void;
   right?: number;
   left?: number;

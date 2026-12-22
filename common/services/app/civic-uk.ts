@@ -1,5 +1,6 @@
 import { getCookies } from 'cookies-next';
 import { GetServerSidePropsContext } from 'next';
+import { DocumentContext } from 'next/document';
 
 import { isValidKioskMode } from '@weco/common/contexts/KioskContext/is-valid-kiosk-mode';
 import { ConsentStatusProps } from '@weco/common/server-data/types';
@@ -70,7 +71,10 @@ export const getAllConsentStates = (
  * Error pages bypass the normal getServerSideProps flow, so they can't access serverData.consentStatus.
  * This function is called directly from _document.tsx's getInitialProps as a fallback.
  */
-export const getErrorPageConsent = ({ req, res }): ConsentStatusProps => {
+export const getErrorPageConsent = ({
+  req,
+  res,
+}: Pick<DocumentContext, 'req' | 'res'>): ConsentStatusProps => {
   const cookies = getCookies({ req, res });
 
   // Kiosk mode overrides consent and always allows analytics and marketing

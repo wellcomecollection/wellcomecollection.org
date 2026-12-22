@@ -133,10 +133,16 @@ const WecoApp: NextPage<WecoAppProps> = ({ pageProps, router, Component }) => {
   };
 
   useEffect(() => {
-    window.addEventListener('consentChanged', onConsentChanged);
+    window.addEventListener(
+      'consentChanged',
+      onConsentChanged as EventListener
+    );
 
     return () => {
-      window.removeEventListener('consentChanged', onConsentChanged);
+      window.removeEventListener(
+        'consentChanged',
+        onConsentChanged as EventListener
+      );
     };
   }, []);
 

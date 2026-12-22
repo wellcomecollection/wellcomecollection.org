@@ -380,7 +380,7 @@ const createMediaBetween =
 const media = createMedia(sizes);
 const mediaBetween = createMediaBetween(sizes);
 
-const breakpointNames = ['zero', 'sm', 'md'];
+const breakpointNames = ['zero', 'sm', 'md'] as const;
 
 // Design system container padding values (5% across all breakpoints)
 // but not exported yet
@@ -488,7 +488,7 @@ function makeSpacePropertyValues(
       const baseValue =
         overrides && overrides[bp]
           ? getSpaceOverrideValue(overrides[bp])
-          : getSpaceValue(size, bp as 'zero' | 'sm' | 'md');
+          : getSpaceValue(size, bp);
 
       const finalValue = negative ? `calc(-1 * ${baseValue})` : baseValue;
 

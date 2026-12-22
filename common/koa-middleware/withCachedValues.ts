@@ -1,4 +1,5 @@
 import { IncomingMessage, ServerResponse } from 'http';
+import { Context } from 'koa';
 import compose from 'koa-compose';
 import { parse, UrlWithParsedQuery } from 'url';
 
@@ -13,7 +14,7 @@ type Handle = (
 ) => Promise<void>;
 
 export function handleAllRoute(handle: Handle) {
-  return async function (ctx, extraCtxParams = {}) {
+  return async function (ctx: Context, extraCtxParams = {}) {
     const parsedUrl = parse(ctx.request.url, true);
     const query = {
       ...parsedUrl.query,

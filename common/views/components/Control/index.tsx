@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { forwardRef, ForwardRefRenderFunction, JSX } from 'react';
+import { forwardRef, ForwardRefRenderFunction, JSX, MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 
 import { IconSvg } from '@weco/common/icons';
@@ -213,7 +213,7 @@ type CommonProps = {
   dataGtmTrigger?: string;
   dataTestId?: string;
   ariaPressed?: 'true' | 'false' | 'mixed';
-  clickHandler?: (event: Event) => void | Promise<void>;
+  clickHandler?: (event: MouseEvent<HTMLElement>) => void | Promise<void>;
 };
 
 export type ButtonProps = CommonProps & { link?: undefined } & Omit<
@@ -276,7 +276,7 @@ const BaseControl: ForwardRefRenderFunction<HTMLButtonElement, Props> = (
     onClick: handleClick,
   };
 
-  function handleClick(event) {
+  function handleClick(event: MouseEvent<HTMLElement>) {
     if (clickHandler) {
       clickHandler(event);
     }

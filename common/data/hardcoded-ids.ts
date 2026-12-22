@@ -153,13 +153,9 @@ export const eventPolicyIds = {
   dropIn: 'W3RJeikAACIAF2Mw',
 };
 
-export const getNameFromCollectionVenue = id => {
-  // check the keys and returns back name based on id
-  for (const [key, value] of Object.entries(collectionVenueId)) {
-    if (value && value.id === id) {
-      return collectionVenueId[key].name;
-    }
-  }
+export const getNameFromCollectionVenue = (id: string): string | undefined => {
+  const venue = Object.values(collectionVenueId).find(value => value.id === id);
+  return venue && 'name' in venue ? venue.name : undefined;
 };
 
 // The only series ("webcomic series") that uses the `webcomics` type.

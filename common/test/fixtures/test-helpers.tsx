@@ -20,10 +20,11 @@ type Query = (f: MatcherFunction) => HTMLElement;
 
 // This helper function was adapted from here: https://stackoverflow.com/a/56859650
 export const withMarkup = (query: Query, text: string) =>
-  query((content: string, node: HTMLElement) => {
-    const hasText = (node: HTMLElement) => node.textContent === text;
+  query((content: string, node: Element | null) => {
+    if (!node) return false;
+    const hasText = (node: Element) => node.textContent === text;
     const childrenDontHaveText = Array.from(node.children).every(
-      child => !hasText(child as HTMLElement)
+      child => !hasText(child)
     );
     return hasText(node) && childrenDontHaveText;
   });

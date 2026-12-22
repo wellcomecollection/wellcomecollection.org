@@ -68,7 +68,7 @@ describe('Civic UK consent functions', () => {
       mockGetCookies.mockReturnValue({ CookieControl: consentCookie });
       mockIsValidKioskMode.mockReturnValue(false);
 
-      expect(getErrorPageConsent({ req: {}, res: {} })).toEqual({
+      expect(getErrorPageConsent({})).toEqual({
         analytics: true,
         marketing: false,
         cookieExists: true,
@@ -79,7 +79,7 @@ describe('Civic UK consent functions', () => {
       mockGetCookies.mockReturnValue({ toggle_kioskMode: 'RR-iPad2' });
       mockIsValidKioskMode.mockReturnValue(true);
 
-      expect(getErrorPageConsent({ req: {}, res: {} })).toEqual({
+      expect(getErrorPageConsent({})).toEqual({
         analytics: true,
         marketing: true,
         cookieExists: true,

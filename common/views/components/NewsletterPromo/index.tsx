@@ -1,4 +1,4 @@
-import { FunctionComponent, useState } from 'react';
+import { FormEvent, FunctionComponent, useState } from 'react';
 import styled from 'styled-components';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
@@ -84,7 +84,7 @@ const NewsletterPromo: FunctionComponent = () => {
   const { isEnhanced } = useAppContext();
   const emailValidation = useValidation();
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     emailValidation.setShowValidity(true);
@@ -98,10 +98,10 @@ const NewsletterPromo: FunctionComponent = () => {
     setIsSubmitting(true);
     setIsSubmitError(false);
 
-    const formEls = [...event.currentTarget.elements];
+    const formEls = [...event.currentTarget.elements] as HTMLInputElement[];
     const data = {
-      addressBookId: formEls.find(el => el.name === 'addressBookId').value,
-      emailAddress: formEls.find(el => el.name === 'email').value,
+      addressBookId: formEls.find(el => el.name === 'addressBookId')?.value,
+      emailAddress: formEls.find(el => el.name === 'email')?.value,
       marketingPermissions: hasCheckedMarketing,
     };
 

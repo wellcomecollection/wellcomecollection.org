@@ -21,7 +21,7 @@ export function createRegularDay(
   venue: RawCollectionVenueDocument | RawCollectionVenueDocumentLite
 ): OpeningHoursDay {
   const { data } = venue;
-  const lowercaseDay = day.toLowerCase();
+  const lowercaseDay = day.toLowerCase() as Lowercase<DayOfWeek>;
 
   const dayField = data && (data[lowercaseDay] as DayField);
 

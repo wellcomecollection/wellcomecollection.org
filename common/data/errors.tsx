@@ -8,7 +8,7 @@ import Space from '@weco/common/views/components/styled/Space';
 
 import { prismicPageIds } from './hardcoded-ids';
 
-export const errorMessages = {
+export const errorMessages: Record<number, string> = {
   404: 'Not the Wellcome you were expecting?',
   500: 'Internal Server Error',
 };

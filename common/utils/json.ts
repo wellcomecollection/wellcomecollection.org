@@ -36,14 +36,14 @@ export function serialiseForInlineScript(value: object): string {
  *
  */
 export function serialiseDates(value: any) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const replacer = function (key: string, value: any) {
-    return this[key] instanceof Date
+  const replacer = function (this: Record<string, unknown>, key: string) {
+    const original = this[key];
+    return original instanceof Date
       ? {
-          value: this[key].toUTCString(),
+          value: original.toUTCString(),
           type: 'Date',
         }
-      : this[key];
+      : original;
   };
 
   return JSON.parse(JSON.stringify(value, replacer));

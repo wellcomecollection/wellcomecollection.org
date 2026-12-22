@@ -33,8 +33,8 @@ type Props = {
 export function convertBreakpointSizesToSizes(
   sizes: BreakpointSizes
 ): string[] {
-  return Object.entries(sizes).map(
-    ([breakpoint, ratio]: [Breakpoint, number]) => {
+  return (Object.entries(sizes) as [Breakpoint, number][]).map(
+    ([breakpoint, ratio]) => {
       const breakpointSizeRem = breakpointSizes[breakpoint];
       const breakpointSizePx = remToPx(breakpointSizeRem);
 

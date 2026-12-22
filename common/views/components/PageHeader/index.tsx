@@ -25,7 +25,7 @@ export const pageGridLayout: SizeMap = {
   xl: [10],
 };
 
-function addFreeLabel(labelListProps) {
+function addFreeLabel(labelListProps?: ComponentProps<typeof LabelsList>) {
   const freeLabel: Label = {
     text: 'Free',
     labelColor: 'yellow.30',

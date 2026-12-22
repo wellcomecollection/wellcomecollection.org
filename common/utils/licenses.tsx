@@ -26,7 +26,10 @@ export type LicenseData = CatalogueLicenseData & {
   humanReadableText?: ReactElement;
 };
 
-const additionalData = {
+const additionalData: Record<
+  string,
+  Pick<LicenseData, 'description' | 'humanReadableText'>
+> = {
   pdm: {
     humanReadableText: (
       <p>
@@ -100,7 +103,7 @@ const additionalData = {
   },
   'cc-by-nd': {
     description: 'Free to use with attribution. No modifications permitted.',
-    humanReadabaleText: (
+    humanReadableText: (
       <p>
         You can use this work for any purpose, including commercial uses. You
         should provide attribution to the original work, source and licence. If

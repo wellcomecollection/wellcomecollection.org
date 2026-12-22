@@ -1,5 +1,6 @@
 import {
   ComponentProps,
+  ForwardedRef,
   forwardRef,
   ForwardRefRenderFunction,
   ReactNode,
@@ -130,7 +131,10 @@ const BorderlessClickable = forwardRef<
 >(Button);
 
 type BorderlessLinkProps = Props & ComponentProps<'a'>;
-const Link = (props, ref) => {
+const Link = (
+  props: Omit<BorderlessLinkProps, 'ref'>,
+  ref: ForwardedRef<HTMLButtonElement>
+) => {
   return <BorderlessClickable as="a" ref={ref} {...props} />;
 };
 
@@ -142,7 +146,7 @@ type BorderlessButtonProps = Props &
   };
 const ButtonOuter = (
   { clickHandler, ...elementProps }: BorderlessButtonProps,
-  ref
+  ref: ForwardedRef<HTMLButtonElement>
 ) => {
   function onClick(event: SyntheticEvent<HTMLButtonElement>) {
     clickHandler && clickHandler(event);
