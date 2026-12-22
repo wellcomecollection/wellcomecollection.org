@@ -2,7 +2,7 @@ import { SeasonsDocument as RawSeasonsDocument } from '@weco/common/prismicio-ty
 
 import { fetcher, GetServerSidePropsPrismicClient } from '.';
 
-const fetchLinks = [];
+const fetchLinks: string[] = [];
 
 const seasonsFetcher = fetcher<RawSeasonsDocument>('seasons', fetchLinks);
 

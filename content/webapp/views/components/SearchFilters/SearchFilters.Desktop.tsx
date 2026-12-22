@@ -5,7 +5,10 @@ import { useAppContext } from '@weco/common/contexts/AppContext';
 import { partition } from '@weco/common/utils/arrays';
 import { typography } from '@weco/common/utils/classnames';
 import Space from '@weco/common/views/components/styled/Space';
-import { BooleanFilter as BooleanFilterType } from '@weco/content/services/wellcome/common/filters';
+import {
+  BooleanFilter as BooleanFilterType,
+  Filter,
+} from '@weco/content/services/wellcome/common/filters';
 
 import { SearchFiltersSharedProps } from '.';
 import { ResetActiveFilters } from './ResetActiveFilters';
@@ -44,11 +47,11 @@ const SearchFiltersDesktop: FunctionComponent<SearchFiltersSharedProps> = ({
   const { isEnhanced } = useAppContext();
   const [showMoreFiltersModal, setShowMoreFiltersModal] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const openMoreFiltersButtonRef = useRef(null);
+  const openMoreFiltersButtonRef = useRef<HTMLButtonElement>(null);
 
   const [booleanFilters, dropdownFilters] = partition(
     filters,
-    (f: BooleanFilterType) => f.type === 'boolean'
+    (f: Filter) => f.type === 'boolean'
   );
 
   return (

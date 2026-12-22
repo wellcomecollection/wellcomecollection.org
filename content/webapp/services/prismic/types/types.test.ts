@@ -44,6 +44,12 @@ describe('isFilledLinkToDocumentWithData', () => {
     { link: 'filledLinkWithNoData', isType: false },
     { link: 'filledLinkWithData', isType: true },
   ])('isFilledLinkToDocumentWithData($link)', ({ link, isType }) => {
-    expect(isFilledLinkToDocumentWithData(links[link])).toBe(isType);
+    expect(
+      isFilledLinkToDocumentWithData(
+        links[link as keyof typeof links] as Parameters<
+          typeof isFilledLinkToDocumentWithData
+        >[0]
+      )
+    ).toBe(isType);
   });
 });

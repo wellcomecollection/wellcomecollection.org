@@ -31,21 +31,21 @@ const ExhibitionCollectionsContent = ({
   const theme = useTheme();
 
   const shouldDisplayCardListings = onwardJourneys.some(
-    (slice: prismic.Slice) =>
+    (slice: ExhibitionsDocumentDataOnwardJourneysSlice) =>
       slice.slice_type === 'cardListing' &&
       Array.isArray(slice.items) &&
       slice.items.length > 0
   );
 
   const shouldDisplayThemes = onwardJourneys.some(
-    (slice: prismic.Slice) =>
+    (slice: ExhibitionsDocumentDataOnwardJourneysSlice) =>
       slice.slice_type === 'themeCardsList' &&
       Array.isArray(slice.primary.concepts_list) &&
       slice.primary.concepts_list.length > 0
   );
 
   const shouldDisplayVideos = onwardJourneys.some(
-    (slice: prismic.Slice) =>
+    (slice: ExhibitionsDocumentDataOnwardJourneysSlice) =>
       slice.slice_type === 'portraitVideoList' &&
       Array.isArray(slice.items) &&
       slice.items.length > 0

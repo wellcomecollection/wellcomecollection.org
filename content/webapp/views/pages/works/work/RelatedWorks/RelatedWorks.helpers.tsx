@@ -56,7 +56,7 @@ export const fetchRelatedWorks = async ({
   const dateRange = getCenturyRange(date);
 
   const catalogueBasicQuery = async (
-    params
+    params: Record<string, string | string[]>
   ): Promise<WellcomeApiError | CatalogueResultsList<Work>> =>
     await catalogueQuery('works', {
       shouldUseStagingApi,

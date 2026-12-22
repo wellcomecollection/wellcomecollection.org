@@ -82,8 +82,9 @@ export const getServerSideProps: ServerSidePropsOrAppError<
       slice =>
         slice.slice_type === 'text' &&
         Array.isArray(slice.primary.text) &&
-        slice.primary.text.some((block: prismic.RTParagraphNode) =>
-          block.text.includes('New online:')
+        slice.primary.text.some(
+          (block: prismic.RTNode) =>
+            'text' in block && block.text.includes('New online:')
         )
     ) as RawTextSlice | undefined;
 

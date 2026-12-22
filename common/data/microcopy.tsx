@@ -148,7 +148,7 @@ export const defaultRequestErrorMessage =
 // on an item page, under 'Where to find it', we wanted to make the Access Method label more readable
 // right now the only change is for 'Not requestable', but we can also now change how the other
 // options appear
-export const sierraAccessMethodtoNewLabel = {
+export const sierraAccessMethodtoNewLabel: Record<string, string> = {
   // accessCondition label : new label,
   'Not requestable': "Can't be requested",
   'Manual request': 'Manual request',
@@ -180,7 +180,7 @@ export const pastExhibitionsStrapline =
 
 // This is the label used in the search box, both for the
 // search in the global nav and on the categories in wc.org/search
-export const searchLabelText = {
+export const searchLabelText: Record<string, string> = {
   overview: 'Search for anything',
   stories: 'Search for stories',
   images: 'Search for images',

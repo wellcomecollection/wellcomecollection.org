@@ -21,7 +21,10 @@ const params: ParsedUrlQuery = {
   nodef: undefined,
 };
 
-function testWithParams<T>(f: (param: QueryParam) => T, expected) {
+function testWithParams<T>(
+  f: (param: QueryParam) => T,
+  expected: Record<string, T>
+) {
   const test = Object.entries(params).reduce((acc, [key, val]) => {
     return {
       ...acc,

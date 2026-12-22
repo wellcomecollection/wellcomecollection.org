@@ -404,7 +404,10 @@ describe('filter options', () => {
     expect(filter.options.length).toBe(7);
   });
 
-  function worksAggregationsWith(aggregationName, bucketList) {
+  function worksAggregationsWith(
+    aggregationName: string,
+    bucketList: unknown[]
+  ) {
     return {
       aggregations: {
         workType: { buckets: [], type: 'Aggregation' as const },

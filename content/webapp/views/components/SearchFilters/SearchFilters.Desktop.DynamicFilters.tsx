@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useState } from 'react';
 import { useTheme } from 'styled-components';
 
 import { filter } from '@weco/common/icons';
@@ -12,6 +12,17 @@ import CheckboxFilter from './SearchFilters.Desktop.CheckboxFilter';
 import DesktopColorFilter from './SearchFilters.Desktop.ColorFilter';
 import DesktopDateRangeFilter from './SearchFilters.Desktop.DateRangeFilter';
 
+type Props = {
+  showMoreFiltersModal: boolean;
+  setShowMoreFiltersModal: (show: boolean) => void;
+  wrapperRef: RefObject<HTMLDivElement | null>;
+  changeHandler: () => void;
+  searchFormId?: string;
+  filters: Filter[];
+  openMoreFiltersButtonRef: RefObject<HTMLButtonElement | null>;
+  hasNoResults?: boolean;
+};
+
 const DynamicFilterArray = ({
   showMoreFiltersModal,
   setShowMoreFiltersModal,
@@ -21,7 +32,7 @@ const DynamicFilterArray = ({
   filters,
   openMoreFiltersButtonRef,
   hasNoResults,
-}) => {
+}: Props) => {
   const router = useRouter();
   const theme = useTheme();
   const [wrapperWidth, setWrapperWidth] = useState<number>(0);

@@ -446,7 +446,7 @@ const colorFilter = ({ props }: ImagesFilterProps): ColorFilter => {
 // We want to customise the license labels for our UI as the API
 // ones are, whilst correct, very verbose
 // https://github.com/wellcomecollection/wellcomecollection.org/issues/6188
-const licenseLabels = {
+const licenseLabels: Record<string, string> = {
   'cc-by': 'Creative Commons CC-BY',
   'cc-by-nc': 'Creative Commons CC-BY-NC',
   'cc-by-nc-nd': 'Creative Commons CC-BY-NC-ND',
@@ -710,7 +710,7 @@ const eventsTimespanFilter = ({
   events,
   props,
 }: EventsFilterProps): RadioFilter<keyof EventsProps> => {
-  const order = {
+  const order: Record<string, number> = {
     'timespan-all': 1,
     'timespan-past': 2,
     'timespan-future': 3,

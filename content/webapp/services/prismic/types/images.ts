@@ -14,10 +14,11 @@ export function getImageUrlAtSize(
 ): string | undefined {
   // There are a few pieces of content that don't have 16:9 crops due to them being published
   // before we introduced the crop.
-  const crop = image['16:9'] ?? image;
-  if (!crop?.url) return;
+  const crop = ('16:9' in image ? image['16:9'] : undefined) ?? image;
+  const cropUrl = 'url' in crop ? crop.url : undefined;
+  if (!cropUrl) return;
 
-  const url = new URL(crop.url);
+  const url = new URL(cropUrl);
   const base = `${url.origin}${url.pathname}`;
 
   const urlSearchParams = new URLSearchParams();

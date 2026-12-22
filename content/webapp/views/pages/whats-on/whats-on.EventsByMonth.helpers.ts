@@ -18,7 +18,7 @@ export function startOf({ year, month }: YearMonth): Date {
 }
 
 // Note: UTC months are 0-indexed
-const utcMonthNames = {
+const utcMonthNames: Record<number, string> = {
   0: 'January',
   1: 'February',
   2: 'March',

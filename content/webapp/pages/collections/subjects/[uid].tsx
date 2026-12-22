@@ -45,10 +45,9 @@ type Props = ServerSideProps<WellcomeSubThemePageProps>;
 
 // We are hand-selecting concept ids for each subject page
 // so we can show results for multiple related concepts
-const CONCEPT_GROUPS: Record<
-  (typeof subjectCategories)[number]['path'],
-  string[]
-> = {
+type SubjectPath = (typeof subjectCategories)[number]['path'];
+
+const CONCEPT_GROUPS: Record<SubjectPath, string[]> = {
   'mental-health': [],
   'the-human-body': [],
   'public-health': [
@@ -72,6 +71,9 @@ const CONCEPT_GROUPS: Record<
   'religion-spirituality-and-the-occult': [],
 };
 
+const isSubjectPath = (uid: string): uid is SubjectPath =>
+  Object.hasOwn(CONCEPT_GROUPS, uid);
+
 export const getServerSideProps: ServerSidePropsOrAppError<
   Props
 > = async context => {
@@ -80,8 +82,6 @@ export const getServerSideProps: ServerSidePropsOrAppError<
   const shouldUseStagingApi = serverData.toggles.featureFlags.stagingApi;
   const pipelineCluster = serverData.toggles.modes.cataloguePipeline;
 
-  // Ensure this is a valid subject page
-  const subjectsEnum = Object.keys(CONCEPT_GROUPS);
   const pageUid = getQueryPropertyValue(context.query.uid);
 
   if (
@@ -90,7 +90,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
       'subCategoryPages'
     ) ||
     !pageUid ||
-    !subjectsEnum.includes(pageUid)
+    !isSubjectPath(pageUid)
   ) {
     return {
       notFound: true,

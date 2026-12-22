@@ -32,7 +32,7 @@ const cookies = {
   wellcomeImagesRedirect: 'WC_wellcomeImagesRedirect',
 };
 
-export const cookiesTableCopy = {
+export const cookiesTableCopy: Record<string, string[][]> = {
   '[necessary_cookies_table]': [
     ['Cookie name', 'Purpose', 'Duration'],
     [
