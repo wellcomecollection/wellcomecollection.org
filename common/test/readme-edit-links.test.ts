@@ -10,7 +10,13 @@ const repoRoot = path.resolve(__dirname, '../..');
 const editLinkBase =
   'https://github.com/wellcomecollection/wellcomecollection.org/edit/main/';
 
-const ignoredDirs = new Set(['node_modules', '.git', '.next', '.dist']);
+const ignoredDirs = new Set([
+  'node_modules',
+  '.git',
+  '.next',
+  '.dist',
+  '.claude',
+]);
 
 const findReadmes = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
