@@ -19,8 +19,8 @@ Object.defineProperty(global, 'TextEncoder', {
 // Solution from here: https://github.com/vercel/next.js/discussions/18855
 jest.mock('next/dynamic', () => (func: () => Promise<unknown>) => {
   let component: ((...args: unknown[]) => unknown) | null = null;
-  func().then((module: { default: typeof component }) => {
-    component = module.default;
+  func().then(module => {
+    component = (module as { default: typeof component }).default;
   });
   const DynamicComponent = (...args: unknown[]) => component?.(...args) ?? null;
   DynamicComponent.displayName = 'LoadableComponent';

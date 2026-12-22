@@ -1,7 +1,7 @@
 // eslint-data-component: intentionally omitted
 import * as prismic from '@prismicio/client';
 import { JSXFunctionSerializer } from '@prismicio/react';
-import { Children, Fragment, isValidElement } from 'react';
+import { Children, Fragment, isValidElement, ReactNode } from 'react';
 import styled from 'styled-components';
 
 import {
@@ -190,7 +190,7 @@ export const defaultSerializer: JSXFunctionSerializer = (
       return content ? (
         <Fragment key={key}>
           {content
-            ? content.split('\n').reduce((acc, p) => {
+            ? content.split('\n').reduce<ReactNode[]>((acc, p) => {
                 if (acc.length === 0) {
                   return [p];
                 } else {

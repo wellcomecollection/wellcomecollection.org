@@ -1,9 +1,9 @@
 import {
   ChangeEvent,
   FocusEvent,
+  ForwardedRef,
   forwardRef,
   ForwardRefRenderFunction,
-  RefObject,
   useEffect,
   useState,
 } from 'react';
@@ -192,8 +192,9 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, Props> = (
     clearHandler,
     isNewSearchBar,
   }: Props,
-  ref: RefObject<HTMLInputElement | null>
+  ref: ForwardedRef<HTMLInputElement>
 ) => {
+  const inputRef = typeof ref === 'function' ? null : ref;
   const { isEnhanced } = useAppContext();
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -221,11 +222,11 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, Props> = (
   const [textWidth, setTextWidth] = useState(0);
 
   useEffect(() => {
-    if (isNewSearchBar && ref?.current && value) {
+    if (isNewSearchBar && inputRef?.current && value) {
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d');
       if (context) {
-        const computedStyle = window.getComputedStyle(ref.current);
+        const computedStyle = window.getComputedStyle(inputRef.current);
         context.font = `${computedStyle.fontSize} ${computedStyle.fontFamily}`;
         const metrics = context.measureText(value);
         setTextWidth(metrics.width);
@@ -233,7 +234,7 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, Props> = (
     } else {
       setTextWidth(0);
     }
-  }, [value, isNewSearchBar, ref]);
+  }, [value, isNewSearchBar, inputRef]);
 
   const status =
     !isValid && showValidity
@@ -279,7 +280,7 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, Props> = (
         />
         {isEnhanced && hasClearButton && value !== '' && (
           <ClearInput
-            inputRef={ref}
+            inputRef={inputRef}
             clickHandler={clearHandler}
             setValue={setValue}
             right={isNewSearchBar ? undefined : 10}

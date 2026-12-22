@@ -9,7 +9,7 @@ import Document, {
 import { ReactElement } from 'react';
 import { ServerStyleSheet } from 'styled-components';
 
-import { ConsentStatusProps } from '@weco/common/server-data/types';
+import { ConsentStatusProps, ServerData } from '@weco/common/server-data/types';
 import {
   Ga4DataLayer,
   GoogleTagManager,
@@ -19,7 +19,7 @@ import { ENHANCED_SCRIPT } from '@weco/common/utils/enhanced';
 import { Toggles } from '@weco/toggles';
 
 type DocumentInitialPropsWithTogglesAndGa = DocumentInitialProps & {
-  toggles: Toggles;
+  toggles?: Toggles;
   consentStatus: ConsentStatusProps;
 };
 
@@ -28,7 +28,7 @@ class WecoDoc extends Document<DocumentInitialPropsWithTogglesAndGa> {
     ctx: DocumentContext
   ): Promise<DocumentInitialPropsWithTogglesAndGa> {
     const sheet = new ServerStyleSheet();
-    let pageProps;
+    let pageProps: { serverData?: ServerData } | undefined;
     const originalRenderPage = ctx.renderPage;
     try {
       ctx.renderPage = () =>
