@@ -92,7 +92,7 @@ describe("the store client's SigV4A signer", () => {
     });
     let authorization: string | undefined;
     client.middlewareStack.addRelativeTo(
-      () => async args => {
+      () => async (args: { request: unknown }) => {
         const { headers } = args.request as { headers: Record<string, string> };
         authorization = headers.authorization;
         throw new Error('not sent');
