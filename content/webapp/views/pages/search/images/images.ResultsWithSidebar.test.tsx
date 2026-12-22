@@ -20,11 +20,7 @@ jest.mock('@weco/common/server-data/Context', () => ({
   usePhasedFlags: () => ({
     imageSidebarPhases: {
       current: 'phase3',
-      phases: [
-        { id: 'phase1', label: 'Phase 1', description: '' },
-        { id: 'phase2', label: 'Phase 2', description: '' },
-        { id: 'phase3', label: 'Phase 3', description: '' },
-      ],
+      phases: [{ id: 'phase3', label: 'Phase 3', description: '' }],
     },
   }),
 }));

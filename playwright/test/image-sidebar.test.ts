@@ -96,9 +96,9 @@ const openSidebar = async (nthChild: number, page: Page) => {
   await expect(sidebar(page)).toBeVisible();
 };
 
-// An image with a contributor and visually similar images, also used in
-// search-images.test.ts. The content test below checks that record's details
-// from the live catalogue, so it follows any edit to it.
+// An image with a contributor and visually similar images. The content test
+// below checks that record's details from the live catalogue, so it follows
+// any edit to it.
 const imageWithContributor = 'fcmwqd5u';
 
 // The sidebar sits beside the grid on desktop; on small screens it becomes a
@@ -135,32 +135,6 @@ test.describe('Desktop', () => {
 
       await expect(thumbnail(page, 1)).toHaveAttribute('aria-current', 'true');
       await expect(thumbnail(page, 2)).not.toHaveAttribute('aria-current');
-    });
-
-    test('with the toggle off, clicking an image opens the modal, not the sidebar', async ({
-      page,
-      context,
-    }) => {
-      await search(context, page, 'images');
-      await searchQuerySubmitAndWait(imageWithContributor, page);
-
-      // Once Phase 1 is public there's no way to turn the sidebar off, so
-      // there's no modal to check. Remove this test once we've moved
-      // permanently to the sidebar.
-      test.skip(
-        (await thumbnail(page, 1).getAttribute('title')) ===
-          'Open image details',
-        'imageSidebarPhases is public, so there is no modal'
-      );
-
-      await expect(thumbnail(page, 1)).toHaveAttribute(
-        'title',
-        'Open modal window'
-      );
-      await thumbnail(page, 1).click();
-
-      await expect(page.getByTestId('image-modal')).toBeVisible();
-      await expect(sidebar(page)).toHaveCount(0);
     });
 
     test('thumbnails say they open the image details, not a modal', async ({

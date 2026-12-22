@@ -58,11 +58,7 @@ const mockImageSidebarPhase = (current: PhaseValue) =>
       ({
         imageSidebarPhases: {
           current,
-          phases: [
-            { id: 'phase1', label: 'Phase 1', description: '' },
-            { id: 'phase2', label: 'Phase 2', description: '' },
-            { id: 'phase3', label: 'Phase 3', description: '' },
-          ],
+          phases: [{ id: 'phase3', label: 'Phase 3', description: '' }],
         },
       }) as unknown as ReturnType<typeof Context.usePhasedFlags>
   );
@@ -230,11 +226,9 @@ describe('ImageSidebar', () => {
   });
 
   describe('resizing', () => {
-    beforeEach(() => mockImageSidebarPhase('phase2'));
     beforeEach(() => {
       window.dataLayer = [];
     });
-    afterEach(() => jest.restoreAllMocks());
     afterEach(() => jest.useRealTimers());
     const handle = () =>
       screen.getByRole('separator', { name: 'Resize image details' });
@@ -396,7 +390,7 @@ describe('ImageSidebar', () => {
     const nextButton = () => screen.getByRole('button', { name: 'Next image' });
 
     it('has no previous or next buttons before Phase 3', async () => {
-      mockImageSidebarPhase('phase2');
+      mockImageSidebarPhase(null);
       await renderSidebar(expandedImage, jest.fn(), jest.fn(), {
         onPrevious: jest.fn(),
         onNext: jest.fn(),
@@ -448,7 +442,7 @@ describe('ImageSidebar', () => {
       });
 
       it('has no bar before Phase 3', async () => {
-        mockImageSidebarPhase('phase2');
+        mockImageSidebarPhase(null);
         await renderSidebar(expandedImage, jest.fn(), jest.fn(), {
           onNext: jest.fn(),
         });
@@ -761,7 +755,7 @@ describe('ImageSidebar', () => {
       });
 
       it('do nothing before Phase 3', async () => {
-        mockImageSidebarPhase('phase2');
+        mockImageSidebarPhase(null);
         const onNext = jest.fn();
         await renderSidebar(expandedImage, jest.fn(), jest.fn(), { onNext });
         await blur();
