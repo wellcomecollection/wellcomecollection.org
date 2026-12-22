@@ -5,7 +5,7 @@ import Space from '@weco/common/views/components/styled/Space';
 import {
   BrandButtonColors,
   brandButtonColors,
-  designSystemColor,
+  themeValues,
 } from '@weco/common/views/themes/config';
 
 import {
@@ -130,15 +130,15 @@ export const getBrandButtonColors = ({
 
 // A dark ring with a light gap, which reads on both light and dark backgrounds
 export const brandButtonFocusStyle = css`
-  outline: 2px solid ${designSystemColor('neutral.70')};
+  outline: 2px solid ${themeValues.color('neutral.70')};
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px ${designSystemColor('neutral.05')};
+  box-shadow: 0 0 0 2px ${themeValues.color('neutral.05')};
 `;
 
 export const brandButtonStyles = (colors: BrandButtonColors) => `
-  background: ${designSystemColor(colors.default.background)};
-  color: ${designSystemColor(colors.default.text)};
-  border: 2px solid ${designSystemColor(colors.default.border)};
+  background: ${themeValues.color(colors.default.background)};
+  color: ${themeValues.color(colors.default.text)};
+  border: 2px solid ${themeValues.color(colors.default.border)};
 
   &:not([disabled]):hover {
     text-decoration: underline;
@@ -148,9 +148,9 @@ export const brandButtonStyles = (colors: BrandButtonColors) => `
 
   &:not([disabled]):active,
   &[aria-expanded='true']:not([disabled]) {
-    background: ${designSystemColor(colors.active.background)};
-    color: ${designSystemColor(colors.active.text)};
-    border-color: ${designSystemColor(colors.active.border)};
+    background: ${themeValues.color(colors.active.background)};
+    color: ${themeValues.color(colors.active.text)};
+    border-color: ${themeValues.color(colors.active.border)};
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
@@ -158,9 +158,9 @@ export const brandButtonStyles = (colors: BrandButtonColors) => `
 
   &[disabled],
   &.disabled {
-    background: ${designSystemColor(colors.disabled.background)};
-    color: ${designSystemColor(colors.disabled.text)};
-    border-color: ${designSystemColor(colors.disabled.border)};
+    background: ${themeValues.color(colors.disabled.background)};
+    color: ${themeValues.color(colors.disabled.text)};
+    border-color: ${themeValues.color(colors.disabled.border)};
   }
 `;
 

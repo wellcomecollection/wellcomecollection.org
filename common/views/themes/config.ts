@@ -86,7 +86,7 @@ const coreColorSource = coreColorKeys.reduce<Record<string, unknown>>(
 
 // …so the flattened result only contains the keys the `DesignSystemColor` type
 // expects (we deliberately filter out the 'legacy' stuff)
-const designSystemColors = flattenColors(coreColorSource) as Record<
+export const designSystemColors = flattenColors(coreColorSource) as Record<
   DesignSystemColor,
   string
 >;
@@ -107,8 +107,21 @@ export type ThemeColor = DesignSystemColor | PassthroughColor;
 const isPassthroughColor = (name: ThemeColor): name is PassthroughColor =>
   name in passthroughColors;
 
+const colorProperty = (name: DesignSystemColor) =>
+  `--wds-color-${name.replace(/\./g, '-')}`;
+
 const getColor = (name: ThemeColor): string =>
-  isPassthroughColor(name) ? passthroughColors[name] : designSystemColors[name];
+  isPassthroughColor(name)
+    ? passthroughColors[name]
+    : `var(${colorProperty(name)})`;
+
+export const colorCustomProperties = css`
+  :root {
+    ${(Object.keys(designSystemColors) as DesignSystemColor[])
+      .map(name => `${colorProperty(name)}: ${designSystemColors[name]};`)
+      .join('\n')}
+  }
+`;
 
 /** The page background. Anything that needs to blend into the page (e.g. a
  * decorative edge) should use this rather than `white`.
@@ -448,7 +461,7 @@ export const themeValues = {
   sizes,
   gutter,
   basicBoxShadow: `0 2px 8px 0 rgb(18, 18, 18, 0.4)`,
-  focusBoxShadow: `0 0 0 3px ${designSystemColors['yellow.30']}`,
+  focusBoxShadow: `0 0 0 3px ${getColor('yellow.30')}`,
   keyframes: {
     hoverBounce: keyframes`
       0% {
@@ -488,7 +501,6 @@ export const themeValues = {
     prismicPreviewBar: 2147483000,
   },
   fontVerticalOffset: '0.15em',
-  colors: designSystemColors,
   color: getColor,
   minCardHeight: 385,
   media,

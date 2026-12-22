@@ -5,7 +5,7 @@ import styled, { css } from 'styled-components';
 import { IconSvg } from '@weco/common/icons';
 import { LinkProps } from '@weco/common/model/link-props';
 import Icon from '@weco/common/views/components/Icon';
-import { designSystemColor } from '@weco/common/views/themes/config';
+import { themeValues } from '@weco/common/views/themes/config';
 
 const ControlInner = styled.div`
   display: inline-flex;
@@ -22,8 +22,8 @@ type ColorSchemeType = {
 // The brand's round controls: dark on light backgrounds and light on dark
 // ones, inverting on hover with a thin ring
 export const brandControlStyles = (isOnDark: boolean) => {
-  const fill = designSystemColor(isOnDark ? 'neutral.10' : 'neutral.70');
-  const ink = designSystemColor(isOnDark ? 'neutral.70' : 'neutral.10');
+  const fill = themeValues.color(isOnDark ? 'neutral.10' : 'neutral.70');
+  const ink = themeValues.color(isOnDark ? 'neutral.70' : 'neutral.10');
 
   // Swap instantly: fading inverted colours passes through a point where the
   // icon and fill match, so the icon flickers out
@@ -55,11 +55,11 @@ export const brandControlStyles = (isOnDark: boolean) => {
       /* Pointer events back on, so the cursor shows; disabled stops clicks */
       pointer-events: auto;
       cursor: not-allowed;
-      background: ${designSystemColor('ui.grey.40')};
-      border-color: ${designSystemColor('ui.grey.60')};
+      background: ${themeValues.color('ui.grey.40')};
+      border-color: ${themeValues.color('ui.grey.60')};
 
       .icon__shape {
-        fill: ${designSystemColor('ui.grey.60')};
+        fill: ${themeValues.color('ui.grey.60')};
       }
     }
   `;

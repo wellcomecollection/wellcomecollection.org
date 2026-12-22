@@ -1,21 +1,27 @@
 import {
+  colorCustomProperties,
+  designSystemColors,
   mediaBackgroundColor,
   pageBackgroundColor,
   themeValues as theme,
 } from './config';
 
 describe('color', () => {
-  it('resolves a design system colour', () => {
-    expect(theme.color('orange.30')).toBe('#FFB691');
+  it('resolves a design system colour to its custom property', () => {
+    expect(theme.color('orange.30')).toBe('var(--wds-color-orange-30)');
+    expect(theme.color('ui.blue.40')).toBe('var(--wds-color-ui-blue-40)');
+  });
+
+  it('defines every custom property color() can return', () => {
+    const css = colorCustomProperties.join('');
+
+    expect(css).toContain('--wds-color-orange-30: #FFB691;');
+    expect(css).toContain('--wds-color-ui-blue-40: #549FE9;');
   });
 
   it('passes through values CSS resolves itself', () => {
     expect(theme.color('transparent')).toBe('transparent');
     expect(theme.color('currentColor')).toBe('currentColor');
-  });
-
-  it('keeps the raw colours map in step with color()', () => {
-    expect(theme.colors['neutral.70']).toBe(theme.color('neutral.70'));
   });
 
   it("rejects a name the design system doesn't have", () => {
@@ -28,11 +34,11 @@ describe('color', () => {
 
 describe('shared colours', () => {
   it('gives the page its off-white background', () => {
-    expect(theme.color(pageBackgroundColor)).toBe('#FAFBF7');
+    expect(designSystemColors[pageBackgroundColor]).toBe('#FAFBF7');
   });
 
   it('keeps media backdrops darker than the text colour', () => {
-    expect(theme.color(mediaBackgroundColor)).toBe('#111A1C');
-    expect(theme.color('neutral.70')).toBe('#223438');
+    expect(designSystemColors[mediaBackgroundColor]).toBe('#111A1C');
+    expect(designSystemColors['neutral.70']).toBe('#223438');
   });
 });

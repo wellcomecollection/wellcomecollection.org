@@ -15,7 +15,7 @@ import {
   ButtonIconWrapper,
 } from '@weco/common/views/components/Buttons/Buttons.styles';
 import Icon from '@weco/common/views/components/Icon';
-import { designSystemColor } from '@weco/common/views/themes/config';
+import { themeValues } from '@weco/common/views/themes/config';
 
 type ClickableElement = 'a' | 'button';
 
@@ -26,12 +26,12 @@ const HEADER_ROW_HEIGHT = 36;
 
 const pillStyles = (isActive?: boolean) => {
   const inverted = `
-    background: ${designSystemColor('neutral.70')};
-    color: ${designSystemColor('neutral.10')};
+    background: ${themeValues.color('neutral.70')};
+    color: ${themeValues.color('neutral.10')};
   `;
 
   return `
-    color: ${designSystemColor('neutral.70')};
+    color: ${themeValues.color('neutral.70')};
     border-radius: ${PILL_HEIGHT / 2}px;
     height: ${PILL_HEIGHT}px;
     padding: 0 12px;

@@ -21,7 +21,10 @@ const LLShape = ({
       aria-hidden="true"
       {...(styles && { style: styles })}
     >
-      <path d="M200 714H0V0H200V714ZM496 714H296V0H496V714Z" fill={fillColor} />
+      <path
+        d="M200 714H0V0H200V714ZM496 714H296V0H496V714Z"
+        style={{ fill: fillColor }}
+      />
     </svg>
   );
 };

@@ -20,7 +20,7 @@ const Overlay = styled.div.attrs<OverlayProps>(props => ({
   width: 100%;
   height: 100%;
   background-color: ${props =>
-    `${props.theme.color(mediaBackgroundColor)}99`}; /* 60% */
+    `color-mix(in srgb, ${props.theme.color(mediaBackgroundColor)} 60%, transparent)`};
   z-index: ${props => props.theme.zIndex.headerSearch};
 `;
 
