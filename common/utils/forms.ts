@@ -14,7 +14,7 @@ export function formDataAsUrlQuery(form: HTMLFormElement): ParsedUrlQuery {
 
   const query = Array.from(url.entries()).reduce<ParsedUrlQuery>(
     (acc, [key, value]) => {
-      if (key in acc) {
+      if (Object.hasOwn(acc, key)) {
         const existing = acc[key];
         return {
           ...acc,
