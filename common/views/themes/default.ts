@@ -14,12 +14,7 @@ const classes = {
   displayNone: 'display-none',
   displayBlock: 'display-block',
 };
-type SizedClasses = {
-  small: Classes;
-  medium: Classes;
-  large: Classes;
-  xlarge: Classes;
-};
+type SizedClasses = Record<Size, Classes>;
 
 const sizesClasses = Object.keys(themeValues.sizes).reduce((acc, size) => {
   const o = Object.entries(classes).reduce((acc, [key, val]) => {

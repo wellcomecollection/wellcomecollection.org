@@ -12,21 +12,26 @@ export function formDataAsUrlQuery(form: HTMLFormElement): ParsedUrlQuery {
   // @ts-ignore
   const url = new URLSearchParams(formData);
 
-  const query = Array.from(url.entries()).reduce((acc, [key, value]) => {
-    if (key in acc) {
+  const query = Array.from(url.entries()).reduce<ParsedUrlQuery>(
+    (acc, [key, value]) => {
+      if (key in acc) {
+        const existing = acc[key];
+        return {
+          ...acc,
+          [key]:
+            typeof existing === 'string'
+              ? [existing, value]
+              : [...(existing ?? []), value],
+        };
+      }
+
       return {
         ...acc,
-        [key]: Array.isArray(acc[key])
-          ? acc[key].concat(value)
-          : [acc[key]].concat(value),
+        [key]: value,
       };
-    }
-
-    return {
-      ...acc,
-      [key]: value,
-    };
-  }, {});
+    },
+    {}
+  );
 
   return query;
 }

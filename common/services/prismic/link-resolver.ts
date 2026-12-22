@@ -47,12 +47,12 @@ function linkResolver(doc: Props | DataProps): string {
   // but we want to construct the same urls for them
   // We also have an additional type of 'exhibition-guides-links' tht we use inside the CardGrid component
   // This is so we can create links to the individual guide types such as bsl or captions-and-transcripts
+  const contentType = docType as AllContentType;
   const type =
-    isContentType(docType as AllContentType) ||
-    docType === 'exhibition-guides-links'
+    isContentType(contentType) || docType === 'exhibition-guides-links'
       ? docType
-      : isContentApiContentType(docType as AllContentType)
-        ? contentApiTypeMap[docType]
+      : isContentApiContentType(contentType)
+        ? contentApiTypeMap[contentType]
         : '';
 
   if (!uid) return '/';

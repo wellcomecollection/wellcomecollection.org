@@ -66,7 +66,7 @@ export function iiifImageTemplate(
 }
 
 function paramsToObject(entries: IterableIterator<[string, string]>) {
-  return Array.from(entries).reduce((acc, curr) => {
+  return Array.from(entries).reduce<Record<string, string>>((acc, curr) => {
     const [key, value] = curr;
     acc[key] = value;
     return acc;

@@ -113,7 +113,7 @@ function toBoolean(param: QueryParam): boolean {
   });
 }
 
-function fromString(v: string): QueryParam {
+function fromString(v: string | undefined): QueryParam {
   return v === '' ? undefined : v;
 }
 
@@ -184,7 +184,9 @@ export function decodeQuery<R>(query: ParsedUrlQuery, codecMap: CodecMap): R {
 export function encodeQuery<T>(props: T, codecMap: CodecMap): ParsedUrlQuery {
   const map = new Map();
   for (const prop in codecMap) {
-    const value = codecMap[prop].encode(props[prop]);
+    const value = codecMap[prop].encode(
+      (props as Record<string, unknown>)[prop]
+    );
 
     if (isNotUndefined(value)) {
       map.set(prop, value);

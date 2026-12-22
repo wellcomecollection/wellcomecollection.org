@@ -22,6 +22,9 @@ export function transformImage(
     : undefined;
 }
 
+type SimpleCrops = NonNullable<ImageType['simpleCrops']>;
+type SimpleCrop = NonNullable<SimpleCrops[keyof SimpleCrops]>;
+
 // These are the props returned on a prismic image object
 const prismicImageProps = ['dimensions', 'alt', 'copyright', 'url'];
 
@@ -32,15 +35,17 @@ function startsWith(s: string, prefix: string): boolean {
 // We don't export this, as we probably always want to check ^ first
 function transformFilledImage(image: prismic.FilledImageFieldImage): ImageType {
   const tasl = transformTaslFromString(image.copyright);
+  const cropFields = image as unknown as Record<
+    string,
+    prismic.EmptyImageFieldImage | prismic.FilledImageFieldImage
+  >;
   const crops = Object.keys(image)
     .filter(key => prismicImageProps.indexOf(key) === -1)
-    .filter(key => isImageLink(image[key]))
-    .map(key => ({
-      key,
-      image: transformFilledImage(image[key]),
-    }))
-    .reduce((acc, { key, image }) => {
-      acc[key] = image;
+    .reduce<Record<string, ImageType>>((acc, key) => {
+      const crop = cropFields[key];
+      if (isImageLink(crop)) {
+        acc[key] = transformFilledImage(crop);
+      }
       return acc;
     }, {});
 
@@ -53,7 +58,7 @@ function transformFilledImage(image: prismic.FilledImageFieldImage): ImageType {
         JSON.stringify(crops[key].tasl) === JSON.stringify(tasl)
       );
     })
-    .reduce((acc, key) => {
+    .reduce<Record<string, SimpleCrop>>((acc, key) => {
       // Look to see if the simple crop is just the original crop with some
       // extra query parameters, e.g.
       //
@@ -80,7 +85,7 @@ function transformFilledImage(image: prismic.FilledImageFieldImage): ImageType {
 
   const richCrops = Object.keys(crops)
     .filter(key => isUndefined(simpleCrops[key]))
-    .reduce((acc, key) => {
+    .reduce<Record<string, ImageType>>((acc, key) => {
       acc[key] = crops[key];
       return acc;
     }, {});

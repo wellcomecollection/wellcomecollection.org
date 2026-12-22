@@ -26,7 +26,10 @@ export type LicenseData = CatalogueLicenseData & {
   humanReadableText?: ReactElement;
 };
 
-const additionalData = {
+const additionalData: Record<
+  string,
+  Pick<LicenseData, 'description' | 'humanReadableText'>
+> = {
   pdm: {
     humanReadableText: (
       <p>

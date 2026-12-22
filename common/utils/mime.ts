@@ -1,4 +1,4 @@
-const mimeTypes = {
+const mimeTypes: Record<string, string[]> = {
   'application/pdf': ['pdf'],
   'audio/mp3': ['mp3'],
   'image/jpeg': ['jpeg', 'jpg'],
