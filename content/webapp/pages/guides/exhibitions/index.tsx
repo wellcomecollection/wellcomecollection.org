@@ -23,7 +23,12 @@ import {
 } from '@weco/content/services/prismic/transformers/exhibition-texts';
 import { exhibitionGuideLd } from '@weco/content/services/prismic/transformers/json-ld';
 import { transformQuery } from '@weco/content/services/prismic/transformers/paginated-results';
-import { ExhibitionGuideBasic } from '@weco/content/types/exhibition-guides';
+import {
+  ExhibitionGuide,
+  ExhibitionGuideBasic,
+  ExhibitionHighlightTour,
+  ExhibitionText,
+} from '@weco/content/types/exhibition-guides';
 import { getPage } from '@weco/content/utils/query-params';
 import { setCacheControl } from '@weco/content/utils/setCacheControl';
 import ExhibitionGuidesPage, {
@@ -112,9 +117,9 @@ export function allGuides({
   exhibitionTexts,
   exhibitionHighlightTours,
 }: {
-  exhibitionGuides: PaginatedResults<ExhibitionGuideBasic>;
-  exhibitionTexts: PaginatedResults<ExhibitionGuideBasic>;
-  exhibitionHighlightTours: PaginatedResults<ExhibitionGuideBasic>;
+  exhibitionGuides: PaginatedResults<ExhibitionGuide>;
+  exhibitionTexts: PaginatedResults<ExhibitionText>;
+  exhibitionHighlightTours: PaginatedResults<ExhibitionHighlightTour>;
 }): PaginatedResults<ExhibitionGuideBasic> {
   // exhibitionTexts and exhibitionHighlightTours may have the same related exhibition
   // in that case we only keep one of them

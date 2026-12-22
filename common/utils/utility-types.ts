@@ -1,4 +1,4 @@
-import { ComponentProps, FunctionComponent, ReactElement } from 'react';
+import { FunctionComponent, ReactElement } from 'react';
 
 /**
  * This will convert optional parameters in a type to required, but undefineable
@@ -66,6 +66,5 @@ type Flatten<T> = {
  * Normally implemented as ElementFromComponent<typeof ImportedComponent>
  */
 
-export type ElementFromComponent<C extends FunctionComponent> = ReactElement<
-  ComponentProps<C>
->;
+export type ElementFromComponent<C extends FunctionComponent<never>> =
+  ReactElement<C extends FunctionComponent<infer P> ? P : never>;

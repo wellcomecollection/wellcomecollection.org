@@ -222,10 +222,10 @@ export const getServerSideProps: ServerSidePropsOrAppError<
         }
       }
 
-      const jsonLd =
-        exhibitionTexts || exhibitionHighlightTours
-          ? exhibitionGuideLd(exhibitionTexts || exhibitionHighlightTours)
-          : { '@type': 'Thing' };
+      const currentGuide = exhibitionText || exhibitionHighlightTour;
+      const jsonLd = currentGuide
+        ? exhibitionGuideLd(currentGuide)
+        : { '@type': 'Thing' };
 
       // If the user has not yet have a guide preference cookie set
       // The TypeOption links should contain the stop number, so we

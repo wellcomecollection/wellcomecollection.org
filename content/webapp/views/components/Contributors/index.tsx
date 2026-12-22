@@ -16,7 +16,7 @@ export type Props = {
 export function dedupeAndPluraliseRoles(roles: string[]): string[] {
   const dedupedWithCount: { [key: string]: number } = roles
     .filter(Boolean)
-    .reduce((acc, role) => {
+    .reduce((acc: { [key: string]: number }, role) => {
       if (!Object.prototype.hasOwnProperty.call(acc, role)) {
         acc[role] = 0;
       }

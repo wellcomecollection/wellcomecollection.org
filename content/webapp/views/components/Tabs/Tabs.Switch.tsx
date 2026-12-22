@@ -1,12 +1,5 @@
 import { useRouter } from 'next/router';
-import {
-  Dispatch,
-  FunctionComponent,
-  KeyboardEvent,
-  SetStateAction,
-  useEffect,
-  useRef,
-} from 'react';
+import { FunctionComponent, KeyboardEvent, useEffect, useRef } from 'react';
 
 import { useAppContext } from '@weco/common/contexts/AppContext';
 import { restartScrollTracking } from '@weco/common/hooks/useScrollTracking';
@@ -39,7 +32,7 @@ export type Props = {
   label: string;
   items: SwitchSelectableTextLink[];
   selectedTab: string;
-  setSelectedTab: Dispatch<SetStateAction<string>>;
+  setSelectedTab: (id: string) => void;
   isWhite?: boolean;
   /** For tabs whose panels are each worth measuring as a page of their own. */
   restartsScrollTracking?: boolean;

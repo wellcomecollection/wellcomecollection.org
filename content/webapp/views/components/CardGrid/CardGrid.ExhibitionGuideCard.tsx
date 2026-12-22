@@ -19,7 +19,9 @@ type Props = {
   exhibitionGuide: ExhibitionGuideBasic;
 };
 
-const getAvailableTypes = availableTypes => {
+const getAvailableTypes = (
+  availableTypes: ExhibitionGuideBasic['availableTypes']
+) => {
   const availableTypesArray: ExhibitionGuideType[] = [];
 
   if (availableTypes.audioWithoutDescriptions)

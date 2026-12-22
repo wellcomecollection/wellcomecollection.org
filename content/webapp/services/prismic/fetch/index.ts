@@ -1,5 +1,5 @@
 import * as prismic from '@prismicio/client';
-import { GetServerSidePropsContext, NextApiRequest } from 'next';
+import { IncomingMessage } from 'http';
 
 import { SiteSection } from '@weco/common/model/site-section';
 import {
@@ -71,9 +71,9 @@ function getClient(env: 'stage' | 'prod'): prismic.Client {
 
 export function createClient({
   req,
-}:
-  | GetServerSidePropsContext
-  | { req: NextApiRequest }): GetServerSidePropsPrismicClient {
+}: {
+  req: IncomingMessage & { cookies?: Partial<Record<string, string>> };
+}): GetServerSidePropsPrismicClient {
   const isPrismicStage = req.cookies?.toggle_prismicStage === 'true';
   const client = getClient(isPrismicStage ? 'stage' : 'prod');
 

@@ -94,7 +94,7 @@ const appPromise = nextApp
       /**
        * This is because the type in api.resolve are not true
        */
-      const retypedLinkResolver = doc => {
+      const retypedLinkResolver: prismic.LinkResolverFunction = doc => {
         return (linkResolver(doc) as string) || '/';
       };
 

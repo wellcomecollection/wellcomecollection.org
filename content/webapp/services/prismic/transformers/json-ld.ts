@@ -12,14 +12,18 @@ import {
   EventDocument as EventContentApi,
 } from '@weco/content/services/wellcome/content/types/api';
 import { Article } from '@weco/content/types/articles';
-import { Contributor } from '@weco/content/types/contributors';
+import {
+  Contributor,
+  ContributorBasic,
+} from '@weco/content/types/contributors';
 import { Event, EventBasic } from '@weco/content/types/events';
 import {
   ExhibitionGuide,
+  ExhibitionGuideBasic,
   ExhibitionHighlightTour,
   ExhibitionText,
 } from '@weco/content/types/exhibition-guides';
-import { Exhibition } from '@weco/content/types/exhibitions';
+import { Exhibition, ExhibitionBasic } from '@weco/content/types/exhibitions';
 import { Guide } from '@weco/content/types/guides';
 import { Page } from '@weco/content/types/pages';
 import { Project } from '@weco/content/types/projects';
@@ -38,15 +42,14 @@ import { VisualStory } from '@weco/content/types/visual-stories';
 //     }
 //   }
 
-function contributorLd(contributors: Contributor[]) {
+function contributorLd(contributors: (Contributor | ContributorBasic)[]) {
   return contributors.map(({ contributor }) => {
     const type = contributor.type === 'people' ? 'Person' : 'Organization';
+    const image = 'image' in contributor ? contributor.image : undefined;
     return objToJsonLd(
       {
         name: contributor.name,
-        image: contributor.image
-          ? getImageUrlAtSize(contributor.image, { w: 600 })
-          : undefined,
+        image: image ? getImageUrlAtSize(image, { w: 600 }) : undefined,
       },
       { type, root: false }
     );
@@ -54,7 +57,11 @@ function contributorLd(contributors: Contributor[]) {
 }
 
 export function exhibitionGuideLd(
-  exhibitionGuide: ExhibitionGuide | ExhibitionText | ExhibitionHighlightTour
+  exhibitionGuide:
+    | ExhibitionGuide
+    | ExhibitionGuideBasic
+    | ExhibitionText
+    | ExhibitionHighlightTour
 ): JsonLdObj {
   return objToJsonLd(
     {
@@ -73,7 +80,9 @@ export function exhibitionGuideLd(
   );
 }
 
-export function exhibitionLd(exhibition: Exhibition): JsonLdObj {
+export function exhibitionLd(
+  exhibition: Exhibition | ExhibitionBasic
+): JsonLdObj {
   const promoImage = exhibition.promo?.image;
   return objToJsonLd(
     {
@@ -195,9 +204,9 @@ export function visualStoryLd(visualStory: VisualStory): JsonLdObj {
 
 export function articleLd(article: Article): JsonLdObj {
   // We've left the role off of a lot of articles
-  const author: Contributor = article.contributors.find(
+  const author = article.contributors.find(
     ({ role }) => role && role.title === 'Author'
-  )?.[0];
+  );
 
   return objToJsonLd(
     {
@@ -214,7 +223,13 @@ export function articleLd(article: Article): JsonLdObj {
                   ? getImageUrlAtSize(author.contributor.image, { w: 600 })
                   : undefined,
               },
-              { type: 'Person', root: false }
+              {
+                type:
+                  author.contributor.type === 'people'
+                    ? 'Person'
+                    : 'Organization',
+                root: false,
+              }
             )
           : undefined,
       image: article.promo?.image?.contentUrl,
@@ -226,9 +241,9 @@ export function articleLd(article: Article): JsonLdObj {
 }
 
 export function articleLdContentApi(article: ArticleContentApi) {
-  const author: Contributor = article.contributors.find(
+  const author = article.contributors.find(
     ({ role }) => role && role.label === 'Author'
-  )?.[0];
+  );
 
   const contributors = article.contributors
     .map(c => {
@@ -247,18 +262,18 @@ export function articleLdContentApi(article: ArticleContentApi) {
       dateCreated: article.publicationDate,
       datePublished: article.publicationDate,
       headline: article.title,
-      author:
-        author && author.contributor
-          ? objToJsonLd(
-              {
-                name: author.contributor.name,
-                image: author.contributor.image
-                  ? getImageUrlAtSize(author.contributor.image, { w: 600 })
-                  : undefined,
-              },
-              { type: 'Person', root: false }
-            )
-          : undefined,
+      author: author?.contributor?.label
+        ? objToJsonLd(
+            { name: author.contributor.label },
+            {
+              type:
+                author.contributor.type === 'Person'
+                  ? 'Person'
+                  : 'Organization',
+              root: false,
+            }
+          )
+        : undefined,
       image: article.image?.url,
       publisher: orgLd(wellcomeCollectionGallery),
       url: `https://wellcomecollection.org/stories/${article.uid}`,
@@ -313,9 +328,9 @@ export function contentLd(content: Page | Guide | Project | Season): JsonLdObj {
       ? []
       : content.contributors;
 
-  const author: Contributor = contributors?.find(
+  const author = contributors?.find(
     ({ role }) => role && role.title === 'Author'
-  )?.[0];
+  );
 
   const promoImage = content.promo?.image;
 
@@ -333,7 +348,13 @@ export function contentLd(content: Page | Guide | Project | Season): JsonLdObj {
                   ? getImageUrlAtSize(author.contributor.image, { w: 600 })
                   : undefined,
               },
-              { type: 'Person', root: false }
+              {
+                type:
+                  author.contributor.type === 'people'
+                    ? 'Person'
+                    : 'Organization',
+                root: false,
+              }
             )
           : undefined,
       image: promoImage ? getImageUrlAtSize(promoImage, { w: 600 }) : undefined,

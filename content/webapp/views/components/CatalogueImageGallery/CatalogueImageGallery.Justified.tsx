@@ -114,7 +114,9 @@ const ImageGrid: FunctionComponent<GridProps> = ({
     [images]
   );
 
-  const renderRowContainer: RenderRowContainer = ({ children }) => {
+  const renderRowContainer: RenderRowContainer<GalleryImageProps> = ({
+    children,
+  }) => {
     return <AlbumRow>{children}</AlbumRow>;
   };
 

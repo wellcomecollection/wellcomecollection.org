@@ -2,6 +2,7 @@
   "extends": "../config/tsconfig-base",
   "compilerOptions": {
     "composite": true,
+    "strict": true,
     "module": "esnext",
     "moduleResolution": "bundler",
   }

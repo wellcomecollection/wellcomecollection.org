@@ -14,6 +14,7 @@ declare global {
   // Prefixed fullscreen APIs, still required for Safari
   interface Document {
     webkitFullscreenElement?: Element | null;
+    webkitFullscreenEnabled?: boolean;
     webkitExitFullscreen?: () => void;
   }
 

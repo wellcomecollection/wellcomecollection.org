@@ -1,11 +1,18 @@
+import * as prismic from '@prismicio/client';
 import RSS from 'rss';
 
 import { createClient } from '@weco/content/services/prismic/fetch';
 import { fetchStoriesRss } from '@weco/content/services/prismic/fetch/stories-rss';
 import { asText } from '@weco/content/services/prismic/transformers';
 
-export async function buildStoriesRss(req) {
-  const client = createClient(req);
+type RssContributor = {
+  contributor: { isBroken?: boolean; data: { name: string } };
+};
+
+export async function buildStoriesRss(
+  context: Parameters<typeof createClient>[0]
+) {
+  const client = createClient(context);
 
   const stories = await fetchStoriesRss(client);
 
@@ -27,16 +34,26 @@ export async function buildStoriesRss(req) {
     const description =
       data.promo && data.promo.length > 0
         ? data.promo
-            .filter(slice => slice.primary.image)
-            .map(({ primary: { caption } }) => {
-              return asText(caption);
-            })
+            .filter(
+              (slice: { primary: { image?: unknown } }) => slice.primary.image
+            )
+            .map(
+              ({
+                primary: { caption },
+              }: {
+                primary: { caption: prismic.RichTextField };
+              }) => {
+                return asText(caption);
+              }
+            )
             .find(Boolean)
         : '';
 
     const contributors = data.contributors
-      .filter(({ contributor }) => contributor.isBroken === false)
-      .map(({ contributor }) => {
+      .filter(
+        ({ contributor }: RssContributor) => contributor.isBroken === false
+      )
+      .map(({ contributor }: RssContributor) => {
         return contributor.data.name;
       });
 

@@ -68,7 +68,9 @@ const PhysicalItems: FunctionComponent<Props> = ({
           }
         );
         const holds = await holdsResponse.json();
-        const holdsArray = holds?.results?.map(result => result.item.id);
+        const holdsArray = holds?.results?.map(
+          (result: { item: { id: string } }) => result.item.id
+        );
         setUserHolds(holdsArray && new Set(holdsArray));
       };
       if (userState === 'signedin') {

@@ -35,7 +35,7 @@ export type Props = {
 
 const ExhibitionsPage: NextPage<Props> = props => {
   const { exhibitions, period, title, jsonLd } = props;
-  const firstExhibition = exhibitions[0];
+  const firstExhibition = exhibitions.results[0];
 
   const partitionedExhibitionItems = exhibitions.results.reduce(
     (acc, result) => {

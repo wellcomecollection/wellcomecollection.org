@@ -2,6 +2,7 @@
   "extends": "../../config/tsconfig-base",
   "compilerOptions": {
     "composite": true,
+    "strict": true,
     "module": "esnext",
     "moduleResolution": "node" // Forced by NextJs on build
   },

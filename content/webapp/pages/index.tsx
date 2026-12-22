@@ -1,4 +1,3 @@
-import * as prismic from '@prismicio/client';
 import { NextPage } from 'next';
 
 import { HOMEPAGE_UID } from '@weco/common/data/hardcoded-ids';
@@ -87,7 +86,7 @@ export const getServerSideProps: ServerSidePropsOrAppError<
 
   const untransformedBody = pageDocument?.data.body || [];
   const untransformedStandfirst = untransformedBody.find(
-    (slice: prismic.Slice) => slice.slice_type === 'standfirst'
+    (slice: { slice_type: string }) => slice.slice_type === 'standfirst'
   ) as RawStandfirstSlice | undefined;
   const contentLists = page.untransformedBody.filter(
     isContentList

@@ -27,7 +27,7 @@ type ModalMoreFiltersProps = {
   id: string;
   isActive: boolean;
   setIsActive: (arg: boolean) => void;
-  openMoreFiltersButtonRef: RefObject<HTMLInputElement | null>;
+  openMoreFiltersButtonRef: RefObject<HTMLButtonElement | null>;
   changeHandler: () => void;
   resetFilters: LinkProps;
   filters: Filter[];
