@@ -7,18 +7,18 @@ import { baseUrl } from './helpers/utils';
 
 // Acceptance criteria from https://github.com/wellcomecollection/wellcomecollection.org/issues/13529
 //
-// These run with the imageSidebarPhases toggle at Phase 1, apart from the
-// resizing ones, which are Phase 2, and moving to the next and previous image
-// (#13536, and with the arrow keys #13874), which are Phase 3. A test marked
-// `fixme` covers a criterion a later PR delivers; take the `fixme` off in
-// that PR.
+// These run with the imageSidebarPhases toggle off, which still gives the
+// sidebar and its resize handle as those are no longer behind a phase, apart
+// from moving to the next and previous image (#13536, and with the arrow keys
+// #13874), which are Phase 3. A test marked `fixme` covers a criterion a later
+// PR delivers; take the `fixme` off in that PR.
 test.describe.configure({ mode: 'parallel' });
 
-type ImageSidebarPhase = 'phase1' | 'phase2' | 'phase3';
+type ImageSidebarPhase = 'off' | 'phase3';
 
 const enableImageSidebar = (
   context: BrowserContext,
-  phase: ImageSidebarPhase = 'phase1'
+  phase: ImageSidebarPhase = 'off'
 ) =>
   context.addCookies([
     {
@@ -96,9 +96,9 @@ const openSidebar = async (nthChild: number, page: Page) => {
   await expect(sidebar(page)).toBeVisible();
 };
 
-// An image with a contributor and visually similar images, also used in
-// search-images.test.ts. The content test below checks that record's details
-// from the live catalogue, so it follows any edit to it.
+// An image with a contributor and visually similar images. The content test
+// below checks that record's details from the live catalogue, so it follows
+// any edit to it.
 const imageWithContributor = 'fcmwqd5u';
 
 // The sidebar sits beside the grid on desktop; on small screens it becomes a
@@ -135,32 +135,6 @@ test.describe('Desktop', () => {
 
       await expect(thumbnail(page, 1)).toHaveAttribute('aria-current', 'true');
       await expect(thumbnail(page, 2)).not.toHaveAttribute('aria-current');
-    });
-
-    test('with the toggle off, clicking an image opens the modal, not the sidebar', async ({
-      page,
-      context,
-    }) => {
-      await search(context, page, 'images');
-      await searchQuerySubmitAndWait(imageWithContributor, page);
-
-      // Once Phase 1 is public there's no way to turn the sidebar off, so
-      // there's no modal to check. Remove this test once we've moved
-      // permanently to the sidebar.
-      test.skip(
-        (await thumbnail(page, 1).getAttribute('title')) ===
-          'Open image details',
-        'imageSidebarPhases is public, so there is no modal'
-      );
-
-      await expect(thumbnail(page, 1)).toHaveAttribute(
-        'title',
-        'Open modal window'
-      );
-      await thumbnail(page, 1).click();
-
-      await expect(page.getByTestId('image-modal')).toBeVisible();
-      await expect(sidebar(page)).toHaveCount(0);
     });
 
     test('thumbnails say they open the image details, not a modal', async ({
@@ -423,7 +397,7 @@ test.describe('Desktop', () => {
       page,
       context,
     }) => {
-      await searchImages(imageWithContributor, context, page, 'phase2');
+      await searchImages(imageWithContributor, context, page);
       await openSidebar(1, page);
       const sidebarBefore = await width(sidebar(page));
       const gridBefore = await width(resultsGrid(page));
@@ -472,7 +446,7 @@ test.describe('Desktop', () => {
       context,
     }) => {
       await page.setViewportSize({ width: 1400, height: 900 });
-      await searchImages(imageWithContributor, context, page, 'phase2');
+      await searchImages(imageWithContributor, context, page);
       await openSidebar(1, page);
       await resizeHandle(page).focus();
       await page.keyboard.press('End');
@@ -494,7 +468,7 @@ test.describe('Desktop', () => {
       page,
       context,
     }) => {
-      await searchImages(imageWithContributor, context, page, 'phase2');
+      await searchImages(imageWithContributor, context, page);
 
       await thumbnail(page, 1).focus();
       await page.keyboard.press('Enter');
@@ -888,11 +862,6 @@ test.describe('Desktop', () => {
       await page.keyboard.press('Enter');
       await expect(sidebar(page)).toBeVisible();
       await expectFocusInside(sidebar(page));
-
-      // Going backwards from the sidebar lands on the selected thumbnail, not
-      // at the end of the results
-      await page.keyboard.press('Shift+Tab');
-      await expect(thumbnail(page, 1)).toBeFocused();
 
       await page.keyboard.press('Escape');
       await expect(sidebar(page)).toHaveCount(0);

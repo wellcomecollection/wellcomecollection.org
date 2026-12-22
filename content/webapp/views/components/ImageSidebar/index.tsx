@@ -146,10 +146,9 @@ const ImageSidebar: FunctionComponent<Props> = ({
   const isOpen = expandedImage !== undefined;
   const { imageSidebarPhases } = usePhasedFlags();
   const { masonryImages: showMasonryImages } = useFeatureFlags();
-  const showImageSidebarPhase2 = phaseIsAtLeast(imageSidebarPhases, 'phase2');
   const showImageSidebarPhase3 = phaseIsAtLeast(imageSidebarPhases, 'phase3');
   const showImageSidebarPhase4 = phaseIsAtLeast(imageSidebarPhases, 'phase4');
-  const hasResizeHandle = showImageSidebarPhase2 && !isFullScreen;
+  const hasResizeHandle = !isFullScreen;
   const hasHeaderStepButtons = showImageSidebarPhase3 && !isFullScreen;
   const hasStepBar = showImageSidebarPhase3 && isFullScreen;
 
