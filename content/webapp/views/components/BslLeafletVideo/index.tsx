@@ -41,7 +41,7 @@ const NewWindowVideo = styled.a`
   bottom: 9px;
   left: 10px;
   padding: 5px;
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
 
   &:focus {
     opacity: 1;

@@ -21,7 +21,7 @@ export const CatalogueResultsInner = styled(Space).attrs({
   $v: { size: 'sm', properties: ['padding-top', 'padding-bottom'] },
 })`
   position: relative;
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 export const CatalogueResultsSection = styled(Space).attrs({

@@ -248,7 +248,7 @@ const Footer: FunctionComponent<Props> = ({
           </FooterNavigationContainer>
         )}
         <FullWidthDivider>
-          <Divider lineColor="neutral.700" />
+          <Divider lineColor="neutral.70" />
         </FullWidthDivider>
         {!isSimpleFooter && (
           <PoliciesAndSocials>

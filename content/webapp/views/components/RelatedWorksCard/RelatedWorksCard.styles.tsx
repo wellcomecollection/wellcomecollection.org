@@ -151,5 +151,5 @@ export const ImageWrapper = styled.div<{ $isHover?: boolean }>`
 export const MetaContainer = styled.div.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;

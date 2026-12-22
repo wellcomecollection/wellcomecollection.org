@@ -1,5 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react';
 
+import { themeValues } from '@weco/common/views/themes/config';
 import Download from '@weco/content/views/components/Download';
 
 const meta: Meta<typeof Download> = {
@@ -34,7 +35,9 @@ export const Basic: Story = {
     return (
       <div
         style={{
-          backgroundColor: useDarkControl ? 'black' : 'transparent',
+          backgroundColor: useDarkControl
+            ? themeValues.color('neutral.70')
+            : 'transparent',
           padding: 20,
         }}
       >

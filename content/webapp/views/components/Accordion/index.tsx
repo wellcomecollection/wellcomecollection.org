@@ -31,7 +31,7 @@ const Summary = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
   className: typography('body', 'lg', 'regular'),
 })`
-  border-top: 1px solid ${props => props.theme.color('neutral.300')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
   cursor: pointer;
 
   /* The two declarations below hide the disclosure triangle without affecting

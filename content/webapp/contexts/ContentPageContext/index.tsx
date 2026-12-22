@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import { pageBackgroundColor } from '@weco/common/views/themes/config';
 
 type Props = {
-  pageBackgroundColor: 'warmNeutral.300' | typeof pageBackgroundColor;
+  pageBackgroundColor: 'neutral.10' | typeof pageBackgroundColor;
 };
 
 const ContentPageContext = createContext<Props>({

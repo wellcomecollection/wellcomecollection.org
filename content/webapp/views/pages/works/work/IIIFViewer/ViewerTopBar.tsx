@@ -31,7 +31,7 @@ const TopBar = styled.div<{
   min-height: 52px;
   position: relative;
   z-index: 3;
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('white')};
   justify-content: space-between;
   grid-template-columns:

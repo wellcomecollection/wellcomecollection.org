@@ -105,14 +105,14 @@ export const TableTr = styled.tr<{ $withBorder?: boolean }>`
   ${TableTbody} & {
     border-bottom: ${props =>
       props.$withBorder
-        ? `1px dotted ${props.theme.color('neutral.500')}`
+        ? `1px dotted ${props.theme.color('neutral.40')}`
         : 'none'};
   }
 
   ${TableTbody}.has-row-headers & {
     border-top: ${props =>
       props.$withBorder
-        ? `1px dotted ${props.theme.color('neutral.500')}`
+        ? `1px dotted ${props.theme.color('neutral.40')}`
         : 'none'};
   }
 `;
@@ -128,7 +128,7 @@ export const TableTh = styled.th<{ $plain?: boolean }>`
 
   font-weight: bold;
   background: ${props =>
-    props.$plain ? 'transparent' : props.theme.color('warmNeutral.400')};
+    props.$plain ? 'transparent' : props.theme.color('neutral.20')};
   white-space: nowrap;
 
   ${TableTbody}.has-row-headers & {

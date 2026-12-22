@@ -13,7 +13,7 @@ import PrismicHtmlBlock from '@weco/common/views/components/PrismicHtmlBlock';
 import PrismicImage from '@weco/common/views/components/PrismicImage';
 import { Container } from '@weco/common/views/components/styled/Container';
 import Space from '@weco/common/views/components/styled/Space';
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 import { ExhibitionGuideComponent } from '@weco/content/types/exhibition-guides';
 import ZoomedPrismicImage from '@weco/content/views/components/ZoomedPrismicImage';
 
@@ -27,7 +27,7 @@ export const StandaloneTitle = styled(Space).attrs({
   position: relative;
   margin-bottom: 0;
 
-  background: ${props => props.theme.color('accent.lightGreen')};
+  background: ${props => props.theme.color('green.40')};
 `;
 
 type LevelProps = { $level: number };
@@ -46,7 +46,7 @@ const TranscriptTitle = styled(Space).attrs<LevelProps>(props => ({
 
 type ContextContainerProps = {
   $hasPadding: boolean;
-  $backgroundColor: PaletteColor;
+  $backgroundColor: ThemeColor;
 };
 
 export const ContextContainer = styled(Space).attrs<ContextContainerProps>(
@@ -103,7 +103,7 @@ export const Caption = styled(Space).attrs({
   className: `spaced-text ${typography('body', 'md', 'regular')}`,
   $h: { size: 'sm', properties: ['padding-left', 'padding-right'] },
 })`
-  border-left: 20px solid ${props => props.theme.color('lightYellow')};
+  border-left: 20px solid ${props => props.theme.color('yellow.20')};
 `;
 
 const PrismicImageWrapper = styled.div`
@@ -119,7 +119,7 @@ const Transcription = styled(Space).attrs({
     properties: ['padding-top', 'padding-bottom', 'margin-top'],
   },
 })`
-  border-left: 20px solid ${props => props.theme.color('accent.lightBlue')};
+  border-left: 20px solid ${props => props.theme.color('blue.30')};
 `;
 
 type TitlesUsed = {
@@ -191,7 +191,7 @@ const Stop: FunctionComponent<{
           condition={hasContext}
           wrapper={children => (
             <ContextContainer
-              $backgroundColor={isFirstStop ? 'white' : 'warmNeutral.300'}
+              $backgroundColor={isFirstStop ? 'white' : 'neutral.10'}
               $hasPadding={!isFirstStop}
             >
               {children}

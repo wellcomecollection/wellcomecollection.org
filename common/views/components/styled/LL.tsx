@@ -36,7 +36,7 @@ const LL = styled.div<LLProps>`
     bottom: 0;
     width: ${props => (props.$small ? '10px' : '20px')};
     background: ${props =>
-      props.theme.color(props.$lighten ? 'neutral.500' : 'neutral.70')};
+      props.theme.color(props.$lighten ? 'neutral.40' : 'neutral.70')};
   }
 
   &::before {

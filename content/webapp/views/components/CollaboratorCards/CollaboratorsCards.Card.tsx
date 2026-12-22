@@ -50,7 +50,7 @@ const IconWrapper = styled.div`
   justify-content: center;
   align-items: center;
   padding: ${props => props.theme.spacingUnits['050']};
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
   color: white;
   border-radius: 2px;
 

@@ -11,7 +11,7 @@ import { defaultSerializer } from '@weco/common/views/components/HTMLSerializers
 import Icon from '@weco/common/views/components/Icon';
 import PrismicHtmlBlock from '@weco/common/views/components/PrismicHtmlBlock';
 import Space from '@weco/common/views/components/styled/Space';
-import { PaletteColor } from '@weco/common/views/themes/config';
+import { ThemeColor } from '@weco/common/views/themes/config';
 import { EventBasic } from '@weco/content/types/events';
 import {
   AboutThisExhibitionContent,
@@ -39,21 +39,15 @@ type Props = {
   exhibitionFormat: string;
 };
 
-function getBorderColor({
-  type,
-  i,
-}: {
-  type?: string;
-  i: number;
-}): PaletteColor {
+function getBorderColor({ type, i }: { type?: string; i: number }): ThemeColor {
   if (type === 'visual-story') {
-    return 'accent.turquoise';
+    return 'blue.50';
   } else if (type === 'exhibition-guide') {
-    return 'accent.salmon';
+    return 'orange.40';
   } else if (i % 2 === 0) {
-    return 'accent.blue';
+    return 'indigo.60';
   } else {
-    return 'accent.purple';
+    return 'neutral.50';
   }
 }
 

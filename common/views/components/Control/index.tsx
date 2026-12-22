@@ -81,14 +81,14 @@ const ButtonStyles = css<ColorSchemeType>`
     props.$colorScheme === 'light' &&
     css`
       background: ${props.theme.color('white')};
-      border: 2px solid ${props.theme.color('accent.green')};
+      border: 2px solid ${props.theme.color('teal.40')};
 
       .icon__shape {
-        fill: ${props.theme.color('accent.green')};
+        fill: ${props.theme.color('teal.40')};
       }
 
       &:hover {
-        background: ${props.theme.color('accent.green')};
+        background: ${props.theme.color('teal.40')};
 
         .icon__shape {
           fill: ${props.theme.color('white')};
@@ -97,10 +97,10 @@ const ButtonStyles = css<ColorSchemeType>`
 
       &[disabled] {
         background: transparent;
-        border-color: ${props.theme.color('neutral.500')};
+        border-color: ${props.theme.color('neutral.40')};
 
         .icon__shape {
-          fill: ${props.theme.color('neutral.500')};
+          fill: ${props.theme.color('neutral.40')};
         }
       }
     `}
@@ -109,7 +109,7 @@ const ButtonStyles = css<ColorSchemeType>`
     props.$colorScheme === 'dark' &&
     css`
       border: 0;
-      background: ${props.theme.color('accent.green')};
+      background: ${props.theme.color('teal.40')};
 
       .icon__shape {
         fill: ${props.theme.color('white')};
@@ -120,7 +120,7 @@ const ButtonStyles = css<ColorSchemeType>`
       }
 
       &[disabled] {
-        background: ${props.theme.color('neutral.500')};
+        background: ${props.theme.color('neutral.40')};
       }
     `}
 
@@ -137,13 +137,13 @@ const ButtonStyles = css<ColorSchemeType>`
 
       &:hover {
         .icon__shape {
-          fill: ${props.theme.color('yellow')};
+          fill: ${props.theme.color('yellow.30')};
         }
       }
 
       &[disabled] {
         .icon__shape {
-          fill: ${props.theme.color('neutral.400')};
+          fill: ${props.theme.color('neutral.20')};
         }
       }
     `}
@@ -155,20 +155,20 @@ const ButtonStyles = css<ColorSchemeType>`
       border: none;
 
       .icon__shape {
-        fill: ${props.theme.color('neutral.700')};
+        fill: ${props.theme.color('neutral.70')};
       }
 
       &:hover {
-        background: ${props.theme.color('yellow')};
+        background: ${props.theme.color('yellow.30')};
 
         .icon__shape {
-          fill: ${props.theme.color('neutral.700')};
+          fill: ${props.theme.color('neutral.70')};
         }
       }
 
       &[disabled] {
         .icon__shape {
-          fill: ${props.theme.color('neutral.600')};
+          fill: ${props.theme.color('neutral.50')};
         }
       }
     `}

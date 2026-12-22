@@ -53,8 +53,7 @@ const Wrapper = styled.div<{ $isCreamy: boolean }>`
   display: flow-root;
 
   ${props =>
-    props.$isCreamy &&
-    `background-color: ${props.theme.color('warmNeutral.300')}`};
+    props.$isCreamy && `background-color: ${props.theme.color('neutral.10')}`};
 `;
 
 const ContentPage = ({
@@ -114,7 +113,7 @@ const ContentPage = ({
   return (
     <ContentPageContext.Provider
       value={{
-        pageBackgroundColor: isCreamy ? 'warmNeutral.300' : pageBackgroundColor,
+        pageBackgroundColor: isCreamy ? 'neutral.10' : pageBackgroundColor,
       }}
     >
       <article data-wio-id={id}>

@@ -40,14 +40,14 @@ const MainBackground = styled.div<{ $isDefaultVariant: boolean }>`
   /* split background: top half the chosen colour, bottom half transparent */
   background: ${props =>
     `linear-gradient(to bottom, ${props.theme.color(
-      props.$isDefaultVariant ? 'green.40' : 'accent.lightPurple'
+      props.$isDefaultVariant ? 'green.40' : 'ui.grey.40'
     )} 65%, transparent 65%)`};
 `;
 
 const MaterialsSection = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-top', 'padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
 `;
 
 const DecorativeEdgeContainer = styled(Space).attrs({

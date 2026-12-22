@@ -16,7 +16,7 @@ const meta: Meta<typeof FeaturedCard> = {
     image: image(),
     labels: [{ text: 'Page' }],
     link: { url: '#', text: 'Remote diagnosis from wee to the web' },
-    background: 'neutral.700',
+    background: 'neutral.70',
     textColor: 'white',
     isReversed: false,
   },
@@ -26,7 +26,7 @@ const meta: Meta<typeof FeaturedCard> = {
       control: { type: 'radio' },
     },
     background: {
-      options: ['neutral.700', 'warmNeutral.300'],
+      options: ['neutral.70', 'neutral.10'],
       control: { type: 'select' },
     },
     textColor: {

@@ -25,7 +25,7 @@ export const FlushContainer = styled(Container)`
 export const Header = styled.header.attrs({
   className: typography('body', 'md', 'regular'),
 })`
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
   position: sticky;
   top: 0;
   z-index: 1;
@@ -58,7 +58,7 @@ export const PrevNext = styled.div.attrs({
   bottom: 0;
   width: 100%;
   height: ${PREV_NEXT_HEIGHT};
-  background: ${props => props.theme.color('neutral.700')};
+  background: ${props => props.theme.color('neutral.70')};
 `;
 
 export const PrevNextInner = styled.div`

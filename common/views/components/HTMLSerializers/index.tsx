@@ -20,7 +20,7 @@ import FeaturedWorkLink from '@weco/common/views/components/FeaturedWorkLink';
 import Icon from '@weco/common/views/components/Icon';
 
 const DocumentType = styled.span`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 export const defaultSerializer: JSXFunctionSerializer = (

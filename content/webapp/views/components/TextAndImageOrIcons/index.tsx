@@ -24,7 +24,7 @@ const MediaAndTextWrap = styled(Space).attrs({
 `;
 
 const DividingLine = styled.div`
-  border-top: 1px solid ${props => props.theme.color('neutral.400')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
 
   &:first-child {
     border: 0;
@@ -34,7 +34,7 @@ const DividingLine = styled.div`
   .slice-type-text-and-icons + .slice-type-text-and-image &,
   .slice-type-text-and-image + .slice-type-text-and-image &,
   .slice-type-text-and-icons + .slice-type-text-and-icons & {
-    border-top: 1px solid ${props => props.theme.color('neutral.400')};
+    border-top: 1px solid ${props => props.theme.color('neutral.20')};
     ${props =>
       props.theme.makeSpacePropertyValues('md', ['margin-top', 'padding-top'])};
   }

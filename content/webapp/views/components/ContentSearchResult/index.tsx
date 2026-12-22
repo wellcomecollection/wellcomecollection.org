@@ -44,7 +44,7 @@ const DatesContributors = styled(Space).attrs({
   $v: { size: 'xs', properties: ['margin-bottom'] },
   className: typography('body', 'sm', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const ContentSearchResult: FunctionComponent<Props> = ({

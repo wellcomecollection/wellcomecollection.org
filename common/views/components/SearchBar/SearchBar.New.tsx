@@ -30,7 +30,7 @@ const Typewriter = styled.div.attrs({
   bottom: 18px;
   left: 20px;
   z-index: 1;
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   width: calc(100% - 32px);
   overflow: hidden;
   text-wrap: nowrap;

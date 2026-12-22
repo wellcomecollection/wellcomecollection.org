@@ -10,13 +10,13 @@ const meta: Meta<typeof WobblyBottom> = {
   title: 'Components/DecorativeEdge/WobblyBottom',
   component: WobblyBottom,
   args: {
-    backgroundColor: 'warmNeutral.300',
+    backgroundColor: 'neutral.10',
     children: <PrismicImage image={contentImage()} quality="low" />,
   },
   argTypes: {
     backgroundColor: {
       name: 'Background color',
-      options: ['warmNeutral.300', 'white'],
+      options: ['neutral.10', 'white'],
       control: { type: 'radio' },
     },
     children: { table: { disable: true } },

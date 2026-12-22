@@ -95,7 +95,7 @@ export const CloseButton = styled(Space).attrs<{ type?: string }>(props => ({
   ${props =>
     props.theme.media('sm')(`
     background: none;
-    color: ${props.theme.color('neutral.600')};
+    color: ${props.theme.color('neutral.50')};
     position: absolute;
   `)}
 
@@ -226,7 +226,7 @@ export const MobileFiltersModal = styled(FiltersModal)`
 
 export const VideoModal = styled(BaseModalWindow)`
   padding: 0;
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
   color: ${props => props.theme.color('white')};
 
   ${CloseButton} {
@@ -252,6 +252,6 @@ export const CalendarModal = styled(BaseModalWindow)`
 `;
 
 export const InactivityModal = styled(BaseModalWindow)`
-  background-color: ${props => props.theme.color('warmNeutral.300')};
+  background-color: ${props => props.theme.color('neutral.10')};
   border-radius: 8px;
 `;

@@ -34,7 +34,7 @@ type JauntyBoxProps = {
 };
 export const JauntyBox = styled(Space)<JauntyBoxProps>`
   display: inline-block;
-  background-color: ${props => props.theme.color('yellow')};
+  background-color: ${props => props.theme.color('yellow.30')};
   padding-left: 30px;
   padding-right: 42px;
   margin-left: -12px;

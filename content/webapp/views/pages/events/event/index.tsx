@@ -62,13 +62,13 @@ import EventSchedule from './EventSchedule';
 const DateWrapper = styled.div.attrs({
   className: 'body-text',
 })`
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 const ThirdParty = styled.span.attrs({
   className: typography('body', 'md', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
   margin: 0;
 `;
 
@@ -77,7 +77,7 @@ const EmailTeamCopy = styled(Space).attrs({
   $v: { size: 'xs', properties: ['margin-top'] },
 })`
   display: block;
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 export type Props = {
@@ -192,9 +192,9 @@ const EventPage: NextPage<Props> = ({ event, accessResourceLinks, jsonLd }) => {
                 {!event.isPast && event.times.length > 1 && <EventDatesLink />}
               </Space>
             </Space>
-            {event.isPast && <EventStatus text="Past" color="neutral.500" />}
+            {event.isPast && <EventStatus text="Past" color="neutral.40" />}
             {upcomingDatesFullyBooked(event.times) && (
-              <EventStatus text="Fully booked" color="validation.red" />
+              <EventStatus text="Fully booked" color="ui.red.40" />
             )}
           </>
         }
@@ -354,7 +354,7 @@ const EventPage: NextPage<Props> = ({ event, accessResourceLinks, jsonLd }) => {
                       <ResourceLink
                         key={i}
                         href={link.url}
-                        $borderColor="accent.turquoise"
+                        $borderColor="blue.50"
                       >
                         {link.type === 'visual-story' && (
                           <h3 className={typography('body', 'lg', 'strong')}>

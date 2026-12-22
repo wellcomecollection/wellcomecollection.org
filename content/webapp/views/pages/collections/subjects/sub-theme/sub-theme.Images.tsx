@@ -10,7 +10,7 @@ import CatalogueImageGallery from '@weco/content/views/components/CatalogueImage
 import MoreLink from '@weco/content/views/components/MoreLink';
 
 const ThemeImagesWrapper = styled.div`
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
 `;
 
 const SubThemeImages = ({

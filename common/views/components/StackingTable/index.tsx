@@ -43,7 +43,7 @@ const StyledTable = styled.table.attrs({
 const StyledTr = styled(Space).attrs({
   as: 'tr',
 })`
-  border-bottom: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-bottom: 1px solid ${props => props.theme.color('neutral.20')};
 
   &:last-of-type {
     border: none;
@@ -69,7 +69,7 @@ const StyledTh = styled(Space).attrs<ThProps>(props => ({
   className: typography('body', 'md', 'strong'),
 }))<ThProps>`
   background: ${props =>
-    props.$plain ? 'transparent' : props.theme.color('warmNeutral.400')};
+    props.$plain ? 'transparent' : props.theme.color('neutral.20')};
   white-space: nowrap;
   text-align: left;
   vertical-align: top;

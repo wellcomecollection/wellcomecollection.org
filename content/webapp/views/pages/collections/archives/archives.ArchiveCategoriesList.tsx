@@ -22,7 +22,7 @@ const Total = styled(Space).attrs({
   $v: { size: 'xs', properties: ['margin-top'] },
 })`
   margin-bottom: 0;
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const ArchiveCategoriesList = ({

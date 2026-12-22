@@ -24,7 +24,7 @@ const HTMLDateWrapper = styled.span.attrs({
   className: typography('body', 'sm', 'regular'),
 })`
   display: block;
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const ContentTypeInfo = (article: Article) => (

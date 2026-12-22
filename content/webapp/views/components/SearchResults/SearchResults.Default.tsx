@@ -15,7 +15,7 @@ import CompactCard from '@weco/content/views/components/CompactCard';
 import EventCard from './SearchResults.EventCard';
 
 const Result = styled.li`
-  border-top: 1px solid ${props => props.theme.color('warmNeutral.400')};
+  border-top: 1px solid ${props => props.theme.color('neutral.20')};
 `;
 
 export type Props = {

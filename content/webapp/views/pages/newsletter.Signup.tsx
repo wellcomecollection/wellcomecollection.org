@@ -30,7 +30,7 @@ const PlainList = styled.ul`
 const NewsletterFieldset = styled.fieldset<{ $hasError: boolean }>`
   border: 1px solid
     ${props =>
-      props.$hasError ? props.theme.color('validation.red') : 'transparent'};
+      props.$hasError ? props.theme.color('ui.red.40') : 'transparent'};
   padding: ${props => (props.$hasError ? '1rem' : '0')};
   margin: 0;
 `;

@@ -133,7 +133,7 @@ const ArticlePage: NextPage<Props> = ({ article, serverData, jsonLd }) => {
         ) : undefined
       }
       heroImageBgColor={
-        isStandaloneImageGallery ? pageBackgroundColor : 'warmNeutral.300'
+        isStandaloneImageGallery ? pageBackgroundColor : 'neutral.10'
       }
       SerialPartNumber={SerialPartNumber}
       isContentTypeInfoBeforeMedia
@@ -202,7 +202,7 @@ const ArticlePage: NextPage<Props> = ({ article, serverData, jsonLd }) => {
         <>
           <DecorativeEdge
             variant="wobbly"
-            backgroundColor="warmNeutral.300"
+            backgroundColor="neutral.10"
             isRotated
           />
           <Container>
@@ -216,7 +216,7 @@ const ArticlePage: NextPage<Props> = ({ article, serverData, jsonLd }) => {
                   </h2>
                   <FeaturedCard
                     type="article"
-                    background="neutral.700"
+                    background="neutral.70"
                     textColor="neutral.10"
                     article={relatedDocument}
                   />
@@ -231,7 +231,7 @@ const ArticlePage: NextPage<Props> = ({ article, serverData, jsonLd }) => {
                     </h2>
                     <FeaturedCard
                       type="exhibition"
-                      background="neutral.700"
+                      background="neutral.70"
                       textColor="neutral.10"
                       exhibition={relatedDocument}
                     />

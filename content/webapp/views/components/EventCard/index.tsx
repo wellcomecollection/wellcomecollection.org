@@ -176,7 +176,7 @@ const EventCard: FunctionComponent<Props> = ({
             <Space $v={{ size: 'sm', properties: ['margin-top'] }}>
               <TextWithDot
                 className={typography('body', 'md', 'regular')}
-                dotColor="validation.red"
+                dotColor="ui.red.40"
                 text="Fully booked"
               />
             </Space>
@@ -190,7 +190,7 @@ const EventCard: FunctionComponent<Props> = ({
             <div>
               <TextWithDot
                 className={typography('body', 'md', 'regular')}
-                dotColor="neutral.500"
+                dotColor="neutral.40"
                 text="Past"
               />
             </div>

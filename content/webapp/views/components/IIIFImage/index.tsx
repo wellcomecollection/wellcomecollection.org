@@ -13,11 +13,11 @@ import {
 } from '@weco/common/views/components/PrismicImage';
 
 const StyledImage = styled(Image)`
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
 `;
 
 const StyledImageContainer = styled.div<{
-  // Not typed as PaletteColor as we want the averageColor of each image
+  // Not typed as ThemeColor as we want the averageColor of each image
   $background: string;
 }>`
   position: relative;

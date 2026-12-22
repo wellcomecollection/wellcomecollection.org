@@ -9,7 +9,7 @@ describe('formatDateRangeWithMessage', () => {
       end: new Date(2101, 2, 1),
     });
 
-    expect(result).toEqual({ text: 'Coming soon', color: 'neutral.500' });
+    expect(result).toEqual({ text: 'Coming soon', color: 'neutral.40' });
   });
 
   describe('formats an event that is past', () => {
@@ -19,7 +19,7 @@ describe('formatDateRangeWithMessage', () => {
         end: new Date(1999, 2, 1),
       });
 
-      expect(result).toEqual({ text: 'Past', color: 'neutral.500' });
+      expect(result).toEqual({ text: 'Past', color: 'neutral.40' });
     });
 
     it('says "Past" if the last day was yesterday', () => {
@@ -32,7 +32,7 @@ describe('formatDateRangeWithMessage', () => {
         end: yesterday,
       });
 
-      expect(result).toEqual({ text: 'Past', color: 'neutral.500' });
+      expect(result).toEqual({ text: 'Past', color: 'neutral.40' });
     });
 
     it('does not say "Past" if the last day is today', () => {
@@ -44,7 +44,7 @@ describe('formatDateRangeWithMessage', () => {
         end: today,
       });
 
-      expect(result).not.toEqual({ text: 'Past', color: 'neutral.500' });
+      expect(result).not.toEqual({ text: 'Past', color: 'neutral.40' });
     });
   });
 
@@ -57,7 +57,7 @@ describe('formatDateRangeWithMessage', () => {
         end: today,
       });
 
-      expect(result).toEqual({ text: 'Final week', color: 'accent.salmon' });
+      expect(result).toEqual({ text: 'Final week', color: 'orange.40' });
     });
 
     it('says "Final week" if the last day is today in London, if not UTC', () => {
@@ -76,7 +76,7 @@ describe('formatDateRangeWithMessage', () => {
 
       const result = formatDateRangeWithMessage(inTheAir);
 
-      expect(result).toEqual({ text: 'Final week', color: 'accent.salmon' });
+      expect(result).toEqual({ text: 'Final week', color: 'orange.40' });
     });
 
     it('says "Final week" if the last day is tomorrow', () => {
@@ -91,7 +91,7 @@ describe('formatDateRangeWithMessage', () => {
         end: tomorrow,
       });
 
-      expect(result).toEqual({ text: 'Final week', color: 'accent.salmon' });
+      expect(result).toEqual({ text: 'Final week', color: 'orange.40' });
     });
 
     it('says "Final week" if the last day is 6 days away', () => {
@@ -103,7 +103,7 @@ describe('formatDateRangeWithMessage', () => {
         end,
       });
 
-      expect(result).toEqual({ text: 'Final week', color: 'accent.salmon' });
+      expect(result).toEqual({ text: 'Final week', color: 'orange.40' });
     });
 
     it('says "Now on" if the last day is 7 or more days away', () => {
@@ -164,6 +164,6 @@ describe('formatDateRangeWithMessage', () => {
 
     const result = formatDateRangeWithMessage(inTheAir);
 
-    expect(result).toEqual({ text: 'Coming soon', color: 'neutral.500' });
+    expect(result).toEqual({ text: 'Coming soon', color: 'neutral.40' });
   });
 });

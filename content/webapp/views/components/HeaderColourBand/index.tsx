@@ -30,7 +30,7 @@ type Props = PropsWithChildren<{
 }>;
 
 const HeaderColourBand = ({
-  backgroundColor = 'accent.lightGreen',
+  backgroundColor = 'green.40',
   paddingTopSize = 'sm',
   paddingBottomCss,
   decorativeEdgeColor = pageBackgroundColor,

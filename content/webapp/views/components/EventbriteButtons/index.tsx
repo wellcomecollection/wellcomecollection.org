@@ -16,7 +16,7 @@ const Location = styled(Space).attrs({
 const Copy = styled.p.attrs({
   className: typography('body', 'md', 'regular'),
 })`
-  color: ${props => props.theme.color('neutral.700')};
+  color: ${props => props.theme.color('neutral.70')};
   margin: 0;
 `;
 

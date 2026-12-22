@@ -13,7 +13,7 @@ import { Season } from '@weco/content/types/seasons';
 import DateRange from '@weco/content/views/components/DateRange';
 
 type CardOuterProps = {
-  $background: 'neutral.700' | 'warmNeutral.300';
+  $background: 'neutral.70' | 'neutral.10';
 };
 
 const CardOuter = styled.a<CardOuterProps>`
@@ -24,7 +24,7 @@ const CardOuter = styled.a<CardOuterProps>`
   background: ${props => props.theme.color(props.$background)};
   color: ${props =>
     props.theme.color(
-      props.$background === 'neutral.700' ? 'warmNeutral.300' : 'neutral.70'
+      props.$background === 'neutral.70' ? 'neutral.10' : 'neutral.70'
     )};
 
   ${props => props.theme.media('md')`
@@ -36,7 +36,7 @@ const TextWrapper = styled(Space).attrs({
   $v: { size: 'md', properties: ['padding-top', 'padding-bottom'] },
   $h: { size: 'md', properties: ['padding-left', 'padding-right'] },
 })<{
-  $highlightColor: 'yellow' | 'accent.salmon';
+  $highlightColor: 'yellow.30' | 'orange.40';
 }>`
   border-left: 4px solid ${props => props.theme.color(props.$highlightColor)};
   ${props => props.theme.media('md')`
@@ -65,7 +65,7 @@ const DateRangeWrapper = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: 'xs', properties: ['margin-top', 'margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.400')};
+  color: ${props => props.theme.color('neutral.20')};
 `;
 
 function getTypeLabel(type: 'seasons') {
@@ -79,14 +79,14 @@ function getTypeLabel(type: 'seasons') {
 
 type Props = {
   item: Season;
-  background?: 'neutral.700' | 'warmNeutral.300';
-  highlightColor?: 'yellow' | 'accent.salmon';
+  background?: 'neutral.70' | 'neutral.10';
+  highlightColor?: 'yellow.30' | 'orange.40';
 };
 
 const BannerCard: FunctionComponent<Props> = ({
   item,
-  background = 'neutral.700',
-  highlightColor = 'accent.salmon',
+  background = 'neutral.70',
+  highlightColor = 'orange.40',
 }: Props) => {
   const theme = useTheme();
   const { type, title, start, end, description, image, link } = {
@@ -126,10 +126,7 @@ const BannerCard: FunctionComponent<Props> = ({
     <CardOuter href={link} $background={background}>
       <TextWrapper $highlightColor={highlightColor}>
         {type && (
-          <LabelsList
-            labels={[{ text: type }]}
-            defaultLabelColor="accent.salmon"
-          />
+          <LabelsList labels={[{ text: type }]} defaultLabelColor="orange.40" />
         )}
         <Space
           as="h2"

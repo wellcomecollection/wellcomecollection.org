@@ -11,7 +11,7 @@ const meta: Meta<StoryProps> = {
   title: 'Components/LabelsList',
   component: LabelsList,
   args: {
-    defaultLabelColor: 'yellow',
+    defaultLabelColor: 'yellow.30',
     labels: [
       { text: 'Gallery tour' },
       { text: 'Audio described' },

@@ -27,7 +27,7 @@ import { FromCollectionsHeading } from './concept.styles';
 const ThemeImagesWrapper = styled(Space).attrs({
   $v: { size: 'xl', properties: ['padding-bottom'] },
 })`
-  background-color: ${props => props.theme.color('neutral.700')};
+  background-color: ${props => props.theme.color('neutral.70')};
 `;
 
 const SectionHeading = styled(Space).attrs({

@@ -65,7 +65,7 @@ const WebsiteIssuesBanner: FunctionComponent<Props> = ({
       role="region"
       aria-labelledby="note"
       id="notification"
-      $backgroundColor="accent.lightSalmon"
+      $backgroundColor="orange.30"
     >
       <BannerWrapper>
         <CopyContainer>

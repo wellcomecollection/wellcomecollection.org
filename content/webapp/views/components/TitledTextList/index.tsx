@@ -12,7 +12,7 @@ const HeadingLink = styled.a.attrs({
   className: typography('body', 'lg', 'strong'),
 })`
   text-decoration: underline;
-  color: ${props => props.theme.color('accent.green')};
+  color: ${props => props.theme.color('teal.40')};
 `;
 
 const TextContainer = styled.div.attrs({ className: 'body-text' })`

@@ -12,7 +12,7 @@ import {
 const TendernessAndRageKioskBanners = () => (
   <div data-component="kiosk-tr-banners">
     <BannerContainer
-      $backgroundColor="warmNeutral.300"
+      $backgroundColor="neutral.10"
       role="region"
       aria-label="audio-note"
       id="audio-notification"

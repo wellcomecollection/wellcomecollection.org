@@ -51,7 +51,7 @@ export const DownloadTable = styled.table.attrs({
           bottom: 0;
           width: 10px;
           background: ${props.theme.color('neutral.70')};
-          border-left: 4px solid ${props.theme.color('yellow')};
+          border-left: 4px solid ${props.theme.color('yellow.30')};
         }
       }
     `}

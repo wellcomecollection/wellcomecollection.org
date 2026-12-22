@@ -8,18 +8,13 @@ const meta: Meta<typeof ImagePlaceholder> = {
   title: 'Components/Images/ImagePlaceholder',
   component: ImagePlaceholder,
   args: {
-    backgroundColor: 'accent.blue',
+    backgroundColor: 'indigo.60',
   },
   argTypes: {
     backgroundColor: {
       name: 'Background color',
       control: 'select',
-      options: [
-        'accent.blue',
-        'accent.salmon',
-        'accent.purple',
-        'accent.green',
-      ],
+      options: ['indigo.60', 'orange.40', 'neutral.50', 'teal.40'],
     },
   },
 };

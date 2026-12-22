@@ -62,7 +62,7 @@ const StoryInformation = styled(Space).attrs({
   className: typography('body', 'md', 'regular'),
   $v: { size: '2xs', properties: ['margin-bottom'] },
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const StoryInformationItem = styled.span`

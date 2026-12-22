@@ -18,7 +18,7 @@ const ContributorImageWrapper = styled(Space).attrs({
 `;
 
 const ContributorInfoWrapper = styled(Space)`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
 `;
 
 const ContributorNameWrapper = styled.div`

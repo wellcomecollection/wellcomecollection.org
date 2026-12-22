@@ -28,7 +28,7 @@ const Blockquote = styled.blockquote.attrs<{ $isPullOrReview: boolean }>(
 const Cite = styled.cite.attrs({
   className: `quote__cite ${typography('body', 'md', 'regular')}`,
 })`
-  color: ${props => props.theme.color('neutral.600')};
+  color: ${props => props.theme.color('neutral.50')};
   display: flex;
   align-items: flex-end;
 `;
