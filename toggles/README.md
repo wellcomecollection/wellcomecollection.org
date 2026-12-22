@@ -153,6 +153,8 @@ sequenceDiagram
 
 Pages report the visitor's running tests to GA in the `toggles` dataLayer value, as `id.vVERSION.COHORT` joined by commas (`newTags.v2.variant,searchFilters.v1.outside`), for the tests that cover the page. It's worked out in the browser from the `beta_tests` cookie, set again on each client-side navigation, and leaves out a test you preview with your own cookie, and kiosks. On a page no test covers the value is `undefined`.
 
+To ask a test's variant for feedback, target a Hotjar survey at the `beta_<testId>_variant` event. Pages send it to anyone in, or previewing, the variant of a test that covers the page, and send `site_survey` to everyone else, which the site-wide survey targets. Kiosks get neither, so no survey shows on them. Hotjar ignores a survey's URL rules once it targets an event, so the pages the site-wide survey is left off are listed in [`hotjar-survey-event.ts`](../common/services/app/analytics-scripts/hotjar-survey-event.ts).
+
 `yarn deploy` refuses to run if the definition of a ready or running test has been deleted, if a running test's percentages, paths, flag or value have changed, or if a finished test's definition has changed beyond its title, description and links. A finished test stays finished, so test a revised feature as a new test with a new id. Its definition can stay in `tests.ts` until the code that reads it is removed.
 
 ## Overriding toggles for yourself
