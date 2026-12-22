@@ -105,7 +105,7 @@ const WobblyEdge: FunctionComponent<Props> = ({
   const [styleObject, setStyleObject] = useState(
     prefixedPropertyStyleObject('clipPath', makePolygonPoints(0, 0))
   );
-  let timer;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const { isEnhanced } = useAppContext();
 
   // Where `fixedUntil`'s right-hand side falls across the edge, as a %

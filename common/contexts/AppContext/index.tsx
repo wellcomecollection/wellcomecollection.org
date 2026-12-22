@@ -155,7 +155,7 @@ export const AppContextProvider: FunctionComponent<PropsWithChildren> = ({
       if (document.getElementById(ACTIVE_COOKIE_BANNER_ID)) {
         // Only once has the overlay gone from the DOM can we consider the cookie banner acknowledged
         // The parent element is always in the DOM, but if it has no children then it's inactive.
-        const callback = mutationList => {
+        const callback: MutationCallback = mutationList => {
           for (const mutation of mutationList) {
             if (mutation.type === 'childList') {
               setHasAcknowledgedCookieBanner(
