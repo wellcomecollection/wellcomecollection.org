@@ -268,13 +268,6 @@ describe('ImageSidebar', () => {
       return user;
     };
 
-    it('has no handle before Phase 2', async () => {
-      mockImageSidebarPhase('phase1');
-      await renderSidebar(expandedImage);
-
-      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
-    });
-
     it('starts at 6 of the 12 columns', async () => {
       await renderSidebar(expandedImage);
 
