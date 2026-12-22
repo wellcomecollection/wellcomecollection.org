@@ -1,5 +1,5 @@
 import { CSSProperties, FunctionComponent } from 'react';
-import styled, { DefaultTheme } from 'styled-components';
+import styled from 'styled-components';
 
 import { LabelColor, Label as LabelType } from '@weco/common/model/labels';
 import { typography } from '@weco/common/utils/classnames';
@@ -20,16 +20,9 @@ const lightBrandColors: DesignSystemColor[] = [
   'neutral.10',
 ];
 
-// Light labels get an outline. Compare the colour that's actually shown,
-// as an alias (e.g. `white`) and a design system name can be the same colour.
-const isLightLabel = (color: ThemeColor, theme: DefaultTheme) => {
-  const shown = theme.color(color);
-
-  return (
-    shown === 'transparent' ||
-    lightBrandColors.some(light => theme.color(light) === shown)
-  );
-};
+// Light labels get an outline.
+const isLightLabel = (color: ThemeColor) =>
+  color === 'transparent' || lightBrandColors.some(light => light === color);
 
 const LabelContainer = styled(Space).attrs({
   className: typography('body', 'sm', 'strong'),
@@ -47,9 +40,7 @@ const LabelContainer = styled(Space).attrs({
   border: 1px solid
     ${props =>
       props.theme.color(
-        isLightLabel(props.$labelColor, props.theme)
-          ? 'neutral.70'
-          : props.$labelColor
+        isLightLabel(props.$labelColor) ? 'neutral.70' : props.$labelColor
       )};
 `;
 
