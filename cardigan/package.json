@@ -10,23 +10,23 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@prismicio/client": "^7.23.0",
-    "@storybook/addon-a11y": "11.0.2",
-    "@storybook/addon-docs": "11.0.2",
+    "@prismicio/client": "^7.24.0",
+    "@storybook/addon-a11y": "11.1.2",
+    "@storybook/addon-docs": "11.1.2",
     "@weco/common": "1.0.0",
     "@weco/content": "1.0.0",
     "@weco/identity": "0.1.0",
-    "chromatic": "^18.17.0",
+    "chromatic": "^19.0.3",
     "next": "16.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "styled-components": "^6.4.2",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "devDependencies": {
-    "@storybook/nextjs-vite": "11.0.2",
-    "@storybook/react": "11.0.2",
-    "storybook": "11.0.2",
+    "@storybook/nextjs-vite": "11.1.2",
+    "@storybook/react": "11.1.2",
+    "storybook": "11.1.2",
     "util": "^0.12.5",
     "vite": "^8.4.0"
   }

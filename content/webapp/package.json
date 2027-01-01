@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@iiif/presentation-3": "^2.2.4",
-    "@koa/router": "^15.6.0",
-    "@prismicio/client": "^7.23.0",
-    "@prismicio/react": "3.5.0",
+    "@koa/router": "^16.0.0",
+    "@prismicio/client": "^7.24.0",
+    "@prismicio/react": "3.6.0",
     "@slicemachine/adapter-next": "^0.3.36",
     "@vimeo/player": "^2.25.1",
     "@weco/common": "1.0.0",
