@@ -16,9 +16,9 @@
     "test": "jest"
   },
   "dependencies": {
-    "@auth0/nextjs-auth0": "^4.33.0",
+    "@auth0/nextjs-auth0": "^4.35.0",
     "@hookform/error-message": "^2.0.1",
-    "@koa/router": "^15.6.0",
+    "@koa/router": "^16.0.0",
     "@weco/common": "1.0.0",
     "dotenv": "^17.3.1",
     "jsonwebtoken": "^9.0.0",
@@ -27,7 +27,7 @@
     "next-router-mock": "^0.9.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-hook-form": "^7.92.0",
+    "react-hook-form": "^7.94.0",
     "styled-components": "^6.4.2"
   },
   "devDependencies": {
